@@ -138,7 +138,7 @@ export default function MakulAjarDetail({ id }: { id: string }) {
           <div className="text-center">
             <p className="text-red-600 mb-4">{error || 'Data tidak ditemukan'}</p>
             <Button onClick={() => router.back()}>
-              Kembali
+              Back
             </Button>
           </div>
         </CardContent>
@@ -152,7 +152,7 @@ export default function MakulAjarDetail({ id }: { id: string }) {
       <div className="flex items-center justify-between">
         <div>
           <Button variant="ghost" onClick={() => router.back()} className="mb-2">
-            ← Kembali ke Daftar Kelas
+            ← Back to Class List
           </Button>
           <h1 className="text-3xl font-bold">
             Detail Kelas {pengajaran.mataKuliah.code}-A

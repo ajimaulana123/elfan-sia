@@ -131,7 +131,7 @@ export default function ProfileForm({
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-md">
+            <div className="bg-red-50 text-red-600 text-sm p-3 rounded-md">
               {error}
             </div>
           )}
@@ -383,7 +383,7 @@ export default function ProfileForm({
                     }}
                     className="text-xs text-red-600 hover:text-red-700 mt-2"
                   >
-                    Hapus foto baru
+                    Remove new photo
                   </button>
                 )}
               </div>
@@ -391,7 +391,7 @@ export default function ProfileForm({
           </div>
 
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? 'Menyimpan...' : 'Simpan Profile'}
+            {loading ? 'Saving...' : 'Save Profile'}
           </Button>
         </form>
       </CardContent>

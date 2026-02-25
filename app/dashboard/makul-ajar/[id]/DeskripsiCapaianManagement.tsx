@@ -158,7 +158,6 @@ export default function DeskripsiCapaianManagement({ mataKuliahId, siswaList }: 
       <div className="flex justify-end">
         <Button
           onClick={() => setShowBulkInput(true)}
-          className="bg-blue-600 hover:bg-blue-700"
         >
           <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -215,10 +214,10 @@ export default function DeskripsiCapaianManagement({ mataKuliahId, siswaList }: 
 
               <div className="flex gap-2">
                 <Button type="submit" disabled={loading}>
-                  {loading ? 'Menyimpan...' : 'Update'}
+                  {loading ? 'Saving...' : 'Update'}
                 </Button>
                 <Button type="button" variant="outline" onClick={resetForm}>
-                  Batal
+                  Cancel
                 </Button>
               </div>
             </form>
@@ -253,6 +252,7 @@ export default function DeskripsiCapaianManagement({ mataKuliahId, siswaList }: 
                         size="sm"
                         variant="outline"
                         onClick={() => handleEdit(item)}
+                        className="text-yellow-600 hover:text-yellow-700"
                       >
                         Edit
                       </Button>
@@ -262,7 +262,7 @@ export default function DeskripsiCapaianManagement({ mataKuliahId, siswaList }: 
                         onClick={() => handleDelete(item.id)}
                         className="text-red-600 hover:text-red-700"
                       >
-                        Hapus
+                        Delete
                       </Button>
                     </div>
                   </div>

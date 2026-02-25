@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Button } from '@/components/ui/button'
 
 interface RuangKelas {
   id: string
@@ -89,13 +90,17 @@ export default function RuangKelasList({
                 </span>
               </td>
               <td className="px-4 py-3 text-sm text-right space-x-2">
-                <button
+                <Button
+                  variant="ghost"
+                  size="sm"
                   onClick={() => onEdit(rk)}
-                  className="text-blue-600 hover:text-blue-700"
+                  className="text-yellow-600 hover:text-yellow-700"
                 >
                   Edit
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
                   onClick={() => handleDelete(rk.id)}
                   className={`${
                     deleteConfirm === rk.id
@@ -104,7 +109,7 @@ export default function RuangKelasList({
                   } hover:text-red-700`}
                 >
                   {deleteConfirm === rk.id ? 'Confirm?' : 'Delete'}
-                </button>
+                </Button>
               </td>
             </tr>
           ))}

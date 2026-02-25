@@ -149,7 +149,7 @@ export default function UserList({ users }: { users: User[] }) {
                   // Edit Mode
                   <div className="space-y-3">
                     {error && (
-                      <div className="bg-destructive/10 text-destructive text-xs p-2 rounded">
+                      <div className="bg-red-50 text-red-600 text-xs p-2 rounded">
                         {error}
                       </div>
                     )}
@@ -254,7 +254,7 @@ export default function UserList({ users }: { users: User[] }) {
                         variant="outline"
                         onClick={() => handleEdit(user)}
                         disabled={loading}
-                        className="flex-1 text-xs"
+                        className="flex-1 text-xs text-yellow-600 hover:text-yellow-700"
                       >
                         Edit
                       </Button>

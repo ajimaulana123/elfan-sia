@@ -202,7 +202,7 @@ export default function PresensiManagement({ mataKuliahId, siswaList, onPresensi
                       onClick={() => handleDelete(presensi.id)}
                       className="text-red-600 hover:text-red-700"
                     >
-                      Hapus
+                      Delete
                     </Button>
                   </td>
                 </tr>

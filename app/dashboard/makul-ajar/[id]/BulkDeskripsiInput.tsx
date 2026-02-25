@@ -109,7 +109,7 @@ export default function BulkDeskripsiInput({ mataKuliahId, siswaList, onSuccess,
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-lg font-semibold">Input Deskripsi Capaian</h3>
           <Button variant="outline" onClick={onCancel}>
-            Kembali
+            Back
           </Button>
         </div>
 
@@ -172,10 +172,10 @@ export default function BulkDeskripsiInput({ mataKuliahId, siswaList, onSuccess,
 
           <div className="mt-6 flex gap-2">
             <Button type="submit" disabled={loading}>
-              {loading ? 'Menyimpan...' : 'Simpan Semua Deskripsi'}
+              {loading ? 'Saving...' : 'Save All Descriptions'}
             </Button>
             <Button type="button" variant="outline" onClick={onCancel}>
-              Batal
+              Cancel
             </Button>
           </div>
 

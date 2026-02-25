@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Button } from '@/components/ui/button'
 
 interface CreateRuangKelasFormProps {
   onSuccess: () => void
@@ -115,20 +116,20 @@ export default function CreateRuangKelasForm({
       )}
 
       <div className="flex gap-3 pt-4">
-        <button
+        <Button
           type="submit"
           disabled={loading}
-          className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+          className="flex-1"
         >
-          {loading ? 'Creating...' : 'Create Ruang Kelas'}
-        </button>
-        <button
+          {loading ? 'Creating...' : 'Create Classroom'}
+        </Button>
+        <Button
           type="button"
+          variant="outline"
           onClick={onCancel}
-          className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
         >
           Cancel
-        </button>
+        </Button>
       </div>
     </form>
   )

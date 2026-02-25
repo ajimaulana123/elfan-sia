@@ -207,10 +207,10 @@ export default function BulkNilaiInput({ mataKuliahId, siswaList, onSuccess, onC
               onClick={onClose}
               disabled={loading}
             >
-              Batal
+              Cancel
             </Button>
             <Button type="submit" disabled={loading}>
-              {loading ? 'Menyimpan...' : 'Simpan Semua Nilai'}
+              {loading ? 'Saving...' : 'Save All Grades'}
             </Button>
           </div>
         </form>

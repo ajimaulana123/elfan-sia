@@ -145,7 +145,7 @@ export default function ProdiList({ refreshTrigger }: { refreshTrigger?: number 
       </CardHeader>
       <CardContent>
         {error && (
-          <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-md mb-4">
+          <div className="bg-red-50 text-red-600 text-sm p-3 rounded-md mb-4">
             {error}
           </div>
         )}
@@ -238,7 +238,7 @@ export default function ProdiList({ refreshTrigger }: { refreshTrigger?: number 
                           onClick={() => handleSaveEdit(prodi.id)}
                           disabled={actionLoading}
                         >
-                          {actionLoading ? 'Menyimpan...' : 'Simpan'}
+                          {actionLoading ? 'Saving...' : 'Save'}
                         </Button>
                         <Button
                           size="sm"
@@ -246,7 +246,7 @@ export default function ProdiList({ refreshTrigger }: { refreshTrigger?: number 
                           onClick={handleCancelEdit}
                           disabled={actionLoading}
                         >
-                          Batal
+                          Cancel
                         </Button>
                       </div>
                     </div>
@@ -278,6 +278,7 @@ export default function ProdiList({ refreshTrigger }: { refreshTrigger?: number 
                           variant="outline"
                           onClick={() => handleEdit(prodi)}
                           disabled={actionLoading}
+                          className="text-yellow-600 hover:text-yellow-700"
                         >
                           Edit
                         </Button>
@@ -287,7 +288,7 @@ export default function ProdiList({ refreshTrigger }: { refreshTrigger?: number 
                           onClick={() => handleDelete(prodi.id, prodi.nama)}
                           disabled={actionLoading}
                         >
-                          Hapus
+                          Delete
                         </Button>
                       </div>
                     </div>

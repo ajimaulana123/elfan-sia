@@ -238,10 +238,10 @@ export default function BulkPresensiInput({ mataKuliahId, siswaList, onSuccess, 
               onClick={onClose}
               disabled={loading}
             >
-              Batal
+              Cancel
             </Button>
             <Button type="submit" disabled={loading}>
-              {loading ? 'Menyimpan...' : 'Simpan Semua Presensi'}
+              {loading ? 'Saving...' : 'Save All Attendance'}
             </Button>
           </div>
         </form>

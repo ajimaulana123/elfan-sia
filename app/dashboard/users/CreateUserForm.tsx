@@ -51,12 +51,12 @@ export default function CreateUserForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Buat User Baru</CardTitle>
+        <CardTitle>Create New User</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-md">
+            <div className="bg-red-50 text-red-600 text-sm p-3 rounded-md">
               {error}
             </div>
           )}
@@ -131,7 +131,7 @@ export default function CreateUserForm() {
           </div>
 
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? 'Creating...' : 'Buat User'}
+            {loading ? 'Creating...' : 'Create User'}
           </Button>
         </form>
       </CardContent>

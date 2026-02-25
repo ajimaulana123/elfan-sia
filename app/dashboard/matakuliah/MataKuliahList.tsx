@@ -146,7 +146,7 @@ export default function MataKuliahList({ refreshTrigger }: { refreshTrigger?: nu
       </CardHeader>
       <CardContent>
         {error && (
-          <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-md mb-4">
+          <div className="bg-red-50 text-red-600 text-sm p-3 rounded-md mb-4">
             {error}
           </div>
         )}
@@ -246,7 +246,7 @@ export default function MataKuliahList({ refreshTrigger }: { refreshTrigger?: nu
                             onClick={() => handleSaveEdit(mk.id)}
                             disabled={actionLoading}
                           >
-                            {actionLoading ? 'Menyimpan...' : 'Simpan'}
+                            {actionLoading ? 'Saving...' : 'Save'}
                           </Button>
                           <Button
                             size="sm"
@@ -254,7 +254,7 @@ export default function MataKuliahList({ refreshTrigger }: { refreshTrigger?: nu
                             onClick={handleCancelEdit}
                             disabled={actionLoading}
                           >
-                            Batal
+                            Cancel
                           </Button>
                         </div>
                       </div>
@@ -290,6 +290,7 @@ export default function MataKuliahList({ refreshTrigger }: { refreshTrigger?: nu
                             variant="outline"
                             onClick={() => handleEdit(mk)}
                             disabled={actionLoading}
+                            className="text-yellow-600 hover:text-yellow-700"
                           >
                             Edit
                           </Button>
@@ -299,7 +300,7 @@ export default function MataKuliahList({ refreshTrigger }: { refreshTrigger?: nu
                             onClick={() => handleDelete(mk.id, mk.nama)}
                             disabled={actionLoading}
                           >
-                            Hapus
+                            Delete
                           </Button>
                         </div>
                       </div>

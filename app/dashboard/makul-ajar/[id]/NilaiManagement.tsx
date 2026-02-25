@@ -173,7 +173,7 @@ export default function NilaiManagement({ mataKuliahId, siswaList, preSelectedSi
                       onClick={() => handleDelete(nilai.id)}
                       className="text-red-600 hover:text-red-700"
                     >
-                      Hapus
+                      Delete
                     </Button>
                   </td>
                 </tr>

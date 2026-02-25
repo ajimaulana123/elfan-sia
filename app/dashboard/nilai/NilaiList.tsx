@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { Button } from '@/components/ui/button'
 
 interface Nilai {
   id: string
@@ -65,13 +66,22 @@ export default function NilaiList({ nilai, onEdit, onDelete }: NilaiListProps) {
               <td className="px-4 py-3 text-sm text-gray-900">{n.jenisAsesmen}</td>
               <td className="px-4 py-3 text-sm text-gray-900">{n.nilai}</td>
               <td className="px-4 py-3 text-sm text-right space-x-2">
-                <button onClick={() => onEdit(n)} className="text-blue-600 hover:text-blue-700">Edit</button>
-                <button
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onEdit(n)}
+                  className="text-yellow-600 hover:text-yellow-700"
+                >
+                  Edit
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
                   onClick={() => handleDelete(n.id)}
                   className={`${deleteConfirm === n.id ? 'text-red-700 font-semibold' : 'text-red-600'} hover:text-red-700`}
                 >
                   {deleteConfirm === n.id ? 'Confirm?' : 'Delete'}
-                </button>
+                </Button>
               </td>
             </tr>
           ))}
