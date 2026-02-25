@@ -304,6 +304,8 @@ npm run test:headed       # See browser
 **Feature Guides:**
 - [docs/USER_MANAGEMENT_GUIDE.md](./docs/USER_MANAGEMENT_GUIDE.md) - User management
 - [docs/PRODI_MANAGEMENT_GUIDE.md](./docs/PRODI_MANAGEMENT_GUIDE.md) - Program Studi management
+- [RUANG_KELAS_SETUP.md](./RUANG_KELAS_SETUP.md) - Ruang Kelas setup & API
+- [docs/RUANG_KELAS_MANAGEMENT_GUIDE.md](./docs/RUANG_KELAS_MANAGEMENT_GUIDE.md) - Ruang Kelas user guide
 - [docs/PROJECT_STRUCTURE.md](./docs/PROJECT_STRUCTURE.md) - Project structure
 - [docs/FAQ.md](./docs/FAQ.md) - Frequently asked questions
 - [docs/CONTRIBUTING.md](./docs/CONTRIBUTING.md) - Contributing guide

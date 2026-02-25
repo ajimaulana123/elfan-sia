@@ -17,44 +17,46 @@ type Prodi = {
   deletedAt: Date | null
 }
 
-export default function ProdiList() {
+export default function ProdiList({ refreshTrigger }: { refreshTrigger?: number }) {
   const [prodis, setProdis] = useState<Prodi[]>([])
   const [loading, setLoading] = useState(true)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editData, setEditData] = useState<Partial<Prodi>>({})
   const [actionLoading, setActionLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
 
   // Fetch prodis from API
   useEffect(() => {
     fetchProdis()
-
-    // Listen for prodi creation events
-    const handleProdiCreated = () => {
-      fetchProdis()
-    }
-
-    window.addEventListener('prodiCreated', handleProdiCreated)
-
-    return () => {
-      window.removeEventListener('prodiCreated', handleProdiCreated)
-    }
-  }, [])
+  }, [refreshTrigger])
 
   const fetchProdis = async () => {
     setLoading(true)
+    // Don't show error during auto-refresh, only log it
     try {
       const response = await fetch('/api/prodi')
       const result = await response.json()
 
-      if (result.success) {
+      if (response.ok && result.success) {
         setProdis(result.prodis)
+        setError('') // Clear any previous errors
       } else {
         console.error('Failed to fetch prodis:', result.message)
+        // Only set error if it's not an auto-refresh
+        if (prodis.length === 0) {
+          setError(result.message || 'Gagal memuat data prodi')
+        }
       }
     } catch (error) {
       console.error('Error fetching prodis:', error)
+      // Only set error if it's not an auto-refresh
+      if (prodis.length === 0) {
+        setError('Terjadi kesalahan saat memuat data')
+      }
+    } finally {
+      setLoading(false)
     }
-    setLoading(false)
   }
 
   const handleEdit = (prodi: Prodi) => {
@@ -74,6 +76,8 @@ export default function ProdiList() {
 
   const handleSaveEdit = async (id: string) => {
     setActionLoading(true)
+    setError('')
+    setSuccess('')
 
     try {
       const response = await fetch('/api/prodi/update', {
@@ -84,19 +88,21 @@ export default function ProdiList() {
 
       const result = await response.json()
 
-      if (result.success) {
+      if (response.ok && result.success) {
+        setSuccess('Prodi berhasil diupdate!')
         setEditingId(null)
         setEditData({})
-        // Refresh data from API
         await fetchProdis()
+        setTimeout(() => setSuccess(''), 3000)
       } else {
-        alert(result.message)
+        setError(result.message || 'Gagal update prodi')
       }
     } catch (error) {
-      alert('Terjadi kesalahan saat update prodi.')
+      console.error('Error:', error)
+      setError('Terjadi kesalahan saat update prodi.')
+    } finally {
+      setActionLoading(false)
     }
-
-    setActionLoading(false)
   }
 
   const handleDelete = async (id: string, nama: string) => {
@@ -105,6 +111,8 @@ export default function ProdiList() {
     }
 
     setActionLoading(true)
+    setError('')
+    setSuccess('')
 
     try {
       const response = await fetch('/api/prodi/delete', {
@@ -115,17 +123,19 @@ export default function ProdiList() {
 
       const result = await response.json()
 
-      if (result.success) {
-        // Refresh data from API
+      if (response.ok && result.success) {
+        setSuccess('Prodi berhasil dihapus!')
         await fetchProdis()
+        setTimeout(() => setSuccess(''), 3000)
       } else {
-        alert(result.message)
+        setError(result.message || 'Gagal menghapus prodi')
       }
     } catch (error) {
-      alert('Terjadi kesalahan saat menghapus prodi.')
+      console.error('Error:', error)
+      setError('Terjadi kesalahan saat menghapus prodi.')
+    } finally {
+      setActionLoading(false)
     }
-
-    setActionLoading(false)
   }
 
   return (
@@ -134,6 +144,17 @@ export default function ProdiList() {
         <CardTitle>Daftar Program Studi</CardTitle>
       </CardHeader>
       <CardContent>
+        {error && (
+          <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-md mb-4">
+            {error}
+          </div>
+        )}
+        {success && (
+          <div className="bg-green-50 text-green-700 text-sm p-3 rounded-md mb-4">
+            {success}
+          </div>
+        )}
+        
         {loading ? (
           <div className="text-center py-8">
             <p className="text-gray-500">Memuat data...</p>

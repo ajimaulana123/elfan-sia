@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { registerAction } from '@/app/actions/auth-actions'
+import { Eye, EyeOff } from 'lucide-react'
 
 export default function SecretRegisterPage() {
   const router = useRouter()
@@ -16,6 +17,7 @@ export default function SecretRegisterPage() {
   const [loading, setLoading] = useState(false)
   const [checking, setChecking] = useState(true)
   const [validToken, setValidToken] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
 
   useEffect(() => {
     // Verify token
@@ -111,49 +113,31 @@ export default function SecretRegisterPage() {
               <label htmlFor="password" className="text-sm font-medium">
                 Password
               </label>
-              <Input
-                id="password"
-                name="password"
-                type="password"
-                placeholder="••••••••"
-                required
-                minLength={6}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Role</label>
-              <div className="flex flex-col gap-2">
-                <label className="flex items-center space-x-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="role"
-                    value="ADMIN"
-                    defaultChecked
-                    className="w-4 h-4"
-                  />
-                  <span>Admin</span>
-                </label>
-                <label className="flex items-center space-x-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="role"
-                    value="KARYAWAN"
-                    className="w-4 h-4"
-                  />
-                  <span>Karyawan</span>
-                </label>
-                <label className="flex items-center space-x-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="role"
-                    value="MAHASISWA"
-                    className="w-4 h-4"
-                  />
-                  <span>Mahasiswa</span>
-                </label>
+              <div className="relative">
+                <Input
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="••••••••"
+                  required
+                  minLength={6}
+                  className="pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
               </div>
             </div>
+
+            <input type="hidden" name="role" value="ADMIN" />
 
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? 'Loading...' : 'Register'}

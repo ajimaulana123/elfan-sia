@@ -1,0 +1,109 @@
+import { NextResponse } from 'next/server'
+import { verifySession } from '@/lib/session'
+import prisma from '@/lib/prisma'
+
+export async function POST(request: Request) {
+  try {
+    const session = await verifySession()
+
+    if (!session || session.role !== 'KARYAWAN') {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    const body = await request.json()
+    const { siswaId, mataKuliahId, tanggal, status, keterangan } = body
+
+    if (!siswaId || !mataKuliahId || !tanggal || !status) {
+      return NextResponse.json(
+        { error: 'Siswa, mata kuliah, tanggal, dan status wajib diisi' },
+        { status: 400 }
+      )
+    }
+
+    // Validasi tanggal
+    const tanggalDate = new Date(tanggal)
+    if (isNaN(tanggalDate.getTime())) {
+      return NextResponse.json(
+        { error: 'Format tanggal tidak valid' },
+        { status: 400 }
+      )
+    }
+
+    // Validasi status
+    const validStatus = ['HADIR', 'SAKIT', 'IZIN', 'ALFA']
+    if (!validStatus.includes(status)) {
+      return NextResponse.json(
+        { error: 'Status tidak valid' },
+        { status: 400 }
+      )
+    }
+
+    // Validasi siswa exists dan role MAHASISWA
+    const siswa = await prisma.user.findUnique({
+      where: { id: siswaId },
+    })
+
+    if (!siswa || siswa.role !== 'MAHASISWA') {
+      return NextResponse.json(
+        { error: 'Siswa tidak ditemukan' },
+        { status: 404 }
+      )
+    }
+
+    // Validasi mata kuliah exists
+    const mataKuliah = await prisma.mataKuliah.findUnique({
+      where: { id: mataKuliahId },
+    })
+
+    if (!mataKuliah) {
+      return NextResponse.json(
+        { error: 'Mata kuliah tidak ditemukan' },
+        { status: 404 }
+      )
+    }
+
+    // Cek apakah sudah ada presensi untuk siswa ini di tanggal yang sama
+    const existingPresensi = await prisma.presensi.findFirst({
+      where: {
+        siswaId,
+        mataKuliahId,
+        tanggal: tanggalDate,
+        deletedAt: null,
+      },
+    })
+
+    if (existingPresensi) {
+      return NextResponse.json(
+        { error: 'Presensi untuk siswa ini di tanggal ini sudah ada' },
+        { status: 400 }
+      )
+    }
+
+    const presensiData = await prisma.presensi.create({
+      data: {
+        siswaId,
+        guruId: session.userId,
+        mataKuliahId,
+        tanggal: tanggalDate,
+        status,
+        keterangan: keterangan || null,
+      },
+      include: {
+        siswa: {
+          include: {
+            profile: true,
+          },
+        },
+        mataKuliah: true,
+      },
+    })
+
+    return NextResponse.json(presensiData, { status: 201 })
+  } catch (error) {
+    console.error('Error creating presensi:', error)
+    return NextResponse.json(
+      { error: 'Failed to create presensi' },
+      { status: 500 }
+    )
+  }
+}

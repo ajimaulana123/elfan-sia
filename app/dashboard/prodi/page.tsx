@@ -1,7 +1,6 @@
 import { verifySession } from '@/lib/session'
 import { redirect } from 'next/navigation'
-import CreateProdiForm from './CreateProdiForm'
-import ProdiList from './ProdiList'
+import ProdiManagement from './ProdiManagement'
 
 export default async function ProdiPage() {
   const session = await verifySession()
@@ -23,8 +22,7 @@ export default async function ProdiPage() {
         </p>
       </div>
 
-      <CreateProdiForm />
-      <ProdiList />
+      <ProdiManagement />
     </div>
   )
 }

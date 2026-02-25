@@ -37,6 +37,43 @@ export default function ProfileForm({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [fotoProfilBase64, setFotoProfilBase64] = useState<string | null>(null)
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) {
+      setFotoProfilBase64(null)
+      return
+    }
+
+    // Check file size (max 2MB)
+    if (file.size > 2 * 1024 * 1024) {
+      setError('Ukuran file maksimal 2MB')
+      e.target.value = ''
+      setFotoProfilBase64(null)
+      return
+    }
+
+    // Check file type
+    if (!file.type.startsWith('image/')) {
+      setError('File harus berupa gambar')
+      e.target.value = ''
+      setFotoProfilBase64(null)
+      return
+    }
+
+    // Convert to base64
+    const reader = new FileReader()
+    reader.onloadend = () => {
+      setFotoProfilBase64(reader.result as string)
+      setError('')
+    }
+    reader.onerror = () => {
+      setError('Gagal membaca file')
+      setFotoProfilBase64(null)
+    }
+    reader.readAsDataURL(file)
+  }
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -55,7 +92,7 @@ export default function ProfileForm({
       tempatLahir: formData.get('tempatLahir') || null,
       tanggalLahir: formData.get('tanggalLahir') || null,
       jenisKelamin: formData.get('jenisKelamin') || null,
-      fotoProfil: formData.get('fotoProfil') || null,
+      fotoProfil: fotoProfilBase64 || profile?.fotoProfil || null,
     }
 
     // Only ADMIN can edit these fields
@@ -280,14 +317,77 @@ export default function ProfileForm({
 
           <div className="space-y-2">
             <label htmlFor="fotoProfil" className="text-sm font-medium">
-              URL Foto Profil
+              Foto Profil
             </label>
-            <Input
-              id="fotoProfil"
-              name="fotoProfil"
-              defaultValue={profile?.fotoProfil || ''}
-              placeholder="https://example.com/photo.jpg"
-            />
+            
+            <div className="flex items-start gap-4">
+              {/* Preview Area */}
+              <div className="flex-shrink-0">
+                {fotoProfilBase64 || profile?.fotoProfil ? (
+                  <div className="relative">
+                    <img
+                      src={fotoProfilBase64 || profile?.fotoProfil || ''}
+                      alt="Preview Foto Profil"
+                      className="w-32 h-32 object-cover rounded-lg border-2 border-gray-300"
+                    />
+                    {fotoProfilBase64 && (
+                      <div className="absolute -top-2 -right-2">
+                        <span className="bg-green-500 text-white text-xs px-2 py-1 rounded-full">
+                          Baru
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="w-32 h-32 bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center">
+                    <div className="text-center">
+                      <svg
+                        className="mx-auto h-12 w-12 text-gray-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                        />
+                      </svg>
+                      <p className="mt-1 text-xs text-gray-500">No Photo</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Upload Area */}
+              <div className="flex-1">
+                <Input
+                  id="fotoProfil"
+                  name="fotoProfil"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileChange}
+                  className="cursor-pointer"
+                />
+                <p className="text-xs text-gray-500 mt-2">
+                  Format: JPG, PNG, GIF (Max 2MB)
+                </p>
+                {fotoProfilBase64 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFotoProfilBase64(null)
+                      const input = document.getElementById('fotoProfil') as HTMLInputElement
+                      if (input) input.value = ''
+                    }}
+                    className="text-xs text-red-600 hover:text-red-700 mt-2"
+                  >
+                    Hapus foto baru
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
 
           <Button type="submit" className="w-full" disabled={loading}>

@@ -1,0 +1,85 @@
+import { NextResponse } from 'next/server'
+import { verifySession } from '@/lib/session'
+import prisma from '@/lib/prisma'
+
+export async function GET(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const session = await verifySession()
+    if (!session || (session.role !== 'KARYAWAN' && session.role !== 'ADMIN')) {
+      return NextResponse.json(
+        { success: false, message: 'Unauthorized' },
+        { status: 401 }
+      )
+    }
+
+    const { id } = await params
+    const pengajaran = await prisma.pengajaranMataKuliah.findUnique({
+      where: { id },
+      include: {
+        mataKuliah: true,
+        guru: {
+          include: {
+            profile: true,
+          },
+        },
+      },
+    })
+
+    if (!pengajaran) {
+      return NextResponse.json(
+        { success: false, message: 'Data tidak ditemukan' },
+        { status: 404 }
+      )
+    }
+
+    // Check if user is the owner or admin
+    if (pengajaran.guruId !== session.userId && session.role !== 'ADMIN') {
+      return NextResponse.json(
+        { success: false, message: 'Unauthorized' },
+        { status: 401 }
+      )
+    }
+
+    // Hitung jumlah pertemuan berdasarkan data presensi
+    const pertemuanData = await prisma.presensi.findMany({
+      where: {
+        mataKuliahId: pengajaran.mataKuliahId,
+        deletedAt: null,
+      },
+      distinct: ['tanggal'],
+      select: { tanggal: true },
+      orderBy: { tanggal: 'asc' },
+    })
+
+    const jumlahPertemuan = pertemuanData.length
+
+    // Hitung nilai rata-rata berdasarkan data nilai
+    const nilaiData = await prisma.nilai.findMany({
+      where: {
+        mataKuliahId: pengajaran.mataKuliahId,
+        deletedAt: null,
+      },
+      select: { nilai: true },
+    })
+
+    const rataRataNilai = nilaiData.length > 0
+      ? nilaiData.reduce((sum, n) => sum + n.nilai, 0) / nilaiData.length
+      : null
+
+    return NextResponse.json({
+      success: true,
+      pengajaran,
+      jumlahPertemuan,
+      rataRataNilai,
+    })
+  } catch (error) {
+    console.error('Get makul ajar detail error:', error)
+    return NextResponse.json(
+      { success: false, message: 'Terjadi kesalahan server' },
+      { status: 500 }
+    )
+  }
+}

@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import EditUserProfileModal from './EditUserProfileModal'
 
 type User = {
   id: string
@@ -22,6 +23,8 @@ export default function UserList({ users }: { users: User[] }) {
   const [editPassword, setEditPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [editProfileUserId, setEditProfileUserId] = useState<string | null>(null)
+  const [editProfileUserEmail, setEditProfileUserEmail] = useState('')
 
   const getRoleBadgeColor = (role: string) => {
     switch (role) {
@@ -109,6 +112,20 @@ export default function UserList({ users }: { users: User[] }) {
     }
 
     setLoading(false)
+  }
+
+  const handleEditProfile = (userId: string, email: string) => {
+    setEditProfileUserId(userId)
+    setEditProfileUserEmail(email)
+  }
+
+  const handleCloseProfileModal = () => {
+    setEditProfileUserId(null)
+    setEditProfileUserEmail('')
+  }
+
+  const handleProfileUpdateSuccess = () => {
+    router.refresh()
   }
 
   return (
@@ -243,6 +260,15 @@ export default function UserList({ users }: { users: User[] }) {
                       </Button>
                       <Button
                         size="sm"
+                        variant="secondary"
+                        onClick={() => handleEditProfile(user.id, user.email)}
+                        disabled={loading}
+                        className="flex-1 text-xs"
+                      >
+                        Profile
+                      </Button>
+                      <Button
+                        size="sm"
                         variant="destructive"
                         onClick={() => handleDelete(user.id, user.email)}
                         disabled={loading}
@@ -258,6 +284,15 @@ export default function UserList({ users }: { users: User[] }) {
           )}
         </div>
       </CardContent>
+
+      {editProfileUserId && (
+        <EditUserProfileModal
+          userId={editProfileUserId}
+          userEmail={editProfileUserEmail}
+          onClose={handleCloseProfileModal}
+          onSuccess={handleProfileUpdateSuccess}
+        />
+      )}
     </Card>
   )
 }

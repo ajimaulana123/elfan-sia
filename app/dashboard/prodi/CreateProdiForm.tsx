@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
-export default function CreateProdiForm() {
+export default function CreateProdiForm({ onSuccess }: { onSuccess?: () => void }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -33,19 +33,30 @@ export default function CreateProdiForm() {
 
       const result = await response.json()
 
-      if (result.success) {
+      if (response.ok && result.success) {
         setSuccess('Prodi berhasil ditambahkan!')
         e.currentTarget.reset()
-        // Dispatch custom event to trigger ProdiList refresh
-        window.dispatchEvent(new CustomEvent('prodiCreated'))
+        
+        // Call callback to trigger refresh with error handling
+        try {
+          if (onSuccess) {
+            onSuccess()
+          }
+        } catch (callbackError) {
+          console.error('Callback error:', callbackError)
+        }
+        
+        // Clear success message after 3 seconds
+        setTimeout(() => setSuccess(''), 3000)
       } else {
-        setError(result.message)
+        setError(result.message || 'Gagal menambahkan prodi')
       }
     } catch (error) {
+      console.error('Error:', error)
       setError('Terjadi kesalahan saat menambahkan prodi.')
+    } finally {
+      setLoading(false)
     }
-
-    setLoading(false)
   }
 
   return (
