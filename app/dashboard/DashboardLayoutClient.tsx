@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { logoutAction } from '@/app/actions/auth-actions'
 import { getRoleLabel, getRoleBadgeColor } from '@/lib/role-utils'
+import { useAutoLogout } from '@/hooks/useAutoLogout'
 
 interface DashboardLayoutClientProps {
   children: React.ReactNode
@@ -15,6 +16,9 @@ interface DashboardLayoutClientProps {
 
 export default function DashboardLayoutClient({ children, session }: DashboardLayoutClientProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  
+  // Enable auto-logout after 1 hour of inactivity
+  useAutoLogout()
 
   return (
     <div className="min-h-screen bg-gray-50">

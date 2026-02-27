@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -10,12 +10,19 @@ import { Eye, EyeOff } from 'lucide-react'
 
 export default function LoginPage() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [checking, setChecking] = useState(true)
   const [showPassword, setShowPassword] = useState(false)
+  const [timeoutMessage, setTimeoutMessage] = useState(false)
 
   useEffect(() => {
+    // Check if redirected due to timeout
+    if (searchParams.get('timeout') === 'true') {
+      setTimeoutMessage(true)
+    }
+    
     // Check if already logged in
     fetch('/api/auth/check')
       .then(res => res.json())
@@ -27,7 +34,7 @@ export default function LoginPage() {
         }
       })
       .catch(() => setChecking(false))
-  }, [router])
+  }, [router, searchParams])
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -66,6 +73,12 @@ export default function LoginPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
+            {timeoutMessage && (
+              <div className="bg-yellow-50 text-yellow-800 text-sm p-3 rounded-md border border-yellow-200">
+                Your session has expired due to inactivity. Please login again.
+              </div>
+            )}
+            
             {error && (
               <div className="bg-red-50 text-red-600 text-sm p-3 rounded-md">
                 {error}
