@@ -6,9 +6,9 @@ const ADMIN = {
   password: 'admin123',
 }
 
-const KARYAWAN = {
-  email: 'karyawan@test.com',
-  password: 'karyawan123',
+const GURU = {
+  email: 'guru@test.com',
+  password: 'guru123',
 }
 
 // Helper function to login
@@ -177,8 +177,8 @@ test.describe('Prodi Management - ADMIN', () => {
 })
 
 test.describe('Prodi Management - Access Control', () => {
-  test('TC10: KARYAWAN cannot access prodi page', async ({ page }) => {
-    await login(page, KARYAWAN.email, KARYAWAN.password)
+  test('TC10: GURU cannot access prodi page', async ({ page }) => {
+    await login(page, GURU.email, GURU.password)
 
     // Verify menu not visible
     await expect(page.locator('text=Program Studi')).not.toBeVisible()
@@ -199,8 +199,8 @@ test.describe('Prodi Management - Access Control', () => {
     await page.click('button:has-text("Logout")')
     await page.waitForURL('/login')
 
-    // Test KARYAWAN
-    await login(page, KARYAWAN.email, KARYAWAN.password)
+    // Test GURU
+    await login(page, GURU.email, GURU.password)
     await expect(page.locator('text=Program Studi')).not.toBeVisible()
   })
 })

@@ -8,22 +8,22 @@ test.describe.configure({ mode: 'serial' })
 
 test.describe('Setup Test Data', () => {
   test('Create test users', async () => {
-    // Create KARYAWAN user
-    const karyawanExists = await prisma.user.findUnique({
-      where: { email: 'karyawan@test.com' },
+    // Create GURU user
+    const guruExists = await prisma.user.findUnique({
+      where: { email: 'guru@test.com' },
     })
 
-    if (!karyawanExists) {
+    if (!guruExists) {
       await prisma.user.create({
         data: {
-          email: 'karyawan@test.com',
-          password: await bcrypt.hash('karyawan123', 12),
-          role: 'KARYAWAN',
+          email: 'guru@test.com',
+          password: await bcrypt.hash('guru123', 12),
+          role: 'GURU',
         },
       })
-      console.log('✅ Created karyawan@test.com')
+      console.log('✅ Created guru@test.com')
     } else {
-      console.log('⚠️  karyawan@test.com already exists')
+      console.log('⚠️  guru@test.com already exists')
     }
 
     // Create ADMIN user
@@ -47,19 +47,19 @@ test.describe('Setup Test Data', () => {
 
   test('Clean up existing profiles', async () => {
     // Delete existing profiles for clean test
-    const karyawan = await prisma.user.findUnique({
-      where: { email: 'karyawan@test.com' },
+    const guru = await prisma.user.findUnique({
+      where: { email: 'guru@test.com' },
     })
 
     const admin = await prisma.user.findUnique({
       where: { email: 'admin@test.com' },
     })
 
-    if (karyawan) {
+    if (guru) {
       await prisma.profile.deleteMany({
-        where: { userId: karyawan.id },
+        where: { userId: guru.id },
       })
-      console.log('✅ Cleaned karyawan profile')
+      console.log('✅ Cleaned guru profile')
     }
 
     if (admin) {

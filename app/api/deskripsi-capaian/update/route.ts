@@ -12,12 +12,12 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    if (session.role !== 'KARYAWAN' && session.role !== 'ADMIN') {
+    if (session.role !== 'GURU' && session.role !== 'ADMIN') {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     const body = await request.json();
-    const { id, deskripsi } = body;
+    const { id, deskripsi, catatan } = body;
 
     if (!id || !deskripsi) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
@@ -38,7 +38,10 @@ export async function PUT(request: NextRequest) {
 
     const updated = await prisma.deskripsiCapaian.update({
       where: { id },
-      data: { deskripsi },
+      data: { 
+        deskripsi,
+        catatan: catatan || null,
+      },
       include: {
         siswa: {
           include: {

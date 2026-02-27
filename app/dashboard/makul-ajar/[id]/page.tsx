@@ -13,7 +13,7 @@ export default async function MakulAjarDetailPage({
     redirect('/login')
   }
 
-  if (session.role !== 'KARYAWAN' && session.role !== 'ADMIN') {
+  if (session.role !== 'GURU' && session.role !== 'ADMIN') {
     redirect('/dashboard')
   }
 

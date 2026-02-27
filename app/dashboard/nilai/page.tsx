@@ -7,7 +7,7 @@ export default async function NilaiPage() {
   if (!session) {
     redirect('/login')
   }
-  if (session.role !== 'KARYAWAN' && session.role !== 'ADMIN') {
+  if (session.role !== 'GURU' && session.role !== 'ADMIN') {
     redirect('/dashboard')
   }
   return (

@@ -6,7 +6,7 @@ export async function POST(request: Request) {
   try {
     const session = await verifySession()
 
-    if (!session || session.role !== 'KARYAWAN') {
+    if (!session || session.role !== 'GURU') {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 

@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import EditUserProfileModal from './EditUserProfileModal'
+import { getRoleLabel, getRoleBadgeColor } from '@/lib/role-utils'
 
 type User = {
   id: string
@@ -25,19 +26,6 @@ export default function UserList({ users }: { users: User[] }) {
   const [error, setError] = useState('')
   const [editProfileUserId, setEditProfileUserId] = useState<string | null>(null)
   const [editProfileUserEmail, setEditProfileUserEmail] = useState('')
-
-  const getRoleBadgeColor = (role: string) => {
-    switch (role) {
-      case 'ADMIN':
-        return 'bg-red-100 text-red-700'
-      case 'KARYAWAN':
-        return 'bg-blue-100 text-blue-700'
-      case 'MAHASISWA':
-        return 'bg-green-100 text-green-700'
-      default:
-        return 'bg-gray-100 text-gray-700'
-    }
-  }
 
   const handleEdit = (user: User) => {
     setEditingId(user.id)
@@ -193,12 +181,12 @@ export default function UserList({ users }: { users: User[] }) {
                         <label className="flex items-center space-x-1 cursor-pointer">
                           <input
                             type="radio"
-                            value="KARYAWAN"
-                            checked={editRole === 'KARYAWAN'}
+                            value="GURU"
+                            checked={editRole === 'GURU'}
                             onChange={(e) => setEditRole(e.target.value)}
                             className="w-3 h-3"
                           />
-                          <span className="text-xs">Karyawan</span>
+                          <span className="text-xs">Guru</span>
                         </label>
                         <label className="flex items-center space-x-1 cursor-pointer">
                           <input
@@ -244,7 +232,7 @@ export default function UserList({ users }: { users: User[] }) {
                         </p>
                       </div>
                       <Badge className={getRoleBadgeColor(user.role)}>
-                        {user.role}
+                        {getRoleLabel(user.role)}
                       </Badge>
                     </div>
                     

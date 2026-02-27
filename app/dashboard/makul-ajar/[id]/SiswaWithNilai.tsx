@@ -51,123 +51,97 @@ export default function SiswaWithNilai({ mataKuliahId, siswaList, onInputNilai }
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    fetchNilaiData()
-    fetchPresensiData()
+    fetchAllData()
   }, [mataKuliahId, siswaList])
 
-  const fetchNilaiData = async () => {
+  const fetchAllData = async () => {
     setLoading(true)
     try {
-      const response = await fetch(`/api/nilai?mataKuliahId=${mataKuliahId}`)
-      const nilaiData = await response.json()
+      const [nilaiRes, presensiRes, deskripsiRes] = await Promise.all([
+        fetch(`/api/nilai?mataKuliahId=${mataKuliahId}`),
+        fetch(`/api/presensi?mataKuliahId=${mataKuliahId}`),
+        fetch(`/api/deskripsi-capaian?mataKuliahId=${mataKuliahId}`),
+      ])
 
-      if (response.ok && Array.isArray(nilaiData)) {
-        // Group nilai by siswaId
-        const nilaiGrouped = nilaiData.reduce((acc: any, nilai: any) => {
-          if (!acc[nilai.siswaId]) {
-            acc[nilai.siswaId] = []
-          }
-          acc[nilai.siswaId].push({
-            id: nilai.id,
-            jenisAsesmen: nilai.jenisAsesmen,
-            nilai: nilai.nilai,
-            keterangan: nilai.keterangan,
-            createdAt: nilai.createdAt,
-          })
-          return acc
-        }, {})
+      const nilaiData = await nilaiRes.json()
+      const presensiData = await presensiRes.json()
+      const deskripsiData = await deskripsiRes.json()
 
-        updateSiswaData(nilaiGrouped, null)
-      }
-    } catch (error) {
-      console.error('Error fetching nilai data:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const fetchPresensiData = async () => {
-    try {
-      const response = await fetch(`/api/presensi?mataKuliahId=${mataKuliahId}`)
-      const presensiData = await response.json()
-
-      if (response.ok && Array.isArray(presensiData)) {
-        // Group presensi by siswaId and count status
-        const presensiGrouped = presensiData.reduce((acc: any, presensi: any) => {
-          if (!acc[presensi.siswaId]) {
-            acc[presensi.siswaId] = {
-              hadir: 0,
-              sakit: 0,
-              izin: 0,
-              alfa: 0,
-            }
-          }
-          const status = presensi.status.toLowerCase()
-          acc[presensi.siswaId][status]++
-          return acc
-        }, {})
-
-        updateSiswaData(null, presensiGrouped)
-      }
-    } catch (error) {
-      console.error('Error fetching presensi data:', error)
-    }
-  }
-
-  const updateSiswaData = (nilaiGrouped: any, presensiGrouped: any) => {
-    setSiswaWithNilai((prev) => {
-      // If this is the first call, create new array
-      if (prev.length === 0) {
-        return siswaList.map((siswa) => {
-          const nilaiList = nilaiGrouped?.[siswa.id] || []
-          const rataRata = nilaiList.length > 0
-            ? nilaiList.reduce((sum: number, n: Nilai) => sum + n.nilai, 0) / nilaiList.length
-            : null
-          const presensiStats = presensiGrouped?.[siswa.id] || {
-            hadir: 0,
-            sakit: 0,
-            izin: 0,
-            alfa: 0,
-          }
-
-          return {
-            ...siswa,
-            nilaiList,
-            rataRata,
-            deskripsiCapaian: siswa.profile?.deskripsiCapaian || null,
-            presensiStats,
-          }
-        })
-      }
-
-      // Update existing array
-      return prev.map((siswa) => {
-        const updates: any = {}
+      // Group nilai by siswaId
+      const nilaiGrouped = Array.isArray(nilaiData) ? nilaiData.reduce((acc: any, nilai: any) => {
+        const siswaId = nilai.siswa?.id || nilai.siswaId
+        if (!siswaId) return acc
         
-        if (nilaiGrouped) {
-          const nilaiList = nilaiGrouped[siswa.id] || []
-          updates.nilaiList = nilaiList
-          updates.rataRata = nilaiList.length > 0
-            ? nilaiList.reduce((sum: number, n: Nilai) => sum + n.nilai, 0) / nilaiList.length
-            : null
+        if (!acc[siswaId]) {
+          acc[siswaId] = []
         }
+        acc[siswaId].push({
+          id: nilai.id,
+          jenisAsesmen: nilai.jenisAsesmen,
+          nilai: nilai.nilai,
+          keterangan: nilai.keterangan,
+          createdAt: nilai.createdAt,
+        })
+        return acc
+      }, {}) : {}
 
-        if (presensiGrouped) {
-          updates.presensiStats = presensiGrouped[siswa.id] || {
+      // Group presensi by siswaId and count status
+      const presensiGrouped = Array.isArray(presensiData) ? presensiData.reduce((acc: any, presensi: any) => {
+        const siswaId = presensi.siswa?.id || presensi.siswaId
+        if (!siswaId) return acc
+        
+        if (!acc[siswaId]) {
+          acc[siswaId] = {
             hadir: 0,
             sakit: 0,
             izin: 0,
             alfa: 0,
           }
         }
+        const status = presensi.status.toLowerCase()
+        if (acc[siswaId][status] !== undefined) {
+          acc[siswaId][status]++
+        }
+        return acc
+      }, {}) : {}
+
+      // Group deskripsi by siswaId
+      const deskripsiGrouped = Array.isArray(deskripsiData) ? deskripsiData.reduce((acc: any, desk: any) => {
+        const siswaId = desk.siswa?.id || desk.siswaId
+        if (!siswaId) return acc
+        acc[siswaId] = desk.deskripsi
+        return acc
+      }, {}) : {}
+
+      // Combine all data
+      const combinedData = siswaList.map((siswa) => {
+        const nilaiList = nilaiGrouped[siswa.id] || []
+        const rataRata = nilaiList.length > 0
+          ? nilaiList.reduce((sum: number, n: Nilai) => sum + n.nilai, 0) / nilaiList.length
+          : null
+        const presensiStats = presensiGrouped[siswa.id] || {
+          hadir: 0,
+          sakit: 0,
+          izin: 0,
+          alfa: 0,
+        }
+        const deskripsiCapaian = deskripsiGrouped[siswa.id] || null
 
         return {
           ...siswa,
-          deskripsiCapaian: siswa.profile?.deskripsiCapaian || null,
-          ...updates,
+          nilaiList,
+          rataRata,
+          deskripsiCapaian,
+          presensiStats,
         }
       })
-    })
+
+      setSiswaWithNilai(combinedData)
+    } catch (error) {
+      console.error('Error fetching data:', error)
+    } finally {
+      setLoading(false)
+    }
   }
 
   const getSiswaName = (siswa: Siswa) => {

@@ -1,0 +1,35 @@
+TED RESULTS
+========================================
+
+Before: ADMIN: 1, KARYAWAN: 12, MAHASISWA: 17
+After:  ADMIN: 1, GURU: 12, MAHASISWA: 17
+
+========================================
+WHERE TO RUN
+========================================
+
+1. Login: https://supabase.com
+2. Select project
+3. Click "SQL Editor"
+4. Click "New query"
+5. Paste & Run
+
+========================================
+K COMMANDS
+========================================
+
+1. Add GURU to Enum:
+ALTER TYPE "Role" ADD VALUE IF NOT EXISTS 'GURU';
+
+2. Check Current Data:
+SELECT role, COUNT(*) as total FROM users GROUP BY role;
+
+3. Update KARYAWAN to GURU:
+UPDATE users SET role = 'GURU' WHERE role = 'KARYAWAN';
+
+4. Verify Update:
+SELECT role, COUNT(*) as total FROM users GROUP BY role;
+
+========================================
+EXPEC========================================
+SUPABASE QUIC

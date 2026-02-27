@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server'
 import { verifySession } from '@/lib/session'
 import prisma from '@/lib/prisma'
 
+// Cache for 30 seconds
+export const revalidate = 30
+
 // GET all prodi (only active by default, or all if includeDeleted=true)
 export async function GET(request: Request) {
   try {

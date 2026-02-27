@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server'
 import { verifySession } from '@/lib/session'
 import prisma from '@/lib/prisma'
 
+// Cache for 30 seconds
+export const revalidate = 30
+
 export async function GET(request: Request) {
   try {
     const session = await verifySession()
@@ -18,7 +21,7 @@ export async function GET(request: Request) {
       deletedAt: null,
     }
 
-    if (session.role === 'KARYAWAN') {
+    if (session.role === 'GURU') {
       whereClause.guruId = session.userId
     }
 
@@ -32,16 +35,39 @@ export async function GET(request: Request) {
 
     const presensi = await prisma.presensi.findMany({
       where: whereClause,
-      include: {
+      select: {
+        id: true,
+        tanggal: true,
+        status: true,
+        keterangan: true,
+        createdAt: true,
         siswa: {
-          include: {
-            profile: true,
+          select: {
+            id: true,
+            email: true,
+            profile: {
+              select: {
+                namaLengkap: true,
+                nip: true,
+              },
+            },
           },
         },
-        mataKuliah: true,
+        mataKuliah: {
+          select: {
+            id: true,
+            nama: true,
+            code: true,
+          },
+        },
         guru: {
-          include: {
-            profile: true,
+          select: {
+            id: true,
+            profile: {
+              select: {
+                namaLengkap: true,
+              },
+            },
           },
         },
       },
@@ -49,6 +75,7 @@ export async function GET(request: Request) {
         { tanggal: 'desc' },
         { createdAt: 'desc' },
       ],
+      take: 100, // Limit to 100 records
     })
 
     return NextResponse.json(presensi)

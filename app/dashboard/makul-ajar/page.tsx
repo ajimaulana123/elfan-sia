@@ -9,7 +9,7 @@ export default async function MakulAjarPage() {
     redirect('/login')
   }
 
-  if (session.role !== 'KARYAWAN' && session.role !== 'ADMIN') {
+  if (session.role !== 'GURU' && session.role !== 'ADMIN') {
     redirect('/dashboard')
   }
 

@@ -23,18 +23,18 @@ async function main() {
   // Data Dosen/Guru (tanpa no 15, 16, 17)
   const dosenData = [
     { no: 1, nama: 'Dewan Asatidz', email: 'dewan.asatidz@example.com', role: 'ADMIN' },
-    { no: 2, nama: 'Ust. Junaedy Alfan', email: 'junaedy.alfan@example.com', role: 'KARYAWAN' },
-    { no: 3, nama: 'Ustzh. Atie Aflahah', email: 'atie.aflahah@example.com', role: 'KARYAWAN' },
-    { no: 4, nama: 'Ust. Rizal Al Maududy', email: 'rizal.maududy@example.com', role: 'KARYAWAN' },
-    { no: 5, nama: 'Ust. Qoid Asykari', email: 'qoid.asykari@example.com', role: 'KARYAWAN' },
-    { no: 6, nama: 'Ustzh. Evi Fitriana Hanifah, LC.', email: 'evi.fitriana@example.com', role: 'KARYAWAN' },
-    { no: 8, nama: 'Ust. Arif Fatoni Rohman, S.Ds.', email: 'arif.fatoni@example.com', role: 'KARYAWAN' },
-    { no: 9, nama: 'Ust. Herlambang Gilang SN.', email: 'herlambang.gilang@example.com', role: 'KARYAWAN' },
-    { no: 10, nama: 'Ust. M. Haqqi Alfath, S.Kom', email: 'haqqi.alfath@example.com', role: 'KARYAWAN' },
-    { no: 11, nama: 'Ust. Aji Maulana', email: 'aji.maulana@example.com', role: 'KARYAWAN' },
-    { no: 12, nama: 'Ust. Hadi Wibowo, S.T', email: 'hadi.wibowo@example.com', role: 'KARYAWAN' },
-    { no: 13, nama: 'Ustzh. Haliza Assyifa M., A.Md', email: 'haliza.assyifa@example.com', role: 'KARYAWAN' },
-    { no: 14, nama: 'Ust. Akbar Ramadhan, S.Ds', email: 'akbar.ramadhan@example.com', role: 'KARYAWAN' },
+    { no: 2, nama: 'Ust. Junaedy Alfan', email: 'junaedy.alfan@example.com', role: 'GURU' },
+    { no: 3, nama: 'Ustzh. Atie Aflahah', email: 'atie.aflahah@example.com', role: 'GURU' },
+    { no: 4, nama: 'Ust. Rizal Al Maududy', email: 'rizal.maududy@example.com', role: 'GURU' },
+    { no: 5, nama: 'Ust. Qoid Asykari', email: 'qoid.asykari@example.com', role: 'GURU' },
+    { no: 6, nama: 'Ustzh. Evi Fitriana Hanifah, LC.', email: 'evi.fitriana@example.com', role: 'GURU' },
+    { no: 8, nama: 'Ust. Arif Fatoni Rohman, S.Ds.', email: 'arif.fatoni@example.com', role: 'GURU' },
+    { no: 9, nama: 'Ust. Herlambang Gilang SN.', email: 'herlambang.gilang@example.com', role: 'GURU' },
+    { no: 10, nama: 'Ust. M. Haqqi Alfath, S.Kom', email: 'haqqi.alfath@example.com', role: 'GURU' },
+    { no: 11, nama: 'Ust. Aji Maulana', email: 'aji.maulana@example.com', role: 'GURU' },
+    { no: 12, nama: 'Ust. Hadi Wibowo, S.T', email: 'hadi.wibowo@example.com', role: 'GURU' },
+    { no: 13, nama: 'Ustzh. Haliza Assyifa M., A.Md', email: 'haliza.assyifa@example.com', role: 'GURU' },
+    { no: 14, nama: 'Ust. Akbar Ramadhan, S.Ds', email: 'akbar.ramadhan@example.com', role: 'GURU' },
   ]
 
   // Data Mata Kuliah
@@ -230,7 +230,7 @@ async function main() {
 
   console.log('\n✅ Seed completed successfully!')
   console.log('\n📊 Summary:')
-  console.log(`  - Dosen/Guru: ${dosenData.length} (1 ADMIN, ${dosenData.length - 1} KARYAWAN)`)
+  console.log(`  - Dosen/Guru: ${dosenData.length} (1 ADMIN, ${dosenData.length - 1} GURU)`)
   console.log(`  - Mahasiswa/Siswa: ${mahasiswaData.length}`)
   console.log(`  - Mata Kuliah: ${mataKuliahData.length}`)
   console.log(`  - Pengajaran: ${pengajaranUnique.size}`)
@@ -238,7 +238,7 @@ async function main() {
   console.log('\n👤 Admin Account:')
   console.log('   Email: dewan.asatidz@example.com')
   console.log('   Password: 123123')
-  console.log('\n👨‍🏫 Contoh Karyawan:')
+  console.log('\n👨‍🏫 Contoh Guru:')
   console.log('   Email: haqqi.alfath@example.com')
   console.log('   Password: 123123')
   console.log('\n👨‍🎓 Contoh Mahasiswa:')

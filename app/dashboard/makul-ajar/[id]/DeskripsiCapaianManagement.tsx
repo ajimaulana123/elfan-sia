@@ -22,6 +22,7 @@ type DeskripsiCapaian = {
   mataKuliahId: string
   guruId: string
   deskripsi: string
+  catatan: string | null
   createdAt: string
   updatedAt: string
   siswa: {
@@ -40,6 +41,7 @@ export default function DeskripsiCapaianManagement({ mataKuliahId, siswaList }: 
   const [loading, setLoading] = useState(false)
   const [selectedSiswa, setSelectedSiswa] = useState<string>('')
   const [deskripsi, setDeskripsi] = useState('')
+  const [catatan, setCatatan] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -75,6 +77,7 @@ export default function DeskripsiCapaianManagement({ mataKuliahId, siswaList }: 
         body: JSON.stringify({
           id: editingId,
           deskripsi,
+          catatan,
         }),
       })
 
@@ -98,6 +101,7 @@ export default function DeskripsiCapaianManagement({ mataKuliahId, siswaList }: 
     setEditingId(item.id)
     setSelectedSiswa(item.siswaId)
     setDeskripsi(item.deskripsi)
+    setCatatan(item.catatan || '')
     setError('')
     setSuccess('')
   }
@@ -128,6 +132,7 @@ export default function DeskripsiCapaianManagement({ mataKuliahId, siswaList }: 
   const resetForm = () => {
     setSelectedSiswa('')
     setDeskripsi('')
+    setCatatan('')
     setEditingId(null)
   }
 
@@ -158,11 +163,12 @@ export default function DeskripsiCapaianManagement({ mataKuliahId, siswaList }: 
       <div className="flex justify-end">
         <Button
           onClick={() => setShowBulkInput(true)}
+          className="bg-blue-600 hover:bg-blue-700"
         >
           <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
           </svg>
-          Input Deskripsi
+          Input Deskripsi & Catatan
         </Button>
       </div>
 
@@ -183,37 +189,52 @@ export default function DeskripsiCapaianManagement({ mataKuliahId, siswaList }: 
       {editingId && (
         <Card>
           <CardContent className="pt-6">
-            <h3 className="text-lg font-semibold mb-4">Edit Deskripsi Capaian</h3>
+            <h3 className="text-lg font-semibold mb-4">Edit Deskripsi & Catatan</h3>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-2">
-                  Siswa
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Student
                 </label>
                 <input
                   type="text"
                   value={siswaList.find(s => s.id === selectedSiswa)?.profile?.namaLengkap || ''}
                   disabled
-                  className="w-full px-3 py-2 border rounded-md bg-gray-100"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-gray-600 text-sm"
                 />
               </div>
 
-              <div>
-                <label className="block text-sm font-medium mb-2">
-                  Deskripsi Capaian <span className="text-red-500">*</span>
-                </label>
-                <textarea
-                  value={deskripsi}
-                  onChange={(e) => setDeskripsi(e.target.value)}
-                  className="w-full px-3 py-2 border rounded-md"
-                  rows={6}
-                  placeholder="Tuliskan deskripsi capaian siswa untuk mata kuliah ini..."
-                  required
-                />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Description <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    value={deskripsi}
+                    onChange={(e) => setDeskripsi(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    rows={4}
+                    placeholder="Student achievement description..."
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Notes (Optional)
+                  </label>
+                  <textarea
+                    value={catatan}
+                    onChange={(e) => setCatatan(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    rows={4}
+                    placeholder="Additional notes..."
+                  />
+                </div>
               </div>
 
-              <div className="flex gap-2">
-                <Button type="submit" disabled={loading}>
+              <div className="flex gap-2 pt-2">
+                <Button type="submit" disabled={loading} className="bg-blue-600 hover:bg-blue-700">
                   {loading ? 'Saving...' : 'Update'}
                 </Button>
                 <Button type="button" variant="outline" onClick={resetForm}>
@@ -228,47 +249,61 @@ export default function DeskripsiCapaianManagement({ mataKuliahId, siswaList }: 
       {/* List */}
       <Card>
         <CardContent className="pt-6">
-          <h3 className="text-lg font-semibold mb-4">Daftar Deskripsi Capaian</h3>
+          <h3 className="text-lg font-semibold mb-4">Daftar Deskripsi & Catatan</h3>
 
           {deskripsiList.length === 0 ? (
             <p className="text-center text-gray-500 py-8">
-              Belum ada deskripsi capaian yang ditambahkan
+              Belum ada deskripsi & catatan yang ditambahkan
             </p>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {deskripsiList.map((item) => (
-                <div key={item.id} className="border rounded-lg p-4">
-                  <div className="flex justify-between items-start mb-2">
+                <div key={item.id} className="border border-gray-200 rounded-lg p-4 hover:border-gray-300 transition-colors">
+                  <div className="flex justify-between items-start mb-3">
                     <div>
-                      <h4 className="font-semibold">
+                      <h4 className="font-medium text-gray-900">
                         {getSiswaName(item.siswa)}
                       </h4>
-                      <p className="text-sm text-gray-500">
+                      <p className="text-xs text-gray-500">
                         {item.siswa.profile?.nip || item.siswa.email}
                       </p>
                     </div>
                     <div className="flex gap-2">
                       <Button
                         size="sm"
-                        variant="outline"
                         onClick={() => handleEdit(item)}
-                        className="text-yellow-600 hover:text-yellow-700"
+                        className="bg-yellow-500 hover:bg-yellow-600 text-white"
                       >
                         Edit
                       </Button>
                       <Button
                         size="sm"
-                        variant="outline"
                         onClick={() => handleDelete(item.id)}
-                        className="text-red-600 hover:text-red-700"
+                        variant="destructive"
                       >
                         Delete
                       </Button>
                     </div>
                   </div>
-                  <p className="text-gray-700 whitespace-pre-wrap">{item.deskripsi}</p>
-                  <p className="text-xs text-gray-400 mt-2">
-                    Terakhir diupdate: {new Date(item.updatedAt).toLocaleString('id-ID')}
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="bg-gray-50 rounded-md p-3">
+                      <p className="text-xs font-medium text-gray-600 mb-1">Description</p>
+                      <p className="text-sm text-gray-800 whitespace-pre-wrap">{item.deskripsi}</p>
+                    </div>
+                    
+                    <div className="bg-gray-50 rounded-md p-3">
+                      <p className="text-xs font-medium text-gray-600 mb-1">Notes</p>
+                      {item.catatan ? (
+                        <p className="text-sm text-gray-800 whitespace-pre-wrap">{item.catatan}</p>
+                      ) : (
+                        <p className="text-sm text-gray-400 italic">No notes</p>
+                      )}
+                    </div>
+                  </div>
+                  
+                  <p className="text-xs text-gray-400 mt-3">
+                    Last updated: {new Date(item.updatedAt).toLocaleString('id-ID')}
                   </p>
                 </div>
               ))}

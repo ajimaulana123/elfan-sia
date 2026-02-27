@@ -2,12 +2,14 @@
 
 import { useState } from 'react'
 import { logoutAction } from '@/app/actions/auth-actions'
+import { getRoleLabel, getRoleBadgeColor } from '@/lib/role-utils'
 
 interface DashboardLayoutClientProps {
   children: React.ReactNode
   session: {
     email: string
     role: string
+    isWaliKelas?: boolean
   }
 }
 
@@ -55,8 +57,8 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
               <span className="text-xs sm:text-sm text-gray-600 truncate max-w-[100px] sm:max-w-none">
                 {session.email}
               </span>
-              <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded whitespace-nowrap">
-                {session.role}
+              <span className={`text-xs px-2 py-1 rounded whitespace-nowrap ${getRoleBadgeColor(session.role)}`}>
+                {getRoleLabel(session.role)}
               </span>
               <form action={logoutAction}>
                 <button
@@ -108,10 +110,10 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
                   d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
                 />
               </svg>
-              <span>Dashboard</span>
+              <span>Beranda</span>
             </a>
             
-            {(session.role === 'KARYAWAN' || session.role === 'ADMIN') && (
+            {(session.role === 'GURU' || session.role === 'ADMIN') && (
               <a
                 href="/dashboard/profile"
                 className="flex items-center gap-3 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
@@ -130,31 +132,87 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
                     d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
                   />
                 </svg>
-                <span>Profile</span>
+                <span>Profil</span>
               </a>
             )}
 
-            {session.role === 'KARYAWAN' && (
-              <a
-                href="/dashboard/makul-ajar"
-                className="flex items-center gap-3 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
-                onClick={() => setSidebarOpen(false)}
-              >
-                <svg
-                  className="w-5 h-5 flex-shrink-0"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
+            {session.role === 'GURU' && (
+              <>
+                <a
+                  href="/dashboard/makul-ajar"
+                  className="flex items-center gap-3 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                  onClick={() => setSidebarOpen(false)}
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"
-                  />
-                </svg>
-                <span>Makul Ajar</span>
-              </a>
+                  <svg
+                    className="w-5 h-5 flex-shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"
+                    />
+                  </svg>
+                  <span>Makul Ajar</span>
+                </a>
+                
+                {session.isWaliKelas && (
+                  <>
+                    {/* Divider */}
+                    <div className="px-4 py-2">
+                      <div className="border-t border-gray-300"></div>
+                      <p className="text-xs font-semibold text-gray-500 mt-3 mb-1 uppercase tracking-wider">
+                        Menu Perwalian
+                      </p>
+                    </div>
+                    
+                    <a
+                      href="/dashboard/perwalian"
+                      className="flex items-center gap-3 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                      onClick={() => setSidebarOpen(false)}
+                    >
+                      <svg
+                        className="w-5 h-5 flex-shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+                        />
+                      </svg>
+                      <span>Dashboard Perwalian</span>
+                    </a>
+                    
+                    <a
+                      href="/dashboard/perwalian/catatan"
+                      className="flex items-center gap-3 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                      onClick={() => setSidebarOpen(false)}
+                    >
+                      <svg
+                        className="w-5 h-5 flex-shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                        />
+                      </svg>
+                      <span>Catatan Siswa</span>
+                    </a>
+                  </>
+                )}
+              </>
             )}
             
             {session.role === 'ADMIN' && (
@@ -177,8 +235,45 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
                       d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
                     />
                   </svg>
-                  <span>User Management</span>
+                  <span>Manajemen Pengguna</span>
                 </a>
+                
+                {/* Divider - Perwalian Section */}
+                <div className="px-4 py-2">
+                  <div className="border-t border-gray-300"></div>
+                  <p className="text-xs font-semibold text-gray-500 mt-3 mb-1 uppercase tracking-wider">
+                    Perwalian
+                  </p>
+                </div>
+                
+                <a
+                  href="/dashboard/manajemen-perwalian"
+                  className="flex items-center gap-3 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                  onClick={() => setSidebarOpen(false)}
+                >
+                  <svg
+                    className="w-5 h-5 flex-shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
+                    />
+                  </svg>
+                  <span>Manajemen Perwalian</span>
+                </a>
+                
+                {/* Divider - Akademik Section */}
+                <div className="px-4 py-2">
+                  <div className="border-t border-gray-300"></div>
+                  <p className="text-xs font-semibold text-gray-500 mt-3 mb-1 uppercase tracking-wider">
+                    Akademik
+                  </p>
+                </div>
                 
                 <a
                   href="/dashboard/prodi"

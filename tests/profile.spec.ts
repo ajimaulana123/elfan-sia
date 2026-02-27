@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test'
 
 // Test credentials
-const KARYAWAN = {
-  email: 'karyawan@test.com',
-  password: 'karyawan123',
+const GURU = {
+  email: 'guru@test.com',
+  password: 'guru123',
 }
 
 const ADMIN = {
@@ -20,12 +20,12 @@ async function login(page, email: string, password: string) {
   await page.waitForURL('/dashboard')
 }
 
-test.describe('Profile Management - KARYAWAN', () => {
+test.describe('Profile Management - GURU', () => {
   test.beforeEach(async ({ page }) => {
-    await login(page, KARYAWAN.email, KARYAWAN.password)
+    await login(page, GURU.email, GURU.password)
   })
 
-  test('TC1: KARYAWAN can access profile page', async ({ page }) => {
+  test('TC1: GURU can access profile page', async ({ page }) => {
     // Navigate to profile
     await page.click('text=Profile')
     await page.waitForURL('/dashboard/profile')
@@ -35,7 +35,7 @@ test.describe('Profile Management - KARYAWAN', () => {
     await expect(page.locator('text=Informasi Profile')).toBeVisible()
 
     // Verify email field is disabled
-    const emailInput = page.locator('input[value="' + KARYAWAN.email + '"]')
+    const emailInput = page.locator('input[value="' + GURU.email + '"]')
     await expect(emailInput).toBeDisabled()
 
     // Verify admin-only fields are NOT visible
@@ -43,7 +43,7 @@ test.describe('Profile Management - KARYAWAN', () => {
     await expect(page.locator('text=Status Kepegawaian')).not.toBeVisible()
   })
 
-  test('TC2: KARYAWAN can create profile', async ({ page }) => {
+  test('TC2: GURU can create profile', async ({ page }) => {
     await page.click('text=Profile')
     await page.waitForURL('/dashboard/profile')
 
@@ -71,7 +71,7 @@ test.describe('Profile Management - KARYAWAN', () => {
     await expect(page.locator('input[name="telepon"]')).toHaveValue('08123456789')
   })
 
-  test('TC3: KARYAWAN can update profile', async ({ page }) => {
+  test('TC3: GURU can update profile', async ({ page }) => {
     await page.click('text=Profile')
     await page.waitForURL('/dashboard/profile')
 
@@ -91,7 +91,7 @@ test.describe('Profile Management - KARYAWAN', () => {
     await expect(page.locator('input[name="gelarDepan"]')).toHaveValue('')
   })
 
-  test('TC4: KARYAWAN cannot see admin-only fields', async ({ page }) => {
+  test('TC4: GURU cannot see admin-only fields', async ({ page }) => {
     await page.click('text=Profile')
     await page.waitForURL('/dashboard/profile')
 
@@ -182,8 +182,8 @@ test.describe('Profile Management - ADMIN', () => {
 
 test.describe('Access Control', () => {
   test('TC8: Menu visibility based on role', async ({ page }) => {
-    // Test KARYAWAN
-    await login(page, KARYAWAN.email, KARYAWAN.password)
+    // Test GURU
+    await login(page, GURU.email, GURU.password)
     
     await expect(page.locator('text=Profile')).toBeVisible()
     await expect(page.locator('text=User Management')).not.toBeVisible()

@@ -13,7 +13,7 @@ const LoginSchema = z.object({
 const RegisterSchema = z.object({
   email: z.string().email({ message: 'Format email tidak valid' }),
   password: z.string().min(6, { message: 'Password minimal 6 karakter' }),
-  role: z.enum(['ADMIN', 'KARYAWAN', 'MAHASISWA']).optional(),
+  role: z.enum(['ADMIN', 'GURU', 'MAHASISWA']).optional(),
   token: z.string().optional(),
 })
 
@@ -59,6 +59,7 @@ export async function loginAction(prevState: any, formData: FormData) {
       userId: user.id,
       email: user.email,
       role: user.role,
+      isWaliKelas: user.isWaliKelas ?? false,
     })
 
     return { 

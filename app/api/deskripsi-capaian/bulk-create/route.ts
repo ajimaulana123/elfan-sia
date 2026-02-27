@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    if (session.role !== 'KARYAWAN' && session.role !== 'ADMIN') {
+    if (session.role !== 'GURU' && session.role !== 'ADMIN') {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
@@ -54,7 +54,10 @@ export async function POST(request: NextRequest) {
           // Update existing
           await prisma.deskripsiCapaian.update({
             where: { id: existing.id },
-            data: { deskripsi: item.deskripsi },
+            data: { 
+              deskripsi: item.deskripsi,
+              catatan: item.catatan || null,
+            },
           });
           results.updated++;
         } else {
@@ -65,6 +68,7 @@ export async function POST(request: NextRequest) {
               mataKuliahId,
               guruId: session.userId,
               deskripsi: item.deskripsi,
+              catatan: item.catatan || null,
             },
           });
           results.created++;

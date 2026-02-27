@@ -8,10 +8,208 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+model User {
+  id                                                      String                 @id @default(uuid()) @db.Uuid
+  email                                                   String                 @unique
+  password                                                String
+  role                                                    Role                   @default(MAHASISWA)
+  createdAt                                               DateTime               @default(now())
+  updatedAt                                               DateTime               @updatedAt
+  isWaliKelas                                             Boolean?               @default(false)
+  guruWaliId                                              String?                @db.Uuid
+  catatan_wali_kelas_catatan_wali_kelas_guruWaliIdTousers catatan_wali_kelas[]   @relation("catatan_wali_kelas_guruWaliIdTousers")
+  catatan_wali_kelas_catatan_wali_kelas_siswaIdTousers    catatan_wali_kelas[]   @relation("catatan_wali_kelas_siswaIdTousers")
+  deskripsiCapaianGuru                                    DeskripsiCapaian[]     @relation("DeskripsiCapaianGuru")
+  deskripsiCapaianSiswa                                   DeskripsiCapaian[]     @relation("DeskripsiCapaianSiswa")
+  nilaiGuru                                               Nilai[]                @relation("NilaiGuru")
+  nilaiSiswa                                              Nilai[]                @relation("NilaiSiswa")
+  pengajaranGuru                                          PengajaranMataKuliah[]
+  presensiGuru                                            Presensi[]             @relation("PresensiGuru")
+  presensiSiswa                                           Presensi[]             @relation("PresensiSiswa")
+  profile                                                 Profile?
+  users                                                   User?                  @relation("usersTousers", fields: [guruWaliId], references: [id], onUpdate: NoAction)
+  other_users                                             User[]                 @relation("usersTousers")
+
+  @@index([guruWaliId])
+  @@index([role])
+  @@map("users")
+}
+
+model Profile {
+  id                String             @id @default(uuid()) @db.Uuid
+  userId            String             @unique @db.Uuid
+  nip               String?            @unique
+  nik               String?
+  namaLengkap       String?
+  gelarDepan        String?
+  gelarBelakang     String?
+  jabatan           String?
+  statusKepegawaian StatusKepegawaian?
+  telepon           String?
+  alamat            String?
+  tempatLahir       String?
+  tanggalLahir      DateTime?          @db.Date
+  jenisKelamin      JenisKelamin?
+  fotoProfil        String?
+  tanggalMasuk      DateTime           @default(now())
+  tanggalKeluar     DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+model Prodi {
+  id        String    @id @default(uuid()) @db.Uuid
+  code      String?   @unique
+  nama      String
+  jenjang   String
+  status    Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@map("prodis")
+}
+
+model MataKuliah {
+  id               String                 @id @default(uuid()) @db.Uuid
+  code             String?                @unique
+  nama             String
+  sks              Int?
+  blokKe           String?
+  status           Boolean                @default(true)
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+  deletedAt        DateTime?
+  deskripsiCapaian DeskripsiCapaian[]
+  nilai            Nilai[]
+  pengajaran       PengajaranMataKuliah[]
+  presensi         Presensi[]
+
+  @@map("mata_kuliah")
+}
+
+model PengajaranMataKuliah {
+  id           String     @id @default(uuid()) @db.Uuid
+  guruId       String     @db.Uuid
+  mataKuliahId String     @db.Uuid
+  semester     String?
+  tahunAjaran  String?
+  jumlahSiswa  Int        @default(0)
+  keterangan   String?
+  status       Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  deletedAt    DateTime?
+  guru         User       @relation(fields: [guruId], references: [id], onDelete: Cascade)
+  mataKuliah   MataKuliah @relation(fields: [mataKuliahId], references: [id], onDelete: Cascade)
+
+  @@map("pengajaran_mata_kuliah")
+}
+
+model RuangKelas {
+  id          String    @id @default(uuid()) @db.Uuid
+  namaRuangan String
+  kapasitas   Int?
+  lokasi      String?
+  status      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  @@map("ruang_kelas")
+}
+
+model Nilai {
+  id           String       @id @default(uuid()) @db.Uuid
+  jenisAsesmen JenisAsesmen
+  nilai        Float
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  deletedAt    DateTime?
+  guruId       String       @db.Uuid
+  keterangan   String?
+  mataKuliahId String       @db.Uuid
+  siswaId      String       @db.Uuid
+  guru         User         @relation("NilaiGuru", fields: [guruId], references: [id], onDelete: Cascade)
+  mataKuliah   MataKuliah   @relation(fields: [mataKuliahId], references: [id], onDelete: Cascade)
+  siswa        User         @relation("NilaiSiswa", fields: [siswaId], references: [id], onDelete: Cascade)
+
+  @@index([siswaId])
+  @@index([mataKuliahId])
+  @@index([guruId])
+  @@map("nilai")
+}
+
+model Presensi {
+  id           String         @id @default(uuid()) @db.Uuid
+  siswaId      String         @db.Uuid
+  guruId       String         @db.Uuid
+  mataKuliahId String         @db.Uuid
+  tanggal      DateTime       @db.Date
+  status       StatusPresensi
+  keterangan   String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  deletedAt    DateTime?
+  guru         User           @relation("PresensiGuru", fields: [guruId], references: [id], onDelete: Cascade)
+  mataKuliah   MataKuliah     @relation(fields: [mataKuliahId], references: [id], onDelete: Cascade)
+  siswa        User           @relation("PresensiSiswa", fields: [siswaId], references: [id], onDelete: Cascade)
+
+  @@index([siswaId])
+  @@index([mataKuliahId])
+  @@index([tanggal])
+  @@index([guruId])
+  @@map("presensi")
+}
+
+model DeskripsiCapaian {
+  id           String     @id @default(uuid()) @db.Uuid
+  siswaId      String     @db.Uuid
+  mataKuliahId String     @db.Uuid
+  guruId       String     @db.Uuid
+  deskripsi    String
+  catatan      String?    @db.Text
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  guru         User       @relation("DeskripsiCapaianGuru", fields: [guruId], references: [id], onDelete: Cascade)
+  mataKuliah   MataKuliah @relation(fields: [mataKuliahId], references: [id], onDelete: Cascade)
+  siswa        User       @relation("DeskripsiCapaianSiswa", fields: [siswaId], references: [id], onDelete: Cascade)
+
+  @@unique([siswaId, mataKuliahId, guruId])
+  @@index([siswaId])
+  @@index([mataKuliahId])
+  @@map("deskripsi_capaian")
+}
+
+model catatan_wali_kelas {
+  id                                         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  siswaId                                    String    @db.Uuid
+  guruWaliId                                 String    @db.Uuid
+  kategori                                   String    @db.VarChar(50)
+  judul                                      String    @db.VarChar(255)
+  isi                                        String
+  isPublic                                   Boolean?  @default(true)
+  tahunAjaran                                String?   @db.VarChar(20)
+  semester                                   String?   @db.VarChar(50)
+  createdAt                                  DateTime? @default(now()) @db.Timestamp(6)
+  updatedAt                                  DateTime? @default(now()) @db.Timestamp(6)
+  deletedAt                                  DateTime? @db.Timestamp(6)
+  users_catatan_wali_kelas_guruWaliIdTousers User      @relation("catatan_wali_kelas_guruWaliIdTousers", fields: [guruWaliId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users_catatan_wali_kelas_siswaIdTousers    User      @relation("catatan_wali_kelas_siswaIdTousers", fields: [siswaId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([guruWaliId], map: "idx_catatan_guru_wali")
+  @@index([kategori], map: "idx_catatan_kategori")
+  @@index([siswaId], map: "idx_catatan_siswa")
+}
+
 enum Role {
   ADMIN
   KARYAWAN
   MAHASISWA
+  GURU
 }
 
 enum StatusKepegawaian {
@@ -35,169 +233,4 @@ enum StatusPresensi {
   SAKIT
   IZIN
   ALFA
-}
-
-model User {
-  id        String   @id @default(uuid()) @db.Uuid
-  email     String   @unique
-  password  String
-  role      Role     @default(MAHASISWA)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  profile                Profile?
-  pengajaranGuru         PengajaranMataKuliah[]
-  nilaiSiswa             Nilai[]                     @relation("NilaiSiswa")
-  nilaiGuru              Nilai[]                     @relation("NilaiGuru")
-  presensiSiswa          Presensi[]                  @relation("PresensiSiswa")
-  presensiGuru           Presensi[]                  @relation("PresensiGuru")
-  deskripsiCapaianSiswa  DeskripsiCapaian[]          @relation("DeskripsiCapaianSiswa")
-  deskripsiCapaianGuru   DeskripsiCapaian[]          @relation("DeskripsiCapaianGuru")
-
-  @@map("users")
-}
-
-model Profile {
-  id                  String              @id @default(uuid()) @db.Uuid
-  userId              String              @unique @db.Uuid
-  nip                 String?             @unique // Format: YYYY/MM/XXXX
-  nik                 String?
-  namaLengkap         String?
-  gelarDepan          String?
-  gelarBelakang       String?
-  jabatan             String?
-  statusKepegawaian   StatusKepegawaian?
-  telepon             String?
-  alamat              String?
-  tempatLahir         String?
-  tanggalLahir        DateTime?           @db.Date
-  jenisKelamin        JenisKelamin?
-  fotoProfil          String?             @db.Text
-  tanggalMasuk        DateTime            @default(now())
-  tanggalKeluar       DateTime?
-  createdAt           DateTime            @default(now())
-  updatedAt           DateTime            @updatedAt
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map("profiles")
-}
-
-model Prodi {
-  id        String    @id @default(uuid()) @db.Uuid
-  code      String?   @unique
-  nama      String
-  jenjang   String
-  status    Boolean   @default(true)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
-
-  @@map("prodis")
-}
-
-model MataKuliah {
-  id        String    @id @default(uuid()) @db.Uuid
-  code      String?   @unique
-  nama      String
-  sks       Int?
-  blokKe    String?
-  status    Boolean   @default(true)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
-
-  pengajaran        PengajaranMataKuliah[]
-  nilai             Nilai[]
-  presensi          Presensi[]
-  deskripsiCapaian  DeskripsiCapaian[]
-
-  @@map("mata_kuliah")
-}
-
-model PengajaranMataKuliah {
-  id              String    @id @default(uuid()) @db.Uuid
-  guruId          String    @db.Uuid
-  mataKuliahId    String    @db.Uuid
-  semester        String?   // e.g., "Ganjil 2024/2025" atau "Dwi Wulan 1"
-  tahunAjaran     String?   // e.g., "2024/2025"
-  jumlahSiswa     Int       @default(0)
-  keterangan      String?
-  status          Boolean   @default(true)
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  deletedAt       DateTime?
-
-  guru        User        @relation(fields: [guruId], references: [id], onDelete: Cascade)
-  mataKuliah  MataKuliah  @relation(fields: [mataKuliahId], references: [id], onDelete: Cascade)
-
-  @@map("pengajaran_mata_kuliah")
-}
-
-model RuangKelas {
-  id           String    @id @default(uuid()) @db.Uuid
-  namaRuangan  String
-  kapasitas    Int?
-  lokasi       String?
-  status       Boolean   @default(true)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  deletedAt    DateTime?
-
-  @@map("ruang_kelas")
-}
-
-model Nilai {
-  id            String        @id @default(uuid()) @db.Uuid
-  siswaId       String        @db.Uuid
-  guruId        String        @db.Uuid
-  mataKuliahId  String        @db.Uuid
-  jenisAsesmen  JenisAsesmen
-  nilai         Float
-  keterangan    String?
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
-  deletedAt     DateTime?
-
-  siswa       User        @relation("NilaiSiswa", fields: [siswaId], references: [id], onDelete: Cascade)
-  guru        User        @relation("NilaiGuru", fields: [guruId], references: [id], onDelete: Cascade)
-  mataKuliah  MataKuliah  @relation(fields: [mataKuliahId], references: [id], onDelete: Cascade)
-
-  @@map("nilai")
-}
-
-model Presensi {
-  id            String          @id @default(uuid()) @db.Uuid
-  siswaId       String          @db.Uuid
-  guruId        String          @db.Uuid
-  mataKuliahId  String          @db.Uuid
-  tanggal       DateTime        @db.Date
-  status        StatusPresensi
-  keterangan    String?
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
-  deletedAt     DateTime?
-
-  siswa       User        @relation("PresensiSiswa", fields: [siswaId], references: [id], onDelete: Cascade)
-  guru        User        @relation("PresensiGuru", fields: [guruId], references: [id], onDelete: Cascade)
-  mataKuliah  MataKuliah  @relation(fields: [mataKuliahId], references: [id], onDelete: Cascade)
-
-  @@map("presensi")
-}
-
-model DeskripsiCapaian {
-  id            String      @id @default(uuid()) @db.Uuid
-  siswaId       String      @db.Uuid
-  mataKuliahId  String      @db.Uuid
-  guruId        String      @db.Uuid
-  deskripsi     String      @db.Text
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-
-  siswa       User        @relation("DeskripsiCapaianSiswa", fields: [siswaId], references: [id], onDelete: Cascade)
-  guru        User        @relation("DeskripsiCapaianGuru", fields: [guruId], references: [id], onDelete: Cascade)
-  mataKuliah  MataKuliah  @relation(fields: [mataKuliahId], references: [id], onDelete: Cascade)
-
-  @@unique([siswaId, mataKuliahId, guruId])
-  @@map("deskripsi_capaian")
 }

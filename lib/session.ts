@@ -8,6 +8,7 @@ export type Session = {
   email: string
   role: string
   name?: string
+  isWaliKelas?: boolean
 }
 
 const secretKey = process.env.SESSION_SECRET

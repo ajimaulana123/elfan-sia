@@ -10,7 +10,7 @@ export default async function ProfilePage() {
     redirect('/login')
   }
 
-  // Only KARYAWAN and ADMIN can access profile
+  // Only GURU and ADMIN can access profile
   if (session.role === 'MAHASISWA') {
     redirect('/dashboard')
   }

@@ -8,7 +8,7 @@ export async function GET(
 ) {
   try {
     const session = await verifySession()
-    if (!session || (session.role !== 'KARYAWAN' && session.role !== 'ADMIN')) {
+    if (!session || (session.role !== 'GURU' && session.role !== 'ADMIN')) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
         { status: 401 }

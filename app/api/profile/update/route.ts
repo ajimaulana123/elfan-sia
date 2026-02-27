@@ -4,7 +4,7 @@ import prisma from '@/lib/prisma'
 import { z } from 'zod'
 
 const UpdateProfileSchema = z.object({
-  // Fields that KARYAWAN can edit
+  // Fields that GURU can edit
   nik: z.string().optional().nullable(),
   namaLengkap: z.string().optional().nullable(),
   gelarDepan: z.string().optional().nullable(),
@@ -51,7 +51,7 @@ export async function PUT(request: Request) {
     // Prepare update data based on role
     const updateData: any = {}
 
-    // Fields that both KARYAWAN and ADMIN can edit
+    // Fields that both GURU and ADMIN can edit
     if (data.nik !== undefined) updateData.nik = data.nik
     if (data.namaLengkap !== undefined) updateData.namaLengkap = data.namaLengkap
     if (data.gelarDepan !== undefined) updateData.gelarDepan = data.gelarDepan

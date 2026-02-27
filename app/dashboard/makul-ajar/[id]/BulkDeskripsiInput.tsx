@@ -18,6 +18,7 @@ type Siswa = {
 type DeskripsiInput = {
   siswaId: string
   deskripsi: string
+  catatan: string
 }
 
 type Props = {
@@ -32,11 +33,13 @@ export default function BulkDeskripsiInput({ mataKuliahId, siswaList, onSuccess,
     siswaList.map(siswa => ({
       siswaId: siswa.id,
       deskripsi: '',
+      catatan: '',
     }))
   )
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [templateDeskripsi, setTemplateDeskripsi] = useState('')
+  const [templateCatatan, setTemplateCatatan] = useState('')
 
   const getSiswaName = (siswa: Siswa) => {
     return siswa.profile?.namaLengkap || siswa.email
@@ -50,7 +53,15 @@ export default function BulkDeskripsiInput({ mataKuliahId, siswaList, onSuccess,
     )
   }
 
-  const handleApplyTemplate = () => {
+  const handleCatatanChange = (siswaId: string, value: string) => {
+    setDeskripsiInputs(prev =>
+      prev.map(item =>
+        item.siswaId === siswaId ? { ...item, catatan: value } : item
+      )
+    )
+  }
+
+  const handleApplyTemplateDeskripsi = () => {
     if (!templateDeskripsi.trim()) {
       alert('Masukkan template deskripsi terlebih dahulu')
       return
@@ -60,6 +71,20 @@ export default function BulkDeskripsiInput({ mataKuliahId, siswaList, onSuccess,
       prev.map(item => ({
         ...item,
         deskripsi: templateDeskripsi,
+      }))
+    )
+  }
+
+  const handleApplyTemplateCatatan = () => {
+    if (!templateCatatan.trim()) {
+      alert('Masukkan template catatan terlebih dahulu')
+      return
+    }
+
+    setDeskripsiInputs(prev =>
+      prev.map(item => ({
+        ...item,
+        catatan: templateCatatan,
       }))
     )
   }
@@ -106,82 +131,125 @@ export default function BulkDeskripsiInput({ mataKuliahId, siswaList, onSuccess,
   return (
     <Card>
       <CardContent className="pt-6">
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="text-lg font-semibold">Input Deskripsi Capaian</h3>
+        <div className="flex justify-between items-center mb-6">
+          <h3 className="text-xl font-semibold">Input Deskripsi & Catatan</h3>
           <Button variant="outline" onClick={onCancel}>
             Back
           </Button>
         </div>
 
         {error && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded">
+          <div className="mb-4 p-3 bg-red-50 text-red-600 rounded text-sm">
             {error}
           </div>
         )}
 
-        {/* Template Section */}
-        <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded">
-          <h4 className="font-semibold mb-2">Template Deskripsi (Opsional)</h4>
-          <p className="text-sm text-gray-600 mb-3">
-            Isi template untuk diterapkan ke semua siswa, lalu edit individual jika diperlukan
-          </p>
-          <textarea
-            value={templateDeskripsi}
-            onChange={(e) => setTemplateDeskripsi(e.target.value)}
-            className="w-full px-3 py-2 border rounded-md mb-2"
-            rows={3}
-            placeholder="Contoh: Siswa menunjukkan pemahaman yang baik dalam mata kuliah ini..."
-          />
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleApplyTemplate}
-          >
-            Terapkan ke Semua Siswa
-          </Button>
+        {/* Template Section - Minimalist */}
+        <div className="mb-6 border-b pb-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">
+                Template Deskripsi (Optional)
+              </label>
+              <textarea
+                value={templateDeskripsi}
+                onChange={(e) => setTemplateDeskripsi(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                rows={2}
+                placeholder="Apply same description to all students..."
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleApplyTemplateDeskripsi}
+                className="mt-2"
+              >
+                Apply to All
+              </Button>
+            </div>
+
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">
+                Template Catatan (Optional)
+              </label>
+              <textarea
+                value={templateCatatan}
+                onChange={(e) => setTemplateCatatan(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                rows={2}
+                placeholder="Apply same notes to all students..."
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleApplyTemplateCatatan}
+                className="mt-2"
+              >
+                Apply to All
+              </Button>
+            </div>
+          </div>
         </div>
 
         <form onSubmit={handleSubmit}>
-          <div className="space-y-4 max-h-[500px] overflow-y-auto">
+          <div className="space-y-3 max-h-[500px] overflow-y-auto pr-2">
             {siswaList.map((siswa, index) => (
-              <div key={siswa.id} className="border rounded-lg p-4">
-                <div className="flex items-start gap-4">
-                  <div className="flex-shrink-0 w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center font-semibold text-blue-700">
+              <div key={siswa.id} className="border border-gray-200 rounded-lg p-4 hover:border-gray-300 transition-colors">
+                <div className="flex gap-3">
+                  <div className="flex-shrink-0 w-7 h-7 bg-gray-100 rounded-full flex items-center justify-center text-sm font-medium text-gray-600">
                     {index + 1}
                   </div>
                   <div className="flex-1">
-                    <div className="mb-2">
-                      <p className="font-semibold">{getSiswaName(siswa)}</p>
-                      <p className="text-sm text-gray-500">
+                    <div className="pb-3 border-b border-gray-100 mb-3">
+                      <p className="font-medium text-gray-900">{getSiswaName(siswa)}</p>
+                      <p className="text-xs text-gray-500">
                         {siswa.profile?.nip || siswa.email}
                       </p>
                     </div>
-                    <textarea
-                      value={deskripsiInputs.find(d => d.siswaId === siswa.id)?.deskripsi || ''}
-                      onChange={(e) => handleDeskripsiChange(siswa.id, e.target.value)}
-                      className="w-full px-3 py-2 border rounded-md"
-                      rows={3}
-                      placeholder="Tuliskan deskripsi capaian untuk siswa ini..."
-                    />
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-medium text-gray-600 mb-1">
+                          Description
+                        </label>
+                        <textarea
+                          value={deskripsiInputs.find(d => d.siswaId === siswa.id)?.deskripsi || ''}
+                          onChange={(e) => handleDeskripsiChange(siswa.id, e.target.value)}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          rows={3}
+                          placeholder="Student achievement description..."
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-medium text-gray-600 mb-1">
+                          Notes (Optional)
+                        </label>
+                        <textarea
+                          value={deskripsiInputs.find(d => d.siswaId === siswa.id)?.catatan || ''}
+                          onChange={(e) => handleCatatanChange(siswa.id, e.target.value)}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          rows={3}
+                          placeholder="Additional notes..."
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="mt-6 flex gap-2">
-            <Button type="submit" disabled={loading}>
-              {loading ? 'Saving...' : 'Save All Descriptions'}
+          <div className="mt-6 flex gap-2 pt-4 border-t">
+            <Button type="submit" disabled={loading} className="bg-blue-600 hover:bg-blue-700">
+              {loading ? 'Saving...' : 'Save All'}
             </Button>
             <Button type="button" variant="outline" onClick={onCancel}>
               Cancel
             </Button>
           </div>
-
-          <p className="text-sm text-gray-500 mt-2">
-            * Hanya deskripsi yang diisi yang akan disimpan. Kosongkan jika tidak ingin mengisi untuk siswa tertentu.
-          </p>
         </form>
       </CardContent>
     </Card>

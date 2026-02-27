@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
 import { verifySession } from '@/lib/session';
-
-const prisma = new PrismaClient();
+import prisma from '@/lib/prisma';
 
 export async function GET(request: NextRequest) {
   try {
@@ -18,7 +16,7 @@ export async function GET(request: NextRequest) {
 
     const where: any = {};
     
-    if (session.role === 'KARYAWAN') {
+    if (session.role === 'GURU') {
       where.guruId = session.userId;
     } else if (session.role === 'MAHASISWA') {
       where.siswaId = session.userId;
@@ -29,22 +27,46 @@ export async function GET(request: NextRequest) {
 
     const deskripsiList = await prisma.deskripsiCapaian.findMany({
       where,
-      include: {
+      select: {
+        id: true,
+        deskripsi: true,
+        catatan: true,
+        createdAt: true,
+        updatedAt: true,
         siswa: {
-          include: {
-            profile: true,
+          select: {
+            id: true,
+            email: true,
+            profile: {
+              select: {
+                namaLengkap: true,
+                nip: true,
+              },
+            },
           },
         },
         guru: {
-          include: {
-            profile: true,
+          select: {
+            id: true,
+            profile: {
+              select: {
+                namaLengkap: true,
+              },
+            },
           },
         },
-        mataKuliah: true,
+        mataKuliah: {
+          select: {
+            id: true,
+            nama: true,
+            code: true,
+          },
+        },
       },
       orderBy: {
         updatedAt: 'desc',
       },
+      take: 100, // Limit to 100 records
     });
 
     return NextResponse.json(deskripsiList);

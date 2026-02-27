@@ -112,6 +112,15 @@ export default function BulkPresensiInput({ mataKuliahId, siswaList, onSuccess, 
     return colors[status] || 'bg-gray-300'
   }
 
+  // Calculate status counts
+  const statusCounts = {
+    HADIR: presensiInputs.filter(p => p.status === 'HADIR').length,
+    SAKIT: presensiInputs.filter(p => p.status === 'SAKIT').length,
+    IZIN: presensiInputs.filter(p => p.status === 'IZIN').length,
+    ALFA: presensiInputs.filter(p => p.status === 'ALFA').length,
+    EMPTY: presensiInputs.filter(p => p.status === '').length,
+  }
+
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-y-auto">
       <div className="bg-white rounded-lg p-6 w-full max-w-4xl my-8 max-h-[90vh] overflow-y-auto">
@@ -139,12 +148,12 @@ export default function BulkPresensiInput({ mataKuliahId, siswaList, onSuccess, 
                 required
               />
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-2 flex-wrap">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => fillAllWithStatus('HADIR')}
-                className="bg-green-50 hover:bg-green-100"
+                className="bg-green-50 hover:bg-green-100 text-sm"
               >
                 Semua Hadir
               </Button>
@@ -152,7 +161,7 @@ export default function BulkPresensiInput({ mataKuliahId, siswaList, onSuccess, 
                 type="button"
                 variant="outline"
                 onClick={() => fillAllWithStatus('SAKIT')}
-                className="bg-yellow-50 hover:bg-yellow-100"
+                className="bg-yellow-50 hover:bg-yellow-100 text-sm"
               >
                 Semua Sakit
               </Button>
@@ -160,7 +169,7 @@ export default function BulkPresensiInput({ mataKuliahId, siswaList, onSuccess, 
                 type="button"
                 variant="outline"
                 onClick={() => fillAllWithStatus('IZIN')}
-                className="bg-blue-50 hover:bg-blue-100"
+                className="bg-blue-50 hover:bg-blue-100 text-sm"
               >
                 Semua Izin
               </Button>
@@ -168,10 +177,48 @@ export default function BulkPresensiInput({ mataKuliahId, siswaList, onSuccess, 
                 type="button"
                 variant="outline"
                 onClick={() => fillAllWithStatus('ALFA')}
-                className="bg-red-50 hover:bg-red-100"
+                className="bg-red-50 hover:bg-red-100 text-sm"
               >
                 Semua Alfa
               </Button>
+            </div>
+          </div>
+
+          {/* Status Counter */}
+          <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+            <div className="flex items-center justify-between flex-wrap gap-3">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium text-gray-700">Summary:</span>
+                <div className="flex gap-3">
+                  <div className="flex items-center gap-1">
+                    <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                    <span className="text-sm font-semibold text-green-700">
+                      Hadir: {statusCounts.HADIR}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+                    <span className="text-sm font-semibold text-yellow-700">
+                      Sakit: {statusCounts.SAKIT}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <div className="w-3 h-3 rounded-full bg-blue-500"></div>
+                    <span className="text-sm font-semibold text-blue-700">
+                      Izin: {statusCounts.IZIN}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <div className="w-3 h-3 rounded-full bg-red-500"></div>
+                    <span className="text-sm font-semibold text-red-700">
+                      Alfa: {statusCounts.ALFA}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div className="text-sm text-gray-600">
+                <span className="font-medium">Not filled: {statusCounts.EMPTY}</span> / Total: {siswaList.length}
+              </div>
             </div>
           </div>
 

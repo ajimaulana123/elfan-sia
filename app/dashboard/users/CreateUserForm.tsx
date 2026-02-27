@@ -113,10 +113,10 @@ export default function CreateUserForm() {
                 <input
                   type="radio"
                   name="role"
-                  value="KARYAWAN"
+                  value="GURU"
                   className="w-4 h-4"
                 />
-                <span>Karyawan</span>
+                <span>Guru</span>
               </label>
               <label className="flex items-center space-x-2 cursor-pointer">
                 <input
