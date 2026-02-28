@@ -27,8 +27,12 @@ model User {
   presensiGuru                                            Presensi[]             @relation("PresensiGuru")
   presensiSiswa                                           Presensi[]             @relation("PresensiSiswa")
   profile                                                 Profile?
+  profileStaff                                            ProfileStaff?
+  profileMahasiswa                                        ProfileMahasiswa?
   users                                                   User?                  @relation("usersTousers", fields: [guruWaliId], references: [id], onUpdate: NoAction)
   other_users                                             User[]                 @relation("usersTousers")
+  penilaianSiswa                                          PenilaianDosenWali[]   @relation("PenilaianSiswa")
+  penilaianGuruWali                                       PenilaianDosenWali[]   @relation("PenilaianGuruWali")
 
   @@index([guruWaliId])
   @@index([role])
@@ -36,39 +40,110 @@ model User {
 }
 
 model Profile {
-  id                String             @id @default(uuid()) @db.Uuid
-  userId            String             @unique @db.Uuid
-  nip               String?            @unique
+  id                String              @id @default(uuid()) @db.Uuid
+  userId            String              @unique @db.Uuid
+  // Data Umum
   nik               String?
   namaLengkap       String?
+  telepon           String?
+  alamat            String?
+  tempatLahir       String?
+  tanggalLahir      DateTime?           @db.Date
+  jenisKelamin      JenisKelamin?
+  fotoProfil        String?
+  // Data Guru/Karyawan
+  nip               String?             @unique
   gelarDepan        String?
   gelarBelakang     String?
   jabatan           String?
   statusKepegawaian StatusKepegawaian?
-  telepon           String?
-  alamat            String?
-  tempatLahir       String?
-  tanggalLahir      DateTime?          @db.Date
-  jenisKelamin      JenisKelamin?
-  fotoProfil        String?
-  tanggalMasuk      DateTime           @default(now())
+  tanggalMasuk      DateTime?
   tanggalKeluar     DateTime?
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
-  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Data Mahasiswa
+  nim               String?             @unique
+  prodiId           String?             @db.Uuid
+  angkatan          String?
+  semester          Int?
+  statusMahasiswa   StatusMahasiswa?
+  // Timestamps
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prodi             Prodi?              @relation(fields: [prodiId], references: [id], onUpdate: NoAction)
 
+  @@index([prodiId])
   @@map("profiles")
 }
 
+// New Profile Tables - Staff (Admin, Guru, Karyawan)
+model ProfileStaff {
+  id                String              @id @default(uuid()) @db.Uuid
+  userId            String              @unique @db.Uuid
+  // Data Umum
+  nik               String?
+  namaLengkap       String?
+  telepon           String?
+  alamat            String?
+  tempatLahir       String?
+  tanggalLahir      DateTime?           @db.Date
+  jenisKelamin      JenisKelamin?
+  fotoProfil        String?
+  // Data Staff Specific
+  nip               String?             @unique
+  gelarDepan        String?
+  gelarBelakang     String?
+  jabatan           String?
+  statusKepegawaian StatusKepegawaian?
+  tanggalMasuk      DateTime?
+  tanggalKeluar     DateTime?
+  // Timestamps
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profile_staff")
+}
+
+// New Profile Tables - Mahasiswa
+model ProfileMahasiswa {
+  id              String           @id @default(uuid()) @db.Uuid
+  userId          String           @unique @db.Uuid
+  // Data Umum
+  nik             String?
+  namaLengkap     String?
+  telepon         String?
+  alamat          String?
+  tempatLahir     String?
+  tanggalLahir    DateTime?        @db.Date
+  jenisKelamin    JenisKelamin?
+  fotoProfil      String?
+  // Data Mahasiswa Specific
+  nim             String?          @unique
+  prodiId         String?          @db.Uuid
+  angkatan        String?
+  semester        Int?
+  statusMahasiswa StatusMahasiswa?
+  // Timestamps
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prodi           Prodi?           @relation(fields: [prodiId], references: [id], onUpdate: NoAction)
+
+  @@index([prodiId])
+  @@map("profile_mahasiswa")
+}
+
 model Prodi {
-  id        String    @id @default(uuid()) @db.Uuid
-  code      String?   @unique
-  nama      String
-  jenjang   String
-  status    Boolean   @default(true)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
+  id                String             @id @default(uuid()) @db.Uuid
+  code              String?            @unique
+  nama              String
+  jenjang           String
+  status            Boolean            @default(true)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  deletedAt         DateTime?
+  profiles          Profile[]
+  profilesMahasiswa ProfileMahasiswa[]
 
   @@map("prodis")
 }
@@ -217,6 +292,14 @@ enum StatusKepegawaian {
   TIDAK_TETAP
 }
 
+enum StatusMahasiswa {
+  AKTIF
+  CUTI
+  LULUS
+  DO
+  KELUAR
+}
+
 enum JenisKelamin {
   LAKI_LAKI
   PEREMPUAN
@@ -233,4 +316,54 @@ enum StatusPresensi {
   SAKIT
   IZIN
   ALFA
+}
+
+model PenilaianDosenWali {
+  id                        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  siswaId                   String    @map("siswa_id") @db.Uuid
+  guruWaliId                String    @map("guru_wali_id") @db.Uuid
+  tahunAjaran               String    @map("tahun_ajaran") @db.VarChar(20)
+  semester                  String    @db.VarChar(50)
+  
+  // Aspek Kepribadian
+  kemandirian               String?   @db.VarChar(1)
+  tanggungJawab             String?   @map("tanggung_jawab") @db.VarChar(1)
+  komunikasi                String?   @db.VarChar(1)
+  berpikirKritis            String?   @map("berpikir_kritis") @db.VarChar(1)
+  keberanian                String?   @db.VarChar(1)
+  kedisiplinan              String?   @db.VarChar(1)
+  adaptasi                  String?   @db.VarChar(1)
+  pemecahanMasalah          String?   @map("pemecahan_masalah") @db.VarChar(1)
+  inisiatif                 String?   @db.VarChar(1)
+  kolaborasi                String?   @db.VarChar(1)
+  
+  // Keaktifan
+  keaktifan                 Json?     @db.JsonB
+  
+  // Catatan Dosen
+  catatanDosen              String?   @map("catatan_dosen") @db.Text
+  
+  // Aspek Adab
+  adabKepadaAllah           String?   @map("adab_kepada_allah") @db.VarChar(1)
+  deskripsiAdabAllah        String?   @map("deskripsi_adab_allah") @db.Text
+  adabKepadaIlmu            String?   @map("adab_kepada_ilmu") @db.VarChar(1)
+  deskripsiAdabIlmu         String?   @map("deskripsi_adab_ilmu") @db.Text
+  adabKepadaLingkungan      String?   @map("adab_kepada_lingkungan") @db.VarChar(1)
+  deskripsiAdabLingkungan   String?   @map("deskripsi_adab_lingkungan") @db.Text
+  
+  // Catatan Musyrif
+  catatanMusyrif            String?   @map("catatan_musyrif") @db.Text
+  
+  createdAt                 DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt                 DateTime? @default(now()) @map("updated_at") @db.Timestamp(6)
+  deletedAt                 DateTime? @map("deleted_at") @db.Timestamp(6)
+  
+  siswa                     User      @relation("PenilaianSiswa", fields: [siswaId], references: [id], onDelete: Cascade)
+  guruWali                  User      @relation("PenilaianGuruWali", fields: [guruWaliId], references: [id], onDelete: Cascade)
+  
+  @@unique([siswaId, tahunAjaran, semester], map: "unique_penilaian_per_semester")
+  @@index([siswaId], map: "idx_penilaian_siswa")
+  @@index([guruWaliId], map: "idx_penilaian_guru_wali")
+  @@index([tahunAjaran, semester], map: "idx_penilaian_tahun_semester")
+  @@map("penilaian_dosen_wali")
 }

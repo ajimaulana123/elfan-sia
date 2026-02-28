@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { getIdNumber } from '@/lib/profile-utils'
 
 type Summary = {
   totalSiswa: number
@@ -13,6 +14,7 @@ type Summary = {
 
 type Siswa = {
   id: string
+  role: 'ADMIN' | 'KARYAWAN' | 'MAHASISWA' | 'GURU'
   email: string
   nip: string
   namaLengkap: string
@@ -22,6 +24,10 @@ type Siswa = {
     persenKehadiran: number | null
     totalNilai: number
     totalPresensi: number
+  }
+  profile?: {
+    nim?: string | null
+    nip?: string | null
   }
 }
 
@@ -40,22 +46,15 @@ export default function PerwalianDashboard() {
     try {
       setLoading(true)
       
-      // Fetch summary
-      const summaryRes = await fetch('/api/perwalian/summary')
-      const summaryData = await summaryRes.json()
+      // Fetch combined dashboard data in one request
+      const response = await fetch('/api/perwalian/dashboard')
+      const result = await response.json()
       
-      if (summaryData.success) {
-        setSummary(summaryData.data)
-      }
-
-      // Fetch siswa
-      const siswaRes = await fetch('/api/perwalian/siswa')
-      const siswaData = await siswaRes.json()
-      
-      if (siswaData.success) {
-        setSiswa(siswaData.data)
+      if (result.success) {
+        setSummary(result.data.summary)
+        setSiswa(result.data.siswa)
       } else {
-        setError(siswaData.message)
+        setError(result.message)
       }
     } catch (error) {
       setError('Gagal memuat data')
@@ -92,11 +91,63 @@ export default function PerwalianDashboard() {
 
   if (loading) {
     return (
-      <Card>
-        <CardContent className="p-8">
-          <p className="text-center text-gray-500">Memuat...</p>
-        </CardContent>
-      </Card>
+      <div className="space-y-6">
+        {/* Summary Cards Skeleton */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[1, 2, 3].map((i) => (
+            <Card key={i}>
+              <CardHeader>
+                <div className="h-4 bg-gray-200 rounded w-32 animate-pulse"></div>
+              </CardHeader>
+              <CardContent>
+                <div className="h-10 bg-gray-200 rounded w-16 animate-pulse"></div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* Quick Actions Skeleton */}
+        <Card>
+          <CardHeader>
+            <div className="h-6 bg-gray-200 rounded w-24 animate-pulse"></div>
+          </CardHeader>
+          <CardContent>
+            <div className="flex gap-3">
+              <div className="h-10 bg-gray-200 rounded w-32 animate-pulse"></div>
+              <div className="h-10 bg-gray-200 rounded w-32 animate-pulse"></div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Siswa List Skeleton */}
+        <Card>
+          <CardHeader>
+            <div className="h-6 bg-gray-200 rounded w-32 animate-pulse"></div>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="border rounded-lg p-4 bg-gray-50">
+                  <div className="h-6 bg-gray-200 rounded w-48 mb-2 animate-pulse"></div>
+                  <div className="h-4 bg-gray-200 rounded w-64 mb-3 animate-pulse"></div>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+                    {[1, 2, 3, 4].map((j) => (
+                      <div key={j} className="bg-white p-2 rounded">
+                        <div className="h-3 bg-gray-200 rounded w-16 mb-1 animate-pulse"></div>
+                        <div className="h-6 bg-gray-200 rounded w-12 animate-pulse"></div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex gap-2">
+                    <div className="h-8 bg-gray-200 rounded w-24 animate-pulse"></div>
+                    <div className="h-8 bg-gray-200 rounded w-24 animate-pulse"></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     )
   }
 

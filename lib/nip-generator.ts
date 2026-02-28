@@ -1,22 +1,16 @@
 import prisma from './prisma'
 
-/**
- * Generate NIP dengan format: YYYY/MM/XXXX
- * YYYY = Tahun
- * MM = Bulan
- * XXXX = Nomor urut (4 digit)
- */
 export async function generateNIP(): Promise<string> {
   const now = new Date()
   const year = now.getFullYear()
   const month = String(now.getMonth() + 1).padStart(2, '0')
-  const prefix = `${year}/${month}/`
+  const day = String(now.getDate()).padStart(2, '0')
+  const prefix = `${year}.${month}.${day}.`
 
-  // Get last NIP with same prefix
-  const lastProfile = await prisma.profile.findFirst({
+  const lastProfile = await prisma.profileStaff.findFirst({
     where: {
       nip: {
-        startsWith: prefix,
+        not: null,
       },
     },
     orderBy: {
@@ -26,13 +20,33 @@ export async function generateNIP(): Promise<string> {
 
   let sequence = 1
   if (lastProfile && lastProfile.nip) {
-    // Extract sequence number from last NIP
-    const lastSequence = parseInt(lastProfile.nip.split('/')[2])
-    sequence = lastSequence + 1
+    const parts = lastProfile.nip.split('.')
+    if (parts.length === 4) {
+      const lastSequence = parseInt(parts[3])
+      if (!isNaN(lastSequence)) {
+        sequence = lastSequence + 1
+      }
+    }
   }
 
-  // Format sequence to 4 digits
-  const sequenceStr = String(sequence).padStart(4, '0')
-
+  const sequenceStr = String(sequence).padStart(5, '0')
   return `${prefix}${sequenceStr}`
+}
+
+export function validateNIPFormat(nip: string): boolean {
+  const nipRegex = /^\d{4}\.\d{2}\.\d{2}\.\d{5}$/
+  return nipRegex.test(nip)
+}
+
+export function parseNIP(nip: string): { year: string; month: string; day: string; sequence: string } | null {
+  if (!validateNIPFormat(nip)) {
+    return null
+  }
+  const parts = nip.split('.')
+  return {
+    year: parts[0],
+    month: parts[1],
+    day: parts[2],
+    sequence: parts[3],
+  }
 }

@@ -3,15 +3,18 @@
 import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { getIdNumber } from '@/lib/profile-utils'
 import BulkDeskripsiInput from './BulkDeskripsiInput'
 
 type Profile = {
   namaLengkap: string | null
   nip: string | null
+  nim: string | null
 }
 
 type Siswa = {
   id: string
+  role: 'ADMIN' | 'KARYAWAN' | 'MAHASISWA' | 'GURU'
   email: string
   profile: Profile | null
 }
@@ -26,6 +29,7 @@ type DeskripsiCapaian = {
   createdAt: string
   updatedAt: string
   siswa: {
+    role: 'ADMIN' | 'KARYAWAN' | 'MAHASISWA' | 'GURU'
     email: string
     profile: Profile | null
   }
@@ -265,7 +269,7 @@ export default function DeskripsiCapaianManagement({ mataKuliahId, siswaList }: 
                         {getSiswaName(item.siswa)}
                       </h4>
                       <p className="text-xs text-gray-500">
-                        {item.siswa.profile?.nip || item.siswa.email}
+                        {getIdNumber(item.siswa)}
                       </p>
                     </div>
                     <div className="flex gap-2">

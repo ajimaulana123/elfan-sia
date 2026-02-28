@@ -22,12 +22,14 @@ export async function GET() {
       select: {
         id: true,
         email: true,
+        role: true,
         guruWaliId: true,
         createdAt: true,
         profile: {
           select: {
             namaLengkap: true,
             nip: true,
+            nim: true,
             jenisKelamin: true,
           },
         },

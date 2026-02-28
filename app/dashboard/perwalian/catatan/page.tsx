@@ -16,8 +16,8 @@ export default async function CatatanPerwalianPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Catatan Perwalian</h1>
-        <p className="text-gray-600">Kelola catatan untuk siswa perwalian</p>
+        <h1 className="text-2xl font-bold">Catatan Dosen Wali</h1>
+        <p className="text-gray-600">Kelola catatan untuk mahasiswa perwalian</p>
       </div>
       
       <CatatanPerwalianClient />

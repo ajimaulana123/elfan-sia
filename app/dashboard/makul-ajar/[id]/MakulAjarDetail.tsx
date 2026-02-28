@@ -24,6 +24,7 @@ type Profile = {
   gelarDepan: string | null
   gelarBelakang: string | null
   nip: string | null
+  nim: string | null
 }
 
 type Guru = {
@@ -33,6 +34,7 @@ type Guru = {
 
 type Siswa = {
   id: string
+  role: 'ADMIN' | 'KARYAWAN' | 'MAHASISWA' | 'GURU'
   email: string
   profile: Profile | null
 }

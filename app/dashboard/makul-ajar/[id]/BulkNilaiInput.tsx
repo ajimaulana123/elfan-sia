@@ -3,13 +3,16 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { getIdNumber } from '@/lib/profile-utils'
 
 type Siswa = {
   id: string
+  role: 'ADMIN' | 'KARYAWAN' | 'MAHASISWA' | 'GURU'
   email: string
   profile: {
     namaLengkap: string | null
     nip: string | null
+    nim: string | null
   } | null
 }
 
@@ -170,7 +173,7 @@ export default function BulkNilaiInput({ mataKuliahId, siswaList, onSuccess, onC
                   return (
                     <tr key={siswa.id} className="border-t hover:bg-gray-50">
                       <td className="py-3 px-4">{index + 1}</td>
-                      <td className="py-3 px-4">{siswa.profile?.nip || '-'}</td>
+                      <td className="py-3 px-4">{getIdNumber(siswa)}</td>
                       <td className="py-3 px-4">{getSiswaName(siswa)}</td>
                       <td className="py-3 px-4">
                         <Input

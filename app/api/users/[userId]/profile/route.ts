@@ -16,13 +16,38 @@ export async function GET(
     }
 
     const { userId } = await params
-    const profile = await prisma.profile.findUnique({
-      where: { userId },
+    
+    // Get user to determine role
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { role: true, email: true },
     })
+
+    if (!user) {
+      return NextResponse.json(
+        { success: false, message: 'User not found' },
+        { status: 404 }
+      )
+    }
+
+    // Get profile based on role
+    let profile
+    if (user.role === 'MAHASISWA') {
+      profile = await prisma.profileMahasiswa.findUnique({
+        where: { userId },
+        include: { prodi: true },
+      })
+    } else {
+      profile = await prisma.profileStaff.findUnique({
+        where: { userId },
+      })
+    }
+
+    const profileWithUser = profile ? { ...profile, user } : null
 
     return NextResponse.json({
       success: true,
-      profile,
+      profile: profileWithUser,
     })
   } catch (error) {
     console.error('Get user profile error:', error)

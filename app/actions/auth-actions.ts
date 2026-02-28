@@ -4,6 +4,8 @@ import { z } from 'zod'
 import { hash, compare } from 'bcryptjs'
 import { createSession, deleteSession } from '@/lib/session'
 import prisma from '@/lib/prisma'
+import { generateNIM } from '@/lib/nim-generator'
+import { generateNIP } from '@/lib/nip-generator'
 
 const LoginSchema = z.object({
   email: z.string().email({ message: 'Format email tidak valid' }),
@@ -120,13 +122,35 @@ export async function registerAction(prevState: any, formData: FormData) {
 
     const passwordHash = await hash(password, 12)
 
-    await prisma.user.create({
+    const newUser = await prisma.user.create({
       data: {
         email,
         password: passwordHash,
         role: role || 'MAHASISWA',
       },
     })
+
+    // Auto-create profile with generated NIM/NIP
+    const userRole = role || 'MAHASISWA'
+    if (userRole === 'MAHASISWA') {
+      const nim = await generateNIM('15') // Default angkatan 15
+      await prisma.profileMahasiswa.create({
+        data: {
+          userId: newUser.id,
+          nim,
+          angkatan: '15',
+        },
+      })
+    } else {
+      // ADMIN, GURU, KARYAWAN
+      const nip = await generateNIP()
+      await prisma.profileStaff.create({
+        data: {
+          userId: newUser.id,
+          nip,
+        },
+      })
+    }
 
     return { 
       success: true, 

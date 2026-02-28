@@ -3,14 +3,17 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { getIdNumber } from '@/lib/profile-utils'
 
 type Profile = {
   namaLengkap: string | null
   nip: string | null
+  nim: string | null
 }
 
 type Siswa = {
   id: string
+  role: 'ADMIN' | 'KARYAWAN' | 'MAHASISWA' | 'GURU'
   email: string
   profile: Profile | null
 }
@@ -205,7 +208,7 @@ export default function BulkDeskripsiInput({ mataKuliahId, siswaList, onSuccess,
                     <div className="pb-3 border-b border-gray-100 mb-3">
                       <p className="font-medium text-gray-900">{getSiswaName(siswa)}</p>
                       <p className="text-xs text-gray-500">
-                        {siswa.profile?.nip || siswa.email}
+                        {getIdNumber(siswa)}
                       </p>
                     </div>
                     

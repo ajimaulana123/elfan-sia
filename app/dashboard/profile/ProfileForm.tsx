@@ -8,7 +8,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 type Profile = {
   id: string
+  userId: string
   nip: string | null
+  nim: string | null
   nik: string | null
   namaLengkap: string | null
   gelarDepan: string | null
@@ -21,7 +23,14 @@ type Profile = {
   tanggalLahir: Date | null
   jenisKelamin: string | null
   fotoProfil: string | null
-  tanggalMasuk: Date
+  tanggalMasuk: Date | null
+  tanggalKeluar: Date | null
+  prodiId: string | null
+  angkatan: string | null
+  semester: number | null
+  statusMahasiswa: string | null
+  createdAt: Date
+  updatedAt: Date
 } | null
 
 export default function ProfileForm({ 

@@ -37,10 +37,12 @@ export async function GET(request: NextRequest) {
           select: {
             id: true,
             email: true,
+            role: true,
             profile: {
               select: {
                 namaLengkap: true,
                 nip: true,
+                nim: true,
               },
             },
           },

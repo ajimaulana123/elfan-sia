@@ -14,8 +14,14 @@ async function main() {
   await prisma.mataKuliah.deleteMany({})
   console.log('  ✓ Cleared mata_kuliah')
   
+  await prisma.profileStaff.deleteMany({})
+  console.log('  ✓ Cleared profile_staff')
+  
+  await prisma.profileMahasiswa.deleteMany({})
+  console.log('  ✓ Cleared profile_mahasiswa')
+  
   await prisma.profile.deleteMany({})
-  console.log('  ✓ Cleared profiles')
+  console.log('  ✓ Cleared profiles (old table)')
   
   await prisma.user.deleteMany({})
   console.log('  ✓ Cleared users')

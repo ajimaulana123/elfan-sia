@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { getIdNumber } from '@/lib/profile-utils'
 import BulkNilaiInput from './BulkNilaiInput'
 
 type Nilai = {
@@ -15,10 +16,12 @@ type Nilai = {
   createdAt: string
   updatedAt: string
   siswa: {
+    role: 'ADMIN' | 'KARYAWAN' | 'MAHASISWA' | 'GURU'
     email: string
     profile: {
       namaLengkap: string | null
       nip: string | null
+      nim: string | null
     } | null
   }
   mataKuliah?: {
@@ -29,10 +32,12 @@ type Nilai = {
 
 type Siswa = {
   id: string
+  role: 'ADMIN' | 'KARYAWAN' | 'MAHASISWA' | 'GURU'
   email: string
   profile: {
     namaLengkap: string | null
     nip: string | null
+    nim: string | null
   } | null
 }
 
@@ -161,7 +166,7 @@ export default function NilaiManagement({ mataKuliahId, siswaList, preSelectedSi
             <tbody>
               {nilaiList.map((nilai) => (
                 <tr key={nilai.id} className="border-b hover:bg-gray-50">
-                  <td className="py-3 px-4">{nilai.siswa.profile?.nip || '-'}</td>
+                  <td className="py-3 px-4">{getIdNumber(nilai.siswa)}</td>
                   <td className="py-3 px-4">{getSiswaName(nilai.siswa)}</td>
                   <td className="py-3 px-4">{getJenisAsesmenLabel(nilai.jenisAsesmen)}</td>
                   <td className="py-3 px-4 font-semibold">{nilai.nilai}</td>

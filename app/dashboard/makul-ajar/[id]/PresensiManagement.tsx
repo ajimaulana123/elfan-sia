@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { getIdNumber } from '@/lib/profile-utils'
 import BulkPresensiInput from './BulkPresensiInput'
 import BulkPresensiSchedule from './BulkPresensiSchedule'
 import ImportPresensiExcel from './ImportPresensiExcel'
@@ -17,20 +18,24 @@ type Presensi = {
   createdAt: string
   updatedAt: string
   siswa: {
+    role: 'ADMIN' | 'KARYAWAN' | 'MAHASISWA' | 'GURU'
     email: string
     profile: {
       namaLengkap: string | null
       nip: string | null
+      nim: string | null
     } | null
   }
 }
 
 type Siswa = {
   id: string
+  role: 'ADMIN' | 'KARYAWAN' | 'MAHASISWA' | 'GURU'
   email: string
   profile: {
     namaLengkap: string | null
     nip: string | null
+    nim: string | null
   } | null
 }
 
@@ -217,7 +222,7 @@ export default function PresensiManagement({ mataKuliahId, siswaList, onPresensi
               {presensiList.map((presensi) => (
                 <tr key={presensi.id} className="border-b hover:bg-gray-50">
                   <td className="py-3 px-4 font-semibold">{formatTanggal(presensi.tanggal)}</td>
-                  <td className="py-3 px-4">{presensi.siswa.profile?.nip || '-'}</td>
+                  <td className="py-3 px-4">{getIdNumber(presensi.siswa)}</td>
                   <td className="py-3 px-4">{getSiswaName(presensi.siswa)}</td>
                   <td className="py-3 px-4">{getStatusBadge(presensi.status)}</td>
                   <td className="py-3 px-4">{presensi.keterangan || '-'}</td>
@@ -275,7 +280,7 @@ export default function PresensiManagement({ mataKuliahId, siswaList, onPresensi
           siswaList={siswaList.map(s => ({
             id: s.id,
             namaLengkap: s.profile?.namaLengkap || s.email,
-            nip: s.profile?.nip || ''
+            nip: getIdNumber(s)
           }))}
           onSuccess={() => {
             fetchPresensi()

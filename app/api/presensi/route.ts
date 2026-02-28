@@ -45,10 +45,12 @@ export async function GET(request: Request) {
           select: {
             id: true,
             email: true,
+            role: true,
             profile: {
               select: {
                 namaLengkap: true,
                 nip: true,
+                nim: true,
               },
             },
           },

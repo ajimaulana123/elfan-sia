@@ -24,10 +24,12 @@ export async function GET() {
       select: {
         id: true,
         email: true,
+        role: true,
         guruWaliId: true,
         profile: {
           select: {
             nip: true,
+            nim: true,
             namaLengkap: true,
           },
         },
@@ -49,7 +51,8 @@ export async function GET() {
     const formattedData = siswaList.map(siswa => ({
       id: siswa.id,
       email: siswa.email,
-      nip: siswa.profile?.nip || '-',
+      role: siswa.role,
+      nip: siswa.profile?.nim || siswa.profile?.nip || '-', // Use nim for students
       namaLengkap: siswa.profile?.namaLengkap || '-',
       guruWaliId: siswa.guruWaliId,
       guruWaliNama: siswa.users?.profile?.namaLengkap || null,

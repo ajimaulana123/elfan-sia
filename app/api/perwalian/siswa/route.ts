@@ -35,9 +35,11 @@ export async function GET() {
       select: {
         id: true,
         email: true,
+        role: true,
         profile: {
           select: {
             nip: true,
+            nim: true,
             namaLengkap: true,
             jenisKelamin: true,
           },
@@ -98,7 +100,8 @@ export async function GET() {
       return {
         id: siswa.id,
         email: siswa.email,
-        nip: siswa.profile?.nip || '-',
+        role: siswa.role,
+        nip: siswa.profile?.nim || siswa.profile?.nip || '-', // Use nim for students
         namaLengkap: siswa.profile?.namaLengkap || '-',
         jenisKelamin: siswa.profile?.jenisKelamin || null,
         summary: {

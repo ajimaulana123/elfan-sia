@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { getIdNumber } from '@/lib/profile-utils'
 
 type Nilai = {
   id: string
@@ -20,10 +21,12 @@ type Presensi = {
 
 type Siswa = {
   id: string
+  role: 'ADMIN' | 'KARYAWAN' | 'MAHASISWA' | 'GURU'
   email: string
   profile: {
     namaLengkap: string | null
     nip: string | null
+    nim: string | null
     deskripsiCapaian?: string | null
   } | null
 }
@@ -220,7 +223,7 @@ export default function SiswaWithNilai({ mataKuliahId, siswaList, onInputNilai }
             ) : (
               siswaWithNilai.map((siswa) => (
                 <tr key={siswa.id} className="border-b hover:bg-gray-50">
-                  <td className="py-3 px-4">{siswa.profile?.nip || '-'}</td>
+                  <td className="py-3 px-4">{getIdNumber(siswa)}</td>
                   <td className="py-3 px-4 font-medium">{getSiswaName(siswa)}</td>
                   <td className="py-3 px-4">
                     {siswa.nilaiList.length === 0 ? (

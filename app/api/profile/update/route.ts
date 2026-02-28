@@ -43,19 +43,23 @@ export async function PUT(request: Request) {
 
     const data = validatedData.data
 
-    // Check if profile exists
-    let profile = await prisma.profile.findUnique({
-      where: { userId: session.userId },
+    // Get user to determine role
+    const user = await prisma.user.findUnique({
+      where: { id: session.userId },
+      select: { role: true },
     })
 
-    // Prepare update data based on role
-    const updateData: any = {}
+    if (!user) {
+      return NextResponse.json(
+        { success: false, message: 'User not found' },
+        { status: 404 }
+      )
+    }
 
-    // Fields that both GURU and ADMIN can edit
+    // Prepare update data - common fields for all roles
+    const updateData: any = {}
     if (data.nik !== undefined) updateData.nik = data.nik
     if (data.namaLengkap !== undefined) updateData.namaLengkap = data.namaLengkap
-    if (data.gelarDepan !== undefined) updateData.gelarDepan = data.gelarDepan
-    if (data.gelarBelakang !== undefined) updateData.gelarBelakang = data.gelarBelakang
     if (data.telepon !== undefined) updateData.telepon = data.telepon
     if (data.alamat !== undefined) updateData.alamat = data.alamat
     if (data.tempatLahir !== undefined) updateData.tempatLahir = data.tempatLahir
@@ -65,26 +69,55 @@ export async function PUT(request: Request) {
     if (data.jenisKelamin !== undefined) updateData.jenisKelamin = data.jenisKelamin
     if (data.fotoProfil !== undefined) updateData.fotoProfil = data.fotoProfil
 
-    // Fields that only ADMIN can edit
-    if (session.role === 'ADMIN') {
-      if (data.jabatan !== undefined) updateData.jabatan = data.jabatan
-      if (data.statusKepegawaian !== undefined) updateData.statusKepegawaian = data.statusKepegawaian
-    }
-
-    if (profile) {
-      // Update existing profile
-      profile = await prisma.profile.update({
+    // Update or create profile based on role
+    let profile
+    if (user.role === 'MAHASISWA') {
+      // Mahasiswa: no staff-specific fields
+      const existingProfile = await prisma.profileMahasiswa.findUnique({
         where: { userId: session.userId },
-        data: updateData,
       })
+
+      if (existingProfile) {
+        profile = await prisma.profileMahasiswa.update({
+          where: { userId: session.userId },
+          data: updateData,
+        })
+      } else {
+        profile = await prisma.profileMahasiswa.create({
+          data: {
+            userId: session.userId,
+            ...updateData,
+          },
+        })
+      }
     } else {
-      // Create new profile
-      profile = await prisma.profile.create({
-        data: {
-          userId: session.userId,
-          ...updateData,
-        },
+      // Staff (ADMIN, GURU, KARYAWAN): include staff-specific fields
+      if (data.gelarDepan !== undefined) updateData.gelarDepan = data.gelarDepan
+      if (data.gelarBelakang !== undefined) updateData.gelarBelakang = data.gelarBelakang
+      
+      // Fields that only ADMIN can edit
+      if (session.role === 'ADMIN') {
+        if (data.jabatan !== undefined) updateData.jabatan = data.jabatan
+        if (data.statusKepegawaian !== undefined) updateData.statusKepegawaian = data.statusKepegawaian
+      }
+
+      const existingProfile = await prisma.profileStaff.findUnique({
+        where: { userId: session.userId },
       })
+
+      if (existingProfile) {
+        profile = await prisma.profileStaff.update({
+          where: { userId: session.userId },
+          data: updateData,
+        })
+      } else {
+        profile = await prisma.profileStaff.create({
+          data: {
+            userId: session.userId,
+            ...updateData,
+          },
+        })
+      }
     }
 
     return NextResponse.json({
