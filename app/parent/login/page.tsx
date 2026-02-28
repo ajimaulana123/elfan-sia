@@ -82,13 +82,13 @@ export default function ParentLoginPage() {
 
           <div className="space-y-2">
             <label htmlFor="token" className="text-sm font-medium text-gray-700">
-              Access Token
+              Date of Birth
             </label>
             <div className="relative">
               <Input
                 id="token"
                 type={showToken ? 'text' : 'password'}
-                placeholder="Enter access token"
+                placeholder="Enter date of birth (DDMMYYYY)"
                 value={accessToken}
                 onChange={(e) => setAccessToken(e.target.value)}
                 required
@@ -98,7 +98,7 @@ export default function ParentLoginPage() {
                 type="button"
                 onClick={() => setShowToken(!showToken)}
                 className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
-                aria-label={showToken ? 'Hide token' : 'Show token'}
+                aria-label={showToken ? 'Hide date of birth' : 'Show date of birth'}
               >
                 {showToken ? (
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -113,7 +113,7 @@ export default function ParentLoginPage() {
               </button>
             </div>
             <p className="text-xs text-gray-500">
-              Use your date of birth (DDMMYYYY) or the token provided by admin
+              Format: DDMMYYYY (e.g., 01012000 for January 1, 2000)
             </p>
           </div>
 
