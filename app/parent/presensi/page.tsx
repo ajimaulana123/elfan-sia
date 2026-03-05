@@ -84,7 +84,13 @@ export default function ParentAttendancePage() {
       <div className="bg-gradient-to-r from-slate-700 to-slate-800 text-white py-6 px-6">
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-between mb-4">
-            <h1 className="text-4xl font-bold tracking-wider">PORTAL PARENT</h1>
+            <div className="flex items-center gap-3">
+              <img src="/logo.svg" alt="Elfan AI Academy" className="w-12 h-12" />
+              <div>
+                <h1 className="text-3xl font-bold tracking-wider">ELFAN AI ACADEMY</h1>
+                <p className="text-sm text-gray-300">Parent Portal</p>
+              </div>
+            </div>
             <button
               onClick={() => {
                 sessionStorage.clear();
@@ -106,7 +112,7 @@ export default function ParentAttendancePage() {
               onClick={() => router.push('/parent/nilai')}
               className="text-white hover:text-blue-300 transition-colors pb-2 hover:border-b-2 hover:border-blue-400"
             >
-              Nilai
+              KHS
             </button>
             <button 
               onClick={() => router.push('/parent/presensi')}

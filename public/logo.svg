@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <!-- Blue hexagon (left side) -->
+  <path d="M 50 100 L 50 300 L 150 360 L 150 160 L 100 130 L 50 160 Z" 
+        fill="#1E40FF" 
+        stroke="#1E40FF" 
+        stroke-width="2"/>
+  <path d="M 100 130 L 200 70 L 200 270 L 150 300 L 150 160 Z" 
+        fill="#1E40FF" 
+        stroke="#1E40FF" 
+        stroke-width="2"/>
+  
+  <!-- Yellow "i" shape (right side) -->
+  <!-- Top dot of "i" -->
+  <ellipse cx="290" cy="120" rx="25" ry="30" fill="#FFD700"/>
+  
+  <!-- Bottom part of "i" -->
+  <path d="M 250 180 L 250 360 L 330 360 L 330 180 Z" 
+        fill="#FFD700"/>
+  
+  <!-- Inner cutout for "i" -->
+  <ellipse cx="290" cy="270" rx="20" ry="25" fill="#000000"/>
+</svg>

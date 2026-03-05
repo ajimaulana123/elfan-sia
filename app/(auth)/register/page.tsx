@@ -20,6 +20,9 @@ export default function RegisterPage() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
       <Card className="w-full max-w-md">
         <CardHeader>
+          <div className="flex justify-center mb-4">
+            <img src="/logo.svg" alt="Elfan AI Academy" className="w-20 h-20" />
+          </div>
           <CardTitle className="text-center">Registration Disabled</CardTitle>
         </CardHeader>
         <CardContent className="text-center space-y-4">

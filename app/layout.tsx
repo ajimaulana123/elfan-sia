@@ -5,8 +5,8 @@ import './globals.css'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Dashboard Template',
-  description: 'Next.js Dashboard Template with Supabase & Prisma',
+  title: 'Elfan AI Academy - Sistem Informasi Akademik',
+  description: 'Sistem Informasi Akademik Elfan AI Academy - Platform manajemen akademik terintegrasi',
 }
 
 export default function RootLayout({
