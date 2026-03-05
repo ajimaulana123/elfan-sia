@@ -53,7 +53,7 @@ export default function ParentLoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
       <div className="w-full max-w-md bg-white rounded-lg shadow-md p-6">
         <div className="flex justify-center mb-6">
-          <img src="/logo.svg" alt="Elfan AI Academy" className="w-20 h-20" />
+          <img src="/logo.png" alt="Elfan AI Academy" className="w-20 h-20" />
         </div>
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-gray-900 text-center">Elfan AI Academy</h1>

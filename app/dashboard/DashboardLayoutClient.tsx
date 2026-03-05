@@ -117,7 +117,7 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
                 </svg>
               </button>
               <div className="flex items-center gap-2">
-                <img src="/logo.svg" alt="Elfan AI Academy" className="w-8 h-8" />
+                <img src="/logo.png" alt="Elfan AI Academy" className="w-8 h-8" />
                 <h1 className="text-lg sm:text-xl font-semibold hidden sm:block">Elfan AI Academy</h1>
               </div>
             </div>
@@ -161,7 +161,7 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
         >
           <div className="p-4 border-b border-navy-700" style={{ borderColor: '#3d5a7f' }}>
             <div className="flex items-center gap-3">
-              <img src="/logo.svg" alt="Elfan AI Academy" className="w-10 h-10" />
+              <img src="/logo.png" alt="Elfan AI Academy" className="w-10 h-10" />
               <div className="flex flex-col">
                 <span className="text-white font-bold text-sm">Elfan AI Academy</span>
                 <span className="text-gray-300 text-xs">Sistem Informasi Akademik</span>

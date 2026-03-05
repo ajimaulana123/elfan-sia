@@ -67,7 +67,7 @@ function LoginForm() {
       <Card className="w-full max-w-md">
         <CardHeader>
           <div className="flex justify-center mb-4">
-            <img src="/logo.svg" alt="Elfan AI Academy" className="w-20 h-20" />
+            <img src="/logo.png" alt="Elfan AI Academy" className="w-20 h-20" />
           </div>
           <CardTitle className="text-center">Selamat Datang Kembali</CardTitle>
           <p className="text-center text-sm text-muted-foreground">

@@ -124,7 +124,7 @@ export default function ParentGradesPage() {
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
-              <img src="/logo.svg" alt="Elfan AI Academy" className="w-12 h-12" />
+              <img src="/logo.png" alt="Elfan AI Academy" className="w-12 h-12" />
               <div>
                 <h1 className="text-3xl font-bold tracking-wider">ELFAN AI ACADEMY</h1>
                 <p className="text-sm text-gray-300">Parent Portal</p>
