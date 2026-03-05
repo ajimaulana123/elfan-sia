@@ -73,7 +73,7 @@ export async function POST(request: Request) {
       include: {
         siswa: {
           include: {
-            profile: true,
+            profileMahasiswa: true,
           },
         },
         mataKuliah: true,

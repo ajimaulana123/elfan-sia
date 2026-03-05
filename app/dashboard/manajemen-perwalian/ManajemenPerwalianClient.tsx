@@ -64,6 +64,15 @@ export default function ManajemenPerwalianClient() {
 
   const handleToggleWaliKelas = async (guruId: string, currentStatus: boolean) => {
     try {
+      // Optimistic update - update UI immediately
+      setGuruList(prevList => 
+        prevList.map(guru => 
+          guru.id === guruId 
+            ? { ...guru, isWaliKelas: !currentStatus }
+            : guru
+        )
+      )
+
       const response = await fetch('/api/manajemen-perwalian/toggle-wali', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -74,13 +83,37 @@ export default function ManajemenPerwalianClient() {
 
       if (result.success) {
         setSuccess(currentStatus ? 'Wali removed' : 'Wali added')
-        fetchData()
+        
+        // Only fetch updated guru data, not entire page
+        const guruRes = await fetch('/api/manajemen-perwalian/guru')
+        const guruData = await guruRes.json()
+        
+        if (guruData.success) {
+          setGuruList(guruData.data)
+        }
+        
         setTimeout(() => setSuccess(''), 3000)
       } else {
         setError(result.message)
+        // Revert optimistic update on error
+        setGuruList(prevList => 
+          prevList.map(guru => 
+            guru.id === guruId 
+              ? { ...guru, isWaliKelas: currentStatus }
+              : guru
+          )
+        )
       }
     } catch (error) {
       setError('Failed to update status')
+      // Revert optimistic update on error
+      setGuruList(prevList => 
+        prevList.map(guru => 
+          guru.id === guruId 
+            ? { ...guru, isWaliKelas: currentStatus }
+            : guru
+        )
+      )
     }
   }
 
@@ -111,7 +144,21 @@ export default function ManajemenPerwalianClient() {
       if (result.success) {
         setSuccess('Students assigned')
         setShowAssignModal(false)
-        fetchData()
+        
+        // Only fetch updated data, not full page reload
+        const [guruRes, siswaRes] = await Promise.all([
+          fetch('/api/manajemen-perwalian/guru'),
+          fetch('/api/manajemen-perwalian/siswa')
+        ])
+        
+        const [guruData, siswaData] = await Promise.all([
+          guruRes.json(),
+          siswaRes.json()
+        ])
+        
+        if (guruData.success) setGuruList(guruData.data)
+        if (siswaData.success) setSiswaList(siswaData.data)
+        
         setTimeout(() => setSuccess(''), 3000)
       } else {
         setError(result.message)
@@ -125,6 +172,15 @@ export default function ManajemenPerwalianClient() {
     if (!confirm('Remove student?')) return
 
     try {
+      // Optimistic update
+      setSiswaList(prevList => 
+        prevList.map(siswa => 
+          siswa.id === siswaId 
+            ? { ...siswa, guruWaliId: null, guruWaliNama: null }
+            : siswa
+        )
+      )
+
       const response = await fetch('/api/manajemen-perwalian/remove-siswa', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -135,13 +191,35 @@ export default function ManajemenPerwalianClient() {
 
       if (result.success) {
         setSuccess('Student removed')
-        fetchData()
+        
+        // Fetch updated data
+        const [guruRes, siswaRes] = await Promise.all([
+          fetch('/api/manajemen-perwalian/guru'),
+          fetch('/api/manajemen-perwalian/siswa')
+        ])
+        
+        const [guruData, siswaData] = await Promise.all([
+          guruRes.json(),
+          siswaRes.json()
+        ])
+        
+        if (guruData.success) setGuruList(guruData.data)
+        if (siswaData.success) setSiswaList(siswaData.data)
+        
         setTimeout(() => setSuccess(''), 3000)
       } else {
         setError(result.message)
+        // Revert on error - refetch to get correct state
+        const siswaRes = await fetch('/api/manajemen-perwalian/siswa')
+        const siswaData = await siswaRes.json()
+        if (siswaData.success) setSiswaList(siswaData.data)
       }
     } catch (error) {
       setError('Failed to remove')
+      // Revert on error
+      const siswaRes = await fetch('/api/manajemen-perwalian/siswa')
+      const siswaData = await siswaRes.json()
+      if (siswaData.success) setSiswaList(siswaData.data)
     }
   }
 
@@ -151,6 +229,17 @@ export default function ManajemenPerwalianClient() {
         ? prev.filter(id => id !== siswaId)
         : [...prev, siswaId]
     )
+  }
+
+  const selectAllUnassigned = () => {
+    const unassignedIds = siswaList
+      .filter(siswa => !siswa.guruWaliId || siswa.guruWaliId === selectedGuru?.id)
+      .map(siswa => siswa.id)
+    setSelectedSiswaIds(unassignedIds)
+  }
+
+  const deselectAll = () => {
+    setSelectedSiswaIds([])
   }
 
   if (loading) {
@@ -186,7 +275,7 @@ export default function ManajemenPerwalianClient() {
                 : 'border-transparent text-gray-600 hover:text-gray-900'
             }`}
           >
-            Guru Wali ({guruList.filter(g => g.isWaliKelas).length})
+            Dosen Wali ({guruList.filter(g => g.isWaliKelas).length})
           </button>
           <button
             onClick={() => setActiveTab('siswa')}
@@ -255,7 +344,7 @@ export default function ManajemenPerwalianClient() {
                           onClick={() => handleToggleWaliKelas(guru.id, guru.isWaliKelas)}
                           className="bg-blue-600 hover:bg-blue-700 text-xs sm:text-sm w-full sm:w-auto"
                         >
-                          Set as Wali Kelas
+                          Set as Dosen Wali
                         </Button>
                       )}
                     </div>
@@ -328,6 +417,24 @@ export default function ManajemenPerwalianClient() {
               <p className="text-xs sm:text-sm text-gray-600 mt-1 truncate">
                 {selectedGuru.namaLengkap}
               </p>
+              <div className="flex gap-2 mt-3">
+                <Button
+                  size="sm"
+                  onClick={selectAllUnassigned}
+                  variant="outline"
+                  className="text-xs"
+                >
+                  Select All Unassigned
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={deselectAll}
+                  variant="outline"
+                  className="text-xs"
+                >
+                  Deselect All
+                </Button>
+              </div>
             </div>
             
             <div className="p-4 sm:p-6 overflow-y-auto flex-1">

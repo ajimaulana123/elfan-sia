@@ -23,7 +23,7 @@ export async function GET() {
         mataKuliah: true,
         guru: {
           include: {
-            profile: true,
+            profileStaff: true,
           },
         },
       },

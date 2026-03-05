@@ -7,16 +7,15 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 export default function CreateProdiForm({ onSuccess }: { onSuccess?: () => void }) {
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-  const [success, setSuccess] = useState('')
+  const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setLoading(true)
-    setError('')
-    setSuccess('')
+    setMessage(null)
 
-    const formData = new FormData(e.currentTarget)
+    const form = e.currentTarget
+    const formData = new FormData(form)
     const data = {
       code: formData.get('code') || null,
       nama: formData.get('nama'),
@@ -34,26 +33,22 @@ export default function CreateProdiForm({ onSuccess }: { onSuccess?: () => void 
       const result = await response.json()
 
       if (response.ok && result.success) {
-        setSuccess('Prodi berhasil ditambahkan!')
-        e.currentTarget.reset()
+        setMessage({ type: 'success', text: 'Program Studi successfully added!' })
+        form.reset()
         
-        // Call callback to trigger refresh with error handling
-        try {
-          if (onSuccess) {
-            onSuccess()
-          }
-        } catch (callbackError) {
-          console.error('Callback error:', callbackError)
+        // Trigger refresh
+        if (onSuccess) {
+          setTimeout(() => onSuccess(), 100)
         }
         
-        // Clear success message after 3 seconds
-        setTimeout(() => setSuccess(''), 3000)
+        // Clear message after 3 seconds
+        setTimeout(() => setMessage(null), 3000)
       } else {
-        setError(result.message || 'Gagal menambahkan prodi')
+        setMessage({ type: 'error', text: result.message || 'Failed to add Program Studi' })
       }
     } catch (error) {
       console.error('Error:', error)
-      setError('Terjadi kesalahan saat menambahkan prodi.')
+      setMessage({ type: 'error', text: 'An error occurred while adding Program Studi' })
     } finally {
       setLoading(false)
     }
@@ -62,36 +57,35 @@ export default function CreateProdiForm({ onSuccess }: { onSuccess?: () => void 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Tambah Program Studi Baru</CardTitle>
+        <CardTitle>Add New Program Studi</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
-          {error && (
-            <div className="bg-red-50 text-red-600 text-sm p-3 rounded-md">
-              {error}
-            </div>
-          )}
-          {success && (
-            <div className="bg-green-50 text-green-700 text-sm p-3 rounded-md">
-              {success}
+          {message && (
+            <div className={`text-sm p-3 rounded-md ${
+              message.type === 'success' 
+                ? 'bg-green-50 text-green-700' 
+                : 'bg-red-50 text-red-600'
+            }`}>
+              {message.text}
             </div>
           )}
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <label htmlFor="code" className="text-sm font-medium">
-                Kode Prodi (Optional)
+                Code (Optional)
               </label>
               <Input
                 id="code"
                 name="code"
                 placeholder="IF"
-                />
+              />
             </div>
 
             <div className="space-y-2">
               <label htmlFor="nama" className="text-sm font-medium">
-                Nama Prodi <span className="text-red-500">*</span>
+                Name <span className="text-red-500">*</span>
               </label>
               <Input
                 id="nama"
@@ -105,7 +99,7 @@ export default function CreateProdiForm({ onSuccess }: { onSuccess?: () => void 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <label htmlFor="jenjang" className="text-sm font-medium">
-                Jenjang <span className="text-red-500">*</span>
+                Level <span className="text-red-500">*</span>
               </label>
               <select
                 id="jenjang"
@@ -113,7 +107,7 @@ export default function CreateProdiForm({ onSuccess }: { onSuccess?: () => void 
                 required
                 className="w-full px-3 py-2 border rounded-md"
               >
-                <option value="">Pilih Jenjang</option>
+                <option value="">Select Level</option>
                 <option value="D3">D3</option>
                 <option value="D4">D4</option>
                 <option value="S1">S1</option>
@@ -139,7 +133,7 @@ export default function CreateProdiForm({ onSuccess }: { onSuccess?: () => void 
             </div>
           </div>
 
-          <Button type="submit" className="w-full" disabled={loading}>
+          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700" disabled={loading}>
             {loading ? 'Adding...' : 'Add Program'}
           </Button>
         </form>

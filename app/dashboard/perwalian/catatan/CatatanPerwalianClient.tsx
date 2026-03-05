@@ -136,6 +136,11 @@ export default function CatatanPerwalianClient() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
+  // Tahun Ajaran state
+  const [tahunAjaranList, setTahunAjaranList] = useState<any[]>([])
+  const [selectedTahunAjaran, setSelectedTahunAjaran] = useState('')
+  const [selectedSemester, setSelectedSemester] = useState('')
+
   // Data mahasiswa
   const [nilaiList, setNilaiList] = useState<NilaiData[]>([])
   const [presensiList, setPresensiList] = useState<PresensiData[]>([])
@@ -172,7 +177,28 @@ export default function CatatanPerwalianClient() {
 
   useEffect(() => {
     fetchSiswaList()
+    fetchTahunAjaranList()
   }, [])
+
+  const fetchTahunAjaranList = async () => {
+    try {
+      const response = await fetch('/api/tahun-ajaran')
+      const result = await response.json()
+      
+      if (result.success) {
+        setTahunAjaranList(result.tahunAjaran)
+        
+        // Auto-select active period
+        const activePeriod = result.tahunAjaran.find((ta: any) => ta.is_active)
+        if (activePeriod) {
+          setSelectedTahunAjaran(activePeriod.tahun)
+          setSelectedSemester(activePeriod.semester)
+        }
+      }
+    } catch (error) {
+      console.error('Failed to fetch tahun ajaran:', error)
+    }
+  }
 
   const fetchSiswaList = async () => {
     try {
@@ -277,7 +303,7 @@ export default function CatatanPerwalianClient() {
       setDeskripsiList(deskripsi)
 
       // Load existing penilaian if any
-      const penilaianRes = await fetch(`/api/penilaian-dosen-wali?siswaId=${siswa.id}&tahunAjaran=2024/2025&semester=Ganjil`)
+      const penilaianRes = await fetch(`/api/penilaian-dosen-wali?siswaId=${siswa.id}&tahunAjaran=${selectedTahunAjaran}&semester=${selectedSemester}`)
       const penilaianData = await penilaianRes.json()
       
       if (penilaianData.success && penilaianData.data) {
@@ -324,6 +350,12 @@ export default function CatatanPerwalianClient() {
     
     if (!selectedSiswa) return
 
+    if (!selectedTahunAjaran || !selectedSemester) {
+      setError('Please select academic year and semester')
+      setTimeout(() => setError(''), 3000)
+      return
+    }
+
     // Show loading state
     const submitButton = e.currentTarget.querySelector('button[type="submit"]') as HTMLButtonElement
     if (submitButton) {
@@ -337,8 +369,8 @@ export default function CatatanPerwalianClient() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           siswaId: selectedSiswa.id,
-          tahunAjaran: '2024/2025',
-          semester: 'Ganjil',
+          tahunAjaran: selectedTahunAjaran,
+          semester: selectedSemester,
           aspekPenilaian,
           keaktifan,
           catatanDosen,
@@ -412,24 +444,78 @@ export default function CatatanPerwalianClient() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Pilih Mahasiswa</CardTitle>
+          <CardTitle>Select Student & Academic Period</CardTitle>
         </CardHeader>
         <CardContent>
-          <select
-            value={selectedSiswa?.id || ''}
-            onChange={(e) => {
-              const siswa = siswaList.find(s => s.id === e.target.value)
-              if (siswa) handleSelectSiswa(siswa)
-            }}
-            className="w-full border rounded px-3 py-2"
-          >
-            <option value="">-- Pilih Mahasiswa --</option>
-            {siswaList.map(siswa => (
-              <option key={siswa.id} value={siswa.id}>
-                {siswa.namaLengkap} ({siswa.nip})
-              </option>
-            ))}
-          </select>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="text-sm font-medium block mb-2">Student</label>
+              <select
+                value={selectedSiswa?.id || ''}
+                onChange={(e) => {
+                  const siswa = siswaList.find(s => s.id === e.target.value)
+                  if (siswa) handleSelectSiswa(siswa)
+                }}
+                className="w-full border rounded px-3 py-2"
+              >
+                <option value="">-- Select Student --</option>
+                {siswaList.map(siswa => (
+                  <option key={siswa.id} value={siswa.id}>
+                    {siswa.namaLengkap} ({siswa.nip})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="text-sm font-medium block mb-2">Academic Year</label>
+              <select
+                value={selectedTahunAjaran}
+                onChange={(e) => {
+                  setSelectedTahunAjaran(e.target.value)
+                  // Reset selected siswa to force reload
+                  if (selectedSiswa) {
+                    handleSelectSiswa(selectedSiswa)
+                  }
+                }}
+                className="w-full border rounded px-3 py-2"
+              >
+                <option value="">-- Select Year --</option>
+                {Array.from(new Set(tahunAjaranList.map(ta => ta.tahun))).map(tahun => (
+                  <option key={tahun} value={tahun}>{tahun}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="text-sm font-medium block mb-2">Semester</label>
+              <select
+                value={selectedSemester}
+                onChange={(e) => {
+                  setSelectedSemester(e.target.value)
+                  // Reset selected siswa to force reload
+                  if (selectedSiswa) {
+                    handleSelectSiswa(selectedSiswa)
+                  }
+                }}
+                className="w-full border rounded px-3 py-2"
+                disabled={!selectedTahunAjaran}
+              >
+                <option value="">-- Select Semester --</option>
+                {tahunAjaranList
+                  .filter(ta => ta.tahun === selectedTahunAjaran)
+                  .map(ta => (
+                    <option key={ta.id} value={ta.semester}>{ta.semester}</option>
+                  ))}
+              </select>
+            </div>
+          </div>
+
+          {tahunAjaranList.find(ta => ta.tahun === selectedTahunAjaran && ta.semester === selectedSemester && ta.is_active) && (
+            <div className="mt-3 p-2 bg-green-50 border border-green-200 rounded text-sm text-green-700">
+              ✓ Active Period
+            </div>
+          )}
         </CardContent>
       </Card>
 

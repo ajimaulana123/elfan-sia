@@ -38,10 +38,9 @@ export async function GET(
         id: true,
         email: true,
         guruWaliId: true,
-        profile: {
+        profileMahasiswa: {
           select: {
             namaLengkap: true,
-            nip: true,
             nim: true,
           }
         }
@@ -130,8 +129,8 @@ export async function GET(
       data: {
         siswa: {
           id: siswa.id,
-          namaLengkap: siswa.profile?.namaLengkap || '-',
-          nip: siswa.profile?.nim || siswa.profile?.nip || '-',
+          namaLengkap: siswa.profileMahasiswa?.namaLengkap || '-',
+          nip: siswa.profileMahasiswa?.nim || '-',
           email: siswa.email,
         },
         nilai: formattedNilai,

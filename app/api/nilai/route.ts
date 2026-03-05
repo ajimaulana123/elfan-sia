@@ -42,10 +42,9 @@ export async function GET(request: Request) {
             id: true,
             email: true,
             role: true,
-            profile: {
+            profileMahasiswa: {
               select: {
                 namaLengkap: true,
-                nip: true,
                 nim: true,
               },
             },
@@ -61,7 +60,7 @@ export async function GET(request: Request) {
         guru: {
           select: {
             id: true,
-            profile: {
+            profileStaff: {
               select: {
                 namaLengkap: true,
               },
@@ -72,10 +71,28 @@ export async function GET(request: Request) {
       orderBy: {
         createdAt: 'desc',
       },
-      take: 100, // Limit to 100 records
     })
 
-    return NextResponse.json(nilai)
+    // Map profileMahasiswa to profile for backward compatibility
+    const nilaiWithProfile = nilai.map(n => ({
+      ...n,
+      siswa: {
+        ...n.siswa,
+        profile: n.siswa.profileMahasiswa ? {
+          namaLengkap: n.siswa.profileMahasiswa.namaLengkap,
+          nim: n.siswa.profileMahasiswa.nim,
+          nip: null,
+        } : null,
+      },
+      guru: {
+        ...n.guru,
+        profile: n.guru.profileStaff ? {
+          namaLengkap: n.guru.profileStaff.namaLengkap,
+        } : null,
+      },
+    }))
+
+    return NextResponse.json(nilaiWithProfile)
   } catch (error) {
     console.error('Error fetching nilai:', error)
     return NextResponse.json(

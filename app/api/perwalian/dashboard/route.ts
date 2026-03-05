@@ -37,9 +37,8 @@ export async function GET() {
         id: true,
         email: true,
         role: true,
-        profile: {
+        profileMahasiswa: {
           select: {
-            nip: true,
             nim: true,
             namaLengkap: true,
             jenisKelamin: true,
@@ -123,9 +122,9 @@ export async function GET() {
         id: siswa.id,
         email: siswa.email,
         role: siswa.role,
-        nip: siswa.profile?.nim || siswa.profile?.nip || '-',
-        namaLengkap: siswa.profile?.namaLengkap || '-',
-        jenisKelamin: siswa.profile?.jenisKelamin || null,
+        nip: siswa.profileMahasiswa?.nim || '-',
+        namaLengkap: siswa.profileMahasiswa?.namaLengkap || '-',
+        jenisKelamin: siswa.profileMahasiswa?.jenisKelamin || null,
         summary: {
           avgNilai,
           persenKehadiran,

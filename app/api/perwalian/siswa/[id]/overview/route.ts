@@ -34,7 +34,7 @@ export async function GET(
     const siswa = await prisma.user.findUnique({
       where: { id: siswaId },
       include: {
-        profile: true,
+        profileMahasiswa: true,
       },
     })
 
@@ -84,13 +84,13 @@ export async function GET(
         siswa: {
           id: siswa.id,
           email: siswa.email,
-          nip: siswa.profile?.nip || '-',
-          namaLengkap: siswa.profile?.namaLengkap || '-',
-          jenisKelamin: siswa.profile?.jenisKelamin || null,
-          tempatLahir: siswa.profile?.tempatLahir || null,
-          tanggalLahir: siswa.profile?.tanggalLahir || null,
-          alamat: siswa.profile?.alamat || null,
-          telepon: siswa.profile?.telepon || null,
+          nip: siswa.profileMahasiswa?.nik || '-',
+          namaLengkap: siswa.profileMahasiswa?.namaLengkap || '-',
+          jenisKelamin: siswa.profileMahasiswa?.jenisKelamin || null,
+          tempatLahir: siswa.profileMahasiswa?.tempatLahir || null,
+          tanggalLahir: siswa.profileMahasiswa?.tanggalLahir || null,
+          alamat: siswa.profileMahasiswa?.alamat || null,
+          telepon: siswa.profileMahasiswa?.telepon || null,
         },
         overview: {
           avgNilai: avgNilai ? Math.round(avgNilai * 100) / 100 : null,

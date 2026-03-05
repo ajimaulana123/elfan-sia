@@ -26,7 +26,7 @@ export async function GET() {
         id: true,
         email: true,
         isWaliKelas: true,
-        profile: {
+        profileStaff: {
           select: {
             namaLengkap: true,
           },
@@ -55,7 +55,7 @@ export async function GET() {
     const formattedData = guruList.map(guru => ({
       id: guru.id,
       email: guru.email,
-      namaLengkap: guru.profile?.namaLengkap || '-',
+      namaLengkap: guru.profileStaff?.namaLengkap || '-',
       isWaliKelas: guru.isWaliKelas || false,
       jumlahSiswa: siswaCountMap.get(guru.id) || 0,
     }))

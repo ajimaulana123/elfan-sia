@@ -62,10 +62,10 @@ export async function POST(request: Request) {
           role: 'MAHASISWA',
         },
         include: {
-          profile: true,
+          profileMahasiswa: true,
           users: {
             include: {
-              profile: true,
+              profileStaff: true,
             },
           },
         },
@@ -73,7 +73,7 @@ export async function POST(request: Request) {
 
       if (siswaWithOtherWali.length > 0) {
         const siswaNames = siswaWithOtherWali.map(s => 
-          `${s.profile?.namaLengkap || s.email} (sudah punya wali: ${s.users?.profile?.namaLengkap || 'Unknown'})`
+          `${s.profileMahasiswa?.namaLengkap || s.email} (sudah punya wali: ${s.users?.profileStaff?.namaLengkap || 'Unknown'})`
         ).join(', ')
         
         return NextResponse.json(

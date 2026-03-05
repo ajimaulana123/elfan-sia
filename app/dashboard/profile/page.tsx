@@ -15,7 +15,7 @@ export default async function ProfilePage() {
     redirect('/dashboard')
   }
 
-  const profile = await prisma.profile.findUnique({
+  const profile = await prisma.profileStaff.findUnique({
     where: { userId: session.userId },
   })
 

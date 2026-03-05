@@ -20,9 +20,6 @@ async function main() {
   await prisma.profileMahasiswa.deleteMany({})
   console.log('  ✓ Cleared profile_mahasiswa')
   
-  await prisma.profile.deleteMany({})
-  console.log('  ✓ Cleared profiles (old table)')
-  
   await prisma.user.deleteMany({})
   console.log('  ✓ Cleared users')
 
@@ -134,7 +131,7 @@ async function main() {
         email: dosen.email,
         password: hashedPassword,
         role: dosen.role as any,
-        profile: {
+        profileStaff: {
           create: {
             namaLengkap: dosen.nama,
           },
@@ -171,9 +168,9 @@ async function main() {
         email: mhs.email,
         password: hashedPassword,
         role: 'MAHASISWA',
-        profile: {
+        profileMahasiswa: {
           create: {
-            nip: mhs.nim, // Menggunakan field nip untuk menyimpan NIM
+            nim: mhs.nim,
             namaLengkap: mhs.nama,
           },
         },
@@ -215,7 +212,7 @@ async function main() {
 
       const dosen = await prisma.user.findUnique({
         where: { id: guruId },
-        include: { profile: true },
+        include: { profileStaff: true },
       })
 
       await prisma.pengajaranMataKuliah.create({
@@ -230,7 +227,7 @@ async function main() {
         },
       })
 
-      console.log(`  ✓ ${dosen?.profile?.namaLengkap} mengampu ${mataKuliah?.nama}`)
+      console.log(`  ✓ ${dosen?.profileStaff?.namaLengkap} mengampu ${mataKuliah?.nama}`)
     }
   }
 

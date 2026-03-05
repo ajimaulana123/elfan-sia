@@ -38,10 +38,9 @@ export async function GET(request: NextRequest) {
             id: true,
             email: true,
             role: true,
-            profile: {
+            profileMahasiswa: {
               select: {
                 namaLengkap: true,
-                nip: true,
                 nim: true,
               },
             },
@@ -50,7 +49,7 @@ export async function GET(request: NextRequest) {
         guru: {
           select: {
             id: true,
-            profile: {
+            profileStaff: {
               select: {
                 namaLengkap: true,
               },
@@ -68,10 +67,28 @@ export async function GET(request: NextRequest) {
       orderBy: {
         updatedAt: 'desc',
       },
-      take: 100, // Limit to 100 records
     });
 
-    return NextResponse.json(deskripsiList);
+    // Map profileMahasiswa to profile for backward compatibility
+    const deskripsiWithProfile = deskripsiList.map(d => ({
+      ...d,
+      siswa: {
+        ...d.siswa,
+        profile: d.siswa.profileMahasiswa ? {
+          namaLengkap: d.siswa.profileMahasiswa.namaLengkap,
+          nim: d.siswa.profileMahasiswa.nim,
+          nip: null,
+        } : null,
+      },
+      guru: {
+        ...d.guru,
+        profile: d.guru.profileStaff ? {
+          namaLengkap: d.guru.profileStaff.namaLengkap,
+        } : null,
+      },
+    }))
+
+    return NextResponse.json(deskripsiWithProfile);
   } catch (error) {
     console.error('Error fetching deskripsi capaian:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

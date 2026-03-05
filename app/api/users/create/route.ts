@@ -1,21 +1,12 @@
 import { NextResponse } from 'next/server'
-import { hash } from 'bcryptjs'
 import { verifySession } from '@/lib/session'
 import prisma from '@/lib/prisma'
-import { z } from 'zod'
-import { generateNIM } from '@/lib/nim-generator'
-import { generateNIP } from '@/lib/nip-generator'
-
-const CreateUserSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6),
-  role: z.enum(['ADMIN', 'GURU', 'MAHASISWA']),
-})
+import bcrypt from 'bcryptjs'
 
 export async function POST(request: Request) {
   try {
-    // Verify admin session
     const session = await verifySession()
+
     if (!session || session.role !== 'ADMIN') {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
@@ -24,68 +15,77 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json()
-    const validatedData = CreateUserSchema.safeParse(body)
+    const { email, password, role } = body
 
-    if (!validatedData.success) {
+    if (!email || !password || !role) {
       return NextResponse.json(
-        { success: false, message: 'Data tidak valid' },
+        { success: false, message: 'Email, password, and role are required' },
         { status: 400 }
       )
     }
 
-    const { email, password, role } = validatedData.data
+    // Validate role
+    const validRoles = ['ADMIN', 'GURU', 'KARYAWAN', 'MAHASISWA']
+    if (!validRoles.includes(role)) {
+      return NextResponse.json(
+        { success: false, message: 'Invalid role' },
+        { status: 400 }
+      )
+    }
 
-    // Check if user already exists
+    // Check if email already exists
     const existingUser = await prisma.user.findUnique({
       where: { email },
     })
 
     if (existingUser) {
       return NextResponse.json(
-        { success: false, message: 'Email sudah terdaftar' },
+        { success: false, message: 'Email already exists' },
         { status: 400 }
       )
     }
 
+    // Hash password
+    const hashedPassword = await bcrypt.hash(password, 10)
+
     // Create user
-    const passwordHash = await hash(password, 12)
-    const newUser = await prisma.user.create({
+    const user = await prisma.user.create({
       data: {
         email,
-        password: passwordHash,
+        password: hashedPassword,
         role,
       },
     })
 
-    // Auto-create profile with generated NIM/NIP
+    // Create profile based on role
     if (role === 'MAHASISWA') {
-      const nim = await generateNIM('15') // Default angkatan 15
       await prisma.profileMahasiswa.create({
         data: {
-          userId: newUser.id,
-          nim,
-          angkatan: '15',
+          userId: user.id,
         },
       })
     } else {
-      // ADMIN, GURU, KARYAWAN
-      const nip = await generateNIP()
+      // For ADMIN, GURU, KARYAWAN
       await prisma.profileStaff.create({
         data: {
-          userId: newUser.id,
-          nip,
+          userId: user.id,
         },
       })
     }
 
     return NextResponse.json({
       success: true,
-      message: `User ${role.toLowerCase()} berhasil dibuat`,
+      message: 'User created successfully',
+      user: {
+        id: user.id,
+        email: user.email,
+        role: user.role,
+      },
     })
   } catch (error) {
     console.error('Create user error:', error)
     return NextResponse.json(
-      { success: false, message: 'Terjadi kesalahan server' },
+      { success: false, message: 'Failed to create user' },
       { status: 500 }
     )
   }

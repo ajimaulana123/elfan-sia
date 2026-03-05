@@ -25,10 +25,9 @@ export async function GET() {
         role: true,
         guruWaliId: true,
         createdAt: true,
-        profile: {
+        profileMahasiswa: {
           select: {
             namaLengkap: true,
-            nip: true,
             nim: true,
             jenisKelamin: true,
           },
@@ -39,9 +38,19 @@ export async function GET() {
       },
     })
 
+    // Map profileMahasiswa to profile for backward compatibility
+    const usersWithProfile = users.map(user => ({
+      ...user,
+      profile: user.profileMahasiswa ? {
+        namaLengkap: user.profileMahasiswa.namaLengkap,
+        nim: user.profileMahasiswa.nim,
+        nip: null,
+      } : null,
+    }))
+
     return NextResponse.json({
       success: true,
-      users,
+      users: usersWithProfile,
     })
   } catch (error) {
     console.error('Get mahasiswa error:', error)

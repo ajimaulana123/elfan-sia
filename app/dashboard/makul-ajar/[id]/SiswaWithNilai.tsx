@@ -194,23 +194,23 @@ export default function SiswaWithNilai({ mataKuliahId, siswaList, onInputNilai }
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto border rounded-lg">
         <table className="w-full border-collapse">
           <thead>
-            <tr className="border-b bg-gray-50">
-              <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">NIM</th>
-              <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Nama Siswa</th>
-              <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Nilai yang Sudah Diinput</th>
-              <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Rata-rata</th>
-              <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Deskripsi Capaian</th>
-              <th className="text-center py-3 px-4 text-sm font-medium text-gray-600" colSpan={4}>Rekap Presensi</th>
+            <tr className="bg-gray-100 border-b-2 border-gray-300">
+              <th className="text-center py-3 px-3 text-sm font-semibold text-gray-700 border-r">NIM</th>
+              <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700 border-r">Nama Siswa</th>
+              <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700 border-r">Nilai yang Sudah Diinput</th>
+              <th className="text-center py-3 px-3 text-sm font-semibold text-gray-700 border-r">Rata-rata</th>
+              <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700 border-r">Deskripsi Capaian</th>
+              <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700" colSpan={4}>Rekap Presensi</th>
             </tr>
-            <tr className="border-b bg-gray-50">
-              <th colSpan={5}></th>
-              <th className="text-center py-2 px-2 text-xs font-medium text-green-700 bg-green-50">Hadir</th>
-              <th className="text-center py-2 px-2 text-xs font-medium text-yellow-700 bg-yellow-50">Sakit</th>
-              <th className="text-center py-2 px-2 text-xs font-medium text-blue-700 bg-blue-50">Izin</th>
-              <th className="text-center py-2 px-2 text-xs font-medium text-red-700 bg-red-50">Alfa</th>
+            <tr className="bg-gray-50 border-b">
+              <th colSpan={5} className="border-r"></th>
+              <th className="text-center py-2 px-3 text-xs font-semibold text-green-700 bg-green-50 border-r">Hadir</th>
+              <th className="text-center py-2 px-3 text-xs font-semibold text-yellow-700 bg-yellow-50 border-r">Sakit</th>
+              <th className="text-center py-2 px-3 text-xs font-semibold text-blue-700 bg-blue-50 border-r">Izin</th>
+              <th className="text-center py-2 px-3 text-xs font-semibold text-red-700 bg-red-50">Alfa</th>
             </tr>
           </thead>
           <tbody>
@@ -222,54 +222,56 @@ export default function SiswaWithNilai({ mataKuliahId, siswaList, onInputNilai }
               </tr>
             ) : (
               siswaWithNilai.map((siswa) => (
-                <tr key={siswa.id} className="border-b hover:bg-gray-50">
-                  <td className="py-3 px-4">{getIdNumber(siswa)}</td>
-                  <td className="py-3 px-4 font-medium">{getSiswaName(siswa)}</td>
-                  <td className="py-3 px-4">
+                <tr key={siswa.id} className="border-b hover:bg-gray-50 transition-colors">
+                  <td className="py-3 px-3 text-center text-sm border-r">{getIdNumber(siswa)}</td>
+                  <td className="py-3 px-4 font-medium text-sm border-r">{getSiswaName(siswa)}</td>
+                  <td className="py-3 px-4 border-r">
                     {siswa.nilaiList.length === 0 ? (
-                      <span className="text-gray-400 text-sm">Belum ada nilai</span>
+                      <div className="text-left">
+                        <span className="text-gray-400 text-sm">Belum ada nilai</span>
+                      </div>
                     ) : (
-                      <div className="flex flex-wrap gap-1">
+                      <div className="flex flex-col gap-1.5">
                         {siswa.nilaiList.map((nilai) => (
-                          <div key={nilai.id} className="flex items-center gap-1">
+                          <div key={nilai.id} className="flex items-center gap-2">
                             {getJenisAsesmenBadge(nilai.jenisAsesmen)}
-                            <span className="text-sm font-semibold">{nilai.nilai}</span>
+                            <span className="text-sm font-semibold text-gray-700">{nilai.nilai}</span>
                           </div>
                         ))}
                       </div>
                     )}
                   </td>
-                  <td className="py-3 px-4">
+                  <td className="py-3 px-3 text-center border-r">
                     {siswa.rataRata !== null ? (
-                      <span className="font-semibold text-lg">
+                      <span className="font-bold text-lg text-gray-800">
                         {siswa.rataRata.toFixed(2)}
                       </span>
                     ) : (
                       <span className="text-gray-400">-</span>
                     )}
                   </td>
-                  <td className="py-3 px-4">
-                    <span className="text-sm text-gray-600 italic">
+                  <td className="py-3 px-4 border-r max-w-md">
+                    <span className="text-sm text-gray-700 leading-relaxed">
                       {siswa.deskripsiCapaian || '-'}
                     </span>
                   </td>
-                  <td className="py-3 px-2 text-center">
-                    <span className="inline-block px-2 py-1 bg-green-100 text-green-800 rounded font-semibold text-sm min-w-[2rem]">
+                  <td className="py-3 px-3 text-center border-r bg-green-50">
+                    <span className="inline-block px-3 py-1.5 bg-green-600 text-white rounded-md font-bold text-sm min-w-[2.5rem]">
                       {siswa.presensiStats.hadir}
                     </span>
                   </td>
-                  <td className="py-3 px-2 text-center">
-                    <span className="inline-block px-2 py-1 bg-yellow-100 text-yellow-800 rounded font-semibold text-sm min-w-[2rem]">
+                  <td className="py-3 px-3 text-center border-r bg-yellow-50">
+                    <span className="inline-block px-3 py-1.5 bg-yellow-600 text-white rounded-md font-bold text-sm min-w-[2.5rem]">
                       {siswa.presensiStats.sakit}
                     </span>
                   </td>
-                  <td className="py-3 px-2 text-center">
-                    <span className="inline-block px-2 py-1 bg-blue-100 text-blue-800 rounded font-semibold text-sm min-w-[2rem]">
+                  <td className="py-3 px-3 text-center border-r bg-blue-50">
+                    <span className="inline-block px-3 py-1.5 bg-blue-600 text-white rounded-md font-bold text-sm min-w-[2.5rem]">
                       {siswa.presensiStats.izin}
                     </span>
                   </td>
-                  <td className="py-3 px-2 text-center">
-                    <span className="inline-block px-2 py-1 bg-red-100 text-red-800 rounded font-semibold text-sm min-w-[2rem]">
+                  <td className="py-3 px-3 text-center bg-red-50">
+                    <span className="inline-block px-3 py-1.5 bg-red-600 text-white rounded-md font-bold text-sm min-w-[2.5rem]">
                       {siswa.presensiStats.alfa}
                     </span>
                   </td>

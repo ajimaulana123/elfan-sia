@@ -10,7 +10,6 @@ type Profile = {
   id: string
   userId: string
   nip: string | null
-  nim: string | null
   nik: string | null
   namaLengkap: string | null
   gelarDepan: string | null
@@ -25,10 +24,6 @@ type Profile = {
   fotoProfil: string | null
   tanggalMasuk: Date | null
   tanggalKeluar: Date | null
-  prodiId: string | null
-  angkatan: string | null
-  semester: number | null
-  statusMahasiswa: string | null
   createdAt: Date
   updatedAt: Date
 } | null
@@ -102,12 +97,6 @@ export default function ProfileForm({
       tanggalLahir: formData.get('tanggalLahir') || null,
       jenisKelamin: formData.get('jenisKelamin') || null,
       fotoProfil: fotoProfilBase64 || profile?.fotoProfil || null,
-    }
-
-    // Only ADMIN can edit these fields
-    if (userRole === 'ADMIN') {
-      data.jabatan = formData.get('jabatan') || null
-      data.statusKepegawaian = formData.get('statusKepegawaian') || null
     }
 
     try {
@@ -218,35 +207,29 @@ export default function ProfileForm({
             </div>
           </div>
 
-          {/* Admin-only fields */}
-          {userRole === 'ADMIN' && (
-            <div className="grid grid-cols-2 gap-4 p-4 bg-red-50 rounded-lg">
+          {/* Read-only fields for all staff (ADMIN, GURU, KARYAWAN) */}
+          {(userRole === 'ADMIN' || userRole === 'GURU' || userRole === 'KARYAWAN') && (
+            <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label htmlFor="jabatan" className="text-sm font-medium text-red-700">
-                  Jabatan (Admin Only)
+                <label className="text-sm font-medium text-gray-500">
+                  Jabatan
                 </label>
                 <Input
-                  id="jabatan"
-                  name="jabatan"
-                  defaultValue={profile?.jabatan || ''}
-                  placeholder="Manager"
+                  value={profile?.jabatan || '-'}
+                  disabled
+                  className="bg-gray-50"
                 />
               </div>
 
               <div className="space-y-2">
-                <label htmlFor="statusKepegawaian" className="text-sm font-medium text-red-700">
-                  Status Kepegawaian (Admin Only)
+                <label className="text-sm font-medium text-gray-500">
+                  Status Kepegawaian
                 </label>
-                <select
-                  id="statusKepegawaian"
-                  name="statusKepegawaian"
-                  defaultValue={profile?.statusKepegawaian || ''}
-                  className="w-full px-3 py-2 border rounded-md"
-                >
-                  <option value="">Pilih Status</option>
-                  <option value="TETAP">Tetap</option>
-                  <option value="TIDAK_TETAP">Tidak Tetap</option>
-                </select>
+                <Input
+                  value={profile?.statusKepegawaian === 'TETAP' ? 'Tetap' : profile?.statusKepegawaian === 'TIDAK_TETAP' ? 'Tidak Tetap' : '-'}
+                  disabled
+                  className="bg-gray-50"
+                />
               </div>
             </div>
           )}

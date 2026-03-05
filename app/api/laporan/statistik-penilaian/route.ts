@@ -24,17 +24,17 @@ export async function GET(request: Request) {
       `SELECT 
         p.*,
         u.email as siswa_email,
-        pr."namaLengkap" as siswa_nama,
-        pr.nim as siswa_nim,
-        pr."prodiId" as siswa_prodi_id
+        pm."namaLengkap" as siswa_nama,
+        pm.nim as siswa_nim,
+        pm."prodiId" as siswa_prodi_id
       FROM penilaian_dosen_wali p
       JOIN users u ON p.siswa_id = u.id
-      LEFT JOIN profiles pr ON u.id = pr."userId"
+      LEFT JOIN profile_mahasiswa pm ON u.id = pm."userId"
       WHERE p.guru_wali_id = $1 
         AND p.tahun_ajaran = $2 
         AND p.semester = $3
         AND p.deleted_at IS NULL
-      ORDER BY pr."namaLengkap"`,
+      ORDER BY pm."namaLengkap"`,
       [session.userId, tahunAjaran, semester]
     )
 

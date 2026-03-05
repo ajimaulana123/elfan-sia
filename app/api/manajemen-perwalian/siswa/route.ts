@@ -26,16 +26,15 @@ export async function GET() {
         email: true,
         role: true,
         guruWaliId: true,
-        profile: {
+        profileMahasiswa: {
           select: {
-            nip: true,
             nim: true,
             namaLengkap: true,
           },
         },
         users: {
           select: {
-            profile: {
+            profileStaff: {
               select: {
                 namaLengkap: true,
               },
@@ -52,10 +51,10 @@ export async function GET() {
       id: siswa.id,
       email: siswa.email,
       role: siswa.role,
-      nip: siswa.profile?.nim || siswa.profile?.nip || '-', // Use nim for students
-      namaLengkap: siswa.profile?.namaLengkap || '-',
+      nip: siswa.profileMahasiswa?.nim || '-',
+      namaLengkap: siswa.profileMahasiswa?.namaLengkap || '-',
       guruWaliId: siswa.guruWaliId,
-      guruWaliNama: siswa.users?.profile?.namaLengkap || null,
+      guruWaliNama: siswa.users?.profileStaff?.namaLengkap || null,
     }))
 
     return NextResponse.json({

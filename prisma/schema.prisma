@@ -26,7 +26,6 @@ model User {
   pengajaranGuru                                          PengajaranMataKuliah[]
   presensiGuru                                            Presensi[]             @relation("PresensiGuru")
   presensiSiswa                                           Presensi[]             @relation("PresensiSiswa")
-  profile                                                 Profile?
   profileStaff                                            ProfileStaff?
   profileMahasiswa                                        ProfileMahasiswa?
   users                                                   User?                  @relation("usersTousers", fields: [guruWaliId], references: [id], onUpdate: NoAction)
@@ -40,41 +39,42 @@ model User {
   @@map("users")
 }
 
-model Profile {
-  id                String             @id @default(uuid()) @db.Uuid
-  userId            String             @unique @db.Uuid
-  // Data Umum
-  nik               String?
-  namaLengkap       String?
-  telepon           String?
-  alamat            String?
-  tempatLahir       String?
-  tanggalLahir      DateTime?          @db.Date
-  jenisKelamin      JenisKelamin?
-  fotoProfil        String?
-  // Data Guru/Karyawan
-  nip               String?            @unique
-  gelarDepan        String?
-  gelarBelakang     String?
-  jabatan           String?
-  statusKepegawaian StatusKepegawaian?
-  tanggalMasuk      DateTime?
-  tanggalKeluar     DateTime?
-  // Data Mahasiswa
-  nim               String?            @unique
-  prodiId           String?            @db.Uuid
-  angkatan          String?
-  semester          Int?
-  statusMahasiswa   StatusMahasiswa?
-  // Timestamps
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
-  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  prodi             Prodi?             @relation(fields: [prodiId], references: [id], onUpdate: NoAction)
-
-  @@index([prodiId])
-  @@map("profiles")
-}
+// Deprecated: Old unified Profile model - replaced by ProfileStaff and ProfileMahasiswa
+// model Profile {
+//   id                String             @id @default(uuid()) @db.Uuid
+//   userId            String             @unique @db.Uuid
+//   // Data Umum
+//   nik               String?
+//   namaLengkap       String?
+//   telepon           String?
+//   alamat            String?
+//   tempatLahir       String?
+//   tanggalLahir      DateTime?          @db.Date
+//   jenisKelamin      JenisKelamin?
+//   fotoProfil        String?
+//   // Data Guru/Karyawan
+//   nip               String?            @unique
+//   gelarDepan        String?
+//   gelarBelakang     String?
+//   jabatan           String?
+//   statusKepegawaian StatusKepegawaian?
+//   tanggalMasuk      DateTime?
+//   tanggalKeluar     DateTime?
+//   // Data Mahasiswa
+//   nim               String?            @unique
+//   prodiId           String?            @db.Uuid
+//   angkatan          String?
+//   semester          Int?
+//   statusMahasiswa   StatusMahasiswa?
+//   // Timestamps
+//   createdAt         DateTime           @default(now())
+//   updatedAt         DateTime           @updatedAt
+//   user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+//   prodi             Prodi?             @relation(fields: [prodiId], references: [id], onUpdate: NoAction)
+//
+//   @@index([prodiId])
+//   @@map("profiles")
+// }
 
 // New Profile Tables - Staff (Admin, Guru, Karyawan)
 model ProfileStaff {
@@ -143,7 +143,6 @@ model Prodi {
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
   deletedAt         DateTime?
-  profiles          Profile[]
   profilesMahasiswa ProfileMahasiswa[]
 
   @@map("prodis")
@@ -406,4 +405,21 @@ model ParentAccessLog {
   @@index([parentAccessId], map: "idx_log_parent")
   @@index([accessedAt], map: "idx_log_date")
   @@map("parent_access_logs")
+}
+
+model TahunAjaran {
+  id             String   @id @default(uuid()) @db.Uuid
+  tahun          String   @db.VarChar(20) // Format: "2024/2025"
+  semester       String   @db.VarChar(50) // Format: "Dwi Wulan 1", "Dwi Wulan 2", dst
+  tanggalMulai   DateTime @map("tanggal_mulai") @db.Date
+  tanggalSelesai DateTime @map("tanggal_selesai") @db.Date
+  isActive       Boolean  @default(false) @map("is_active")
+  keterangan     String?  @db.Text
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  @@unique([tahun, semester])
+  @@index([isActive], map: "idx_tahun_ajaran_active")
+  @@index([tahun, semester], map: "idx_tahun_ajaran_tahun_semester")
+  @@map("tahun_ajaran")
 }

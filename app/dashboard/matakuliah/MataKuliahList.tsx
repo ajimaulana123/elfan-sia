@@ -259,38 +259,45 @@ export default function MataKuliahList({ refreshTrigger }: { refreshTrigger?: nu
                         </div>
                       </div>
                     ) : (
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-3">
-                            <h3 className="font-semibold text-lg">
-                              {mk.code ? `[${mk.code}] ` : ''}
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-3 mb-1">
+                            {mk.code && (
+                              <span className="text-sm font-mono font-semibold text-gray-700 bg-gray-100 px-2 py-1 rounded">
+                                {mk.code}
+                              </span>
+                            )}
+                            <h3 className="font-semibold text-lg text-gray-900">
                               {mk.nama}
                             </h3>
-                            <Badge variant={mk.status ? 'default' : 'secondary'}>
-                              {mk.status ? 'Active' : 'Inactive'}
-                            </Badge>
+                          </div>
+                          
+                          <div className="flex items-center gap-4 mt-2">
                             {mk.sks && (
-                              <Badge variant="outline">{mk.sks} SKS</Badge>
+                              <span className="text-sm text-gray-600">
+                                <span className="font-medium">{mk.sks}</span> SKS
+                              </span>
                             )}
                             {mk.blokKe && (
-                              <Badge variant="outline">Blok {mk.blokKe}</Badge>
+                              <span className="text-sm text-gray-600">
+                                Blok Dwi Wulan <span className="font-medium">{mk.blokKe}</span>
+                              </span>
                             )}
+                            <Badge 
+                              variant={mk.status ? 'default' : 'secondary'}
+                              className={mk.status ? 'bg-green-100 text-green-700 hover:bg-green-100' : 'bg-gray-100 text-gray-600 hover:bg-gray-100'}
+                            >
+                              {mk.status ? 'Active' : 'Inactive'}
+                            </Badge>
                           </div>
-                          <p className="text-sm text-gray-600 mt-1">
-                            Dibuat: {new Date(mk.createdAt).toLocaleDateString('id-ID')}
-                            {mk.updatedAt !== mk.createdAt && (
-                              <> • Diupdate: {new Date(mk.updatedAt).toLocaleDateString('id-ID')}</>
-                            )}
-                          </p>
                         </div>
 
-                        <div className="flex gap-2">
+                        <div className="flex gap-2 flex-shrink-0">
                           <Button
                             size="sm"
-                            variant="outline"
                             onClick={() => handleEdit(mk)}
                             disabled={actionLoading}
-                            className="text-yellow-600 hover:text-yellow-700"
+                            className="bg-yellow-500 hover:bg-yellow-600 text-white"
                           >
                             Edit
                           </Button>

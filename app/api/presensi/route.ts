@@ -46,10 +46,9 @@ export async function GET(request: Request) {
             id: true,
             email: true,
             role: true,
-            profile: {
+            profileMahasiswa: {
               select: {
                 namaLengkap: true,
-                nip: true,
                 nim: true,
               },
             },
@@ -65,7 +64,7 @@ export async function GET(request: Request) {
         guru: {
           select: {
             id: true,
-            profile: {
+            profileStaff: {
               select: {
                 namaLengkap: true,
               },
@@ -77,10 +76,28 @@ export async function GET(request: Request) {
         { tanggal: 'desc' },
         { createdAt: 'desc' },
       ],
-      take: 100, // Limit to 100 records
     })
 
-    return NextResponse.json(presensi)
+    // Map profileMahasiswa to profile for backward compatibility
+    const presensiWithProfile = presensi.map(p => ({
+      ...p,
+      siswa: {
+        ...p.siswa,
+        profile: p.siswa.profileMahasiswa ? {
+          namaLengkap: p.siswa.profileMahasiswa.namaLengkap,
+          nim: p.siswa.profileMahasiswa.nim,
+          nip: null,
+        } : null,
+      },
+      guru: {
+        ...p.guru,
+        profile: p.guru.profileStaff ? {
+          namaLengkap: p.guru.profileStaff.namaLengkap,
+        } : null,
+      },
+    }))
+
+    return NextResponse.json(presensiWithProfile)
   } catch (error) {
     console.error('Error fetching presensi:', error)
     return NextResponse.json(

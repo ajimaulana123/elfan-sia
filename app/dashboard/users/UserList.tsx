@@ -1,12 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import EditUserProfileModal from './EditUserProfileModal'
+import CreateUserModal from './CreateUserModal'
 import { getRoleLabel, getRoleBadgeColor } from '@/lib/role-utils'
 
 type User = {
@@ -26,6 +27,38 @@ export default function UserList({ users }: { users: User[] }) {
   const [error, setError] = useState('')
   const [editProfileUserId, setEditProfileUserId] = useState<string | null>(null)
   const [editProfileUserEmail, setEditProfileUserEmail] = useState('')
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  
+  // Filter and pagination states
+  const [roleFilter, setRoleFilter] = useState<string>('ALL')
+  const [itemsPerPage, setItemsPerPage] = useState<number>(10)
+  const [currentPage, setCurrentPage] = useState<number>(1)
+
+  // Filter users by role
+  const filteredUsers = useMemo(() => {
+    if (roleFilter === 'ALL') return users
+    return users.filter(user => user.role === roleFilter)
+  }, [users, roleFilter])
+
+  // Paginate filtered users
+  const paginatedUsers = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage
+    const endIndex = startIndex + itemsPerPage
+    return filteredUsers.slice(startIndex, endIndex)
+  }, [filteredUsers, currentPage, itemsPerPage])
+
+  const totalPages = Math.ceil(filteredUsers.length / itemsPerPage)
+
+  // Reset to page 1 when filter or items per page changes
+  const handleRoleFilterChange = (role: string) => {
+    setRoleFilter(role)
+    setCurrentPage(1)
+  }
+
+  const handleItemsPerPageChange = (items: number) => {
+    setItemsPerPage(items)
+    setCurrentPage(1)
+  }
 
   const handleEdit = (user: User) => {
     setEditingId(user.id)
@@ -116,162 +149,237 @@ export default function UserList({ users }: { users: User[] }) {
     router.refresh()
   }
 
+  const handleCreateSuccess = () => {
+    setShowCreateModal(false)
+    router.refresh()
+  }
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Daftar User ({users.length})</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-3 max-h-[600px] overflow-y-auto">
-          {users.length === 0 ? (
-            <p className="text-sm text-gray-500 text-center py-4">
-              Belum ada user
-            </p>
-          ) : (
-            users.map((user) => (
-              <div
-                key={user.id}
-                className="p-3 bg-gray-50 rounded-lg space-y-3"
+    <>
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle>User List ({filteredUsers.length})</CardTitle>
+            <Button 
+              onClick={() => setShowCreateModal(true)}
+              className="bg-blue-600 hover:bg-blue-700"
+            >
+              Create User
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {/* Filters */}
+          <div className="flex items-center justify-between mb-4 gap-4">
+            <div className="flex items-center gap-2">
+              <label className="text-sm font-medium">Filter by Role:</label>
+              <select
+                value={roleFilter}
+                onChange={(e) => handleRoleFilterChange(e.target.value)}
+                className="px-3 py-2 border rounded-md text-sm"
               >
-                {editingId === user.id ? (
-                  // Edit Mode
-                  <div className="space-y-3">
-                    {error && (
-                      <div className="bg-red-50 text-red-600 text-xs p-2 rounded">
-                        {error}
-                      </div>
-                    )}
-                    
-                    <div>
-                      <label className="text-xs font-medium">Email</label>
-                      <Input
-                        type="email"
-                        value={editEmail}
-                        onChange={(e) => setEditEmail(e.target.value)}
-                        className="mt-1"
-                      />
-                    </div>
+                <option value="ALL">All Roles</option>
+                <option value="ADMIN">Admin</option>
+                <option value="GURU">Guru</option>
+                <option value="KARYAWAN">Karyawan</option>
+                <option value="MAHASISWA">Mahasiswa</option>
+              </select>
+            </div>
 
-                    <div>
-                      <label className="text-xs font-medium">
-                        Password Baru (kosongkan jika tidak ingin mengubah)
-                      </label>
-                      <Input
-                        type="password"
-                        value={editPassword}
-                        onChange={(e) => setEditPassword(e.target.value)}
-                        placeholder="••••••••"
-                        className="mt-1"
-                      />
-                    </div>
+            <div className="flex items-center gap-2">
+              <label className="text-sm font-medium">Show:</label>
+              <select
+                value={itemsPerPage}
+                onChange={(e) => handleItemsPerPageChange(Number(e.target.value))}
+                className="px-3 py-2 border rounded-md text-sm"
+              >
+                <option value={10}>10</option>
+                <option value={25}>25</option>
+                <option value={50}>50</option>
+              </select>
+              <span className="text-sm text-gray-600">entries</span>
+            </div>
+          </div>
 
-                    <div>
-                      <label className="text-xs font-medium">Role</label>
-                      <div className="flex gap-2 mt-1">
-                        <label className="flex items-center space-x-1 cursor-pointer">
-                          <input
-                            type="radio"
-                            value="ADMIN"
-                            checked={editRole === 'ADMIN'}
-                            onChange={(e) => setEditRole(e.target.value)}
-                            className="w-3 h-3"
-                          />
-                          <span className="text-xs">Admin</span>
-                        </label>
-                        <label className="flex items-center space-x-1 cursor-pointer">
-                          <input
-                            type="radio"
-                            value="GURU"
-                            checked={editRole === 'GURU'}
-                            onChange={(e) => setEditRole(e.target.value)}
-                            className="w-3 h-3"
-                          />
-                          <span className="text-xs">Guru</span>
-                        </label>
-                        <label className="flex items-center space-x-1 cursor-pointer">
-                          <input
-                            type="radio"
-                            value="MAHASISWA"
-                            checked={editRole === 'MAHASISWA'}
-                            onChange={(e) => setEditRole(e.target.value)}
-                            className="w-3 h-3"
-                          />
-                          <span className="text-xs">Mahasiswa</span>
-                        </label>
-                      </div>
-                    </div>
-
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        onClick={() => handleSaveEdit(user.id)}
-                        disabled={loading}
-                        className="flex-1"
-                      >
-                        {loading ? 'Saving...' : 'Save'}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={handleCancelEdit}
-                        disabled={loading}
-                        className="flex-1"
-                      >
-                        Cancel
-                      </Button>
-                    </div>
-                  </div>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b">
+                  <th className="text-left py-3 px-4 font-medium text-sm">Email</th>
+                  <th className="text-left py-3 px-4 font-medium text-sm">Role</th>
+                  <th className="text-left py-3 px-4 font-medium text-sm">Created At</th>
+                  <th className="text-center py-3 px-4 font-medium text-sm">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paginatedUsers.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="text-center py-8 text-gray-500">
+                      No users found
+                    </td>
+                  </tr>
                 ) : (
-                  // View Mode
-                  <>
-                    <div className="flex items-center justify-between">
-                      <div className="flex-1">
-                        <p className="font-medium text-sm">{user.email}</p>
-                        <p className="text-xs text-gray-500">
-                          {new Date(user.createdAt).toLocaleDateString('id-ID')}
-                        </p>
-                      </div>
-                      <Badge className={getRoleBadgeColor(user.role)}>
-                        {getRoleLabel(user.role)}
-                      </Badge>
-                    </div>
-                    
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleEdit(user)}
-                        disabled={loading}
-                        className="flex-1 text-xs text-yellow-600 hover:text-yellow-700"
-                      >
-                        Edit
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => handleEditProfile(user.id, user.email)}
-                        disabled={loading}
-                        className="flex-1 text-xs"
-                      >
-                        Profile
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        onClick={() => handleDelete(user.id, user.email)}
-                        disabled={loading}
-                        className="flex-1 text-xs"
-                      >
-                        Delete
-                      </Button>
-                    </div>
-                  </>
+                  paginatedUsers.map((user) => (
+                    editingId === user.id ? (
+                      // Edit Mode Row
+                      <tr key={user.id} className="border-b bg-gray-50">
+                        <td colSpan={4} className="py-4 px-4">
+                          <div className="space-y-3">
+                            {error && (
+                              <div className="bg-red-50 text-red-600 text-xs p-2 rounded">
+                                {error}
+                              </div>
+                            )}
+                            
+                            <div className="grid grid-cols-3 gap-3">
+                              <div>
+                                <label className="text-xs font-medium">Email</label>
+                                <Input
+                                  type="email"
+                                  value={editEmail}
+                                  onChange={(e) => setEditEmail(e.target.value)}
+                                  className="mt-1"
+                                />
+                              </div>
+
+                              <div>
+                                <label className="text-xs font-medium">
+                                  New Password (leave empty to keep current)
+                                </label>
+                                <Input
+                                  type="password"
+                                  value={editPassword}
+                                  onChange={(e) => setEditPassword(e.target.value)}
+                                  placeholder="••••••••"
+                                  className="mt-1"
+                                />
+                              </div>
+
+                              <div>
+                                <label className="text-xs font-medium">Role</label>
+                                <select
+                                  value={editRole}
+                                  onChange={(e) => setEditRole(e.target.value)}
+                                  className="w-full mt-1 px-3 py-2 border rounded-md text-sm"
+                                >
+                                  <option value="ADMIN">Admin</option>
+                                  <option value="GURU">Guru</option>
+                                  <option value="KARYAWAN">Karyawan</option>
+                                  <option value="MAHASISWA">Mahasiswa</option>
+                                </select>
+                              </div>
+                            </div>
+
+                            <div className="flex gap-2 justify-end">
+                              <Button
+                                size="sm"
+                                onClick={() => handleSaveEdit(user.id)}
+                                disabled={loading}
+                                className="bg-blue-600 hover:bg-blue-700"
+                              >
+                                {loading ? 'Saving...' : 'Save'}
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={handleCancelEdit}
+                                disabled={loading}
+                              >
+                                Cancel
+                              </Button>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    ) : (
+                      // View Mode Row
+                      <tr key={user.id} className="border-b hover:bg-gray-50">
+                        <td className="py-3 px-4 text-sm">{user.email}</td>
+                        <td className="py-3 px-4">
+                          <Badge className={getRoleBadgeColor(user.role)}>
+                            {getRoleLabel(user.role)}
+                          </Badge>
+                        </td>
+                        <td className="py-3 px-4 text-sm text-gray-600">
+                          {new Date(user.createdAt).toLocaleDateString('id-ID', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric'
+                          })}
+                        </td>
+                        <td className="py-3 px-4">
+                          <div className="flex gap-2 justify-center">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleEditProfile(user.id, user.email)}
+                              disabled={loading}
+                              className="text-yellow-600 hover:text-yellow-700"
+                            >
+                              Edit
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => handleDelete(user.id, user.email)}
+                              disabled={loading}
+                            >
+                              Delete
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  ))
                 )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between mt-4 pt-4 border-t">
+              <div className="text-sm text-gray-600">
+                Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, filteredUsers.length)} of {filteredUsers.length} entries
               </div>
-            ))
+              
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                  disabled={currentPage === 1}
+                >
+                  Previous
+                </Button>
+                
+                <div className="flex gap-1">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+                    <Button
+                      key={page}
+                      size="sm"
+                      variant={currentPage === page ? "default" : "outline"}
+                      onClick={() => setCurrentPage(page)}
+                      className={currentPage === page ? "bg-blue-600 hover:bg-blue-700" : ""}
+                    >
+                      {page}
+                    </Button>
+                  ))}
+                </div>
+                
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                  disabled={currentPage === totalPages}
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
           )}
-        </div>
-      </CardContent>
+        </CardContent>
+      </Card>
 
       {editProfileUserId && (
         <EditUserProfileModal
@@ -281,6 +389,13 @@ export default function UserList({ users }: { users: User[] }) {
           onSuccess={handleProfileUpdateSuccess}
         />
       )}
-    </Card>
+
+      {showCreateModal && (
+        <CreateUserModal
+          onClose={() => setShowCreateModal(false)}
+          onSuccess={handleCreateSuccess}
+        />
+      )}
+    </>
   )
 }

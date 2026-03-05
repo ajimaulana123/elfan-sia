@@ -35,7 +35,7 @@ export async function GET() {
           createdAt: true,
           users_catatan_wali_kelas_siswaIdTousers: {
             select: {
-              profile: {
+              profileMahasiswa: {
                 select: {
                   namaLengkap: true,
                 },
@@ -44,7 +44,7 @@ export async function GET() {
           },
           users_catatan_wali_kelas_guruWaliIdTousers: {
             select: {
-              profile: {
+              profileStaff: {
                 select: {
                   namaLengkap: true,
                 },
@@ -83,7 +83,7 @@ export async function GET() {
             createdAt: true,
             users_catatan_wali_kelas_siswaIdTousers: {
               select: {
-                profile: {
+                profileMahasiswa: {
                   select: {
                     namaLengkap: true,
                   },
@@ -92,7 +92,7 @@ export async function GET() {
             },
             users_catatan_wali_kelas_guruWaliIdTousers: {
               select: {
-                profile: {
+                profileStaff: {
                   select: {
                     namaLengkap: true,
                   },
@@ -125,7 +125,7 @@ export async function GET() {
             createdAt: true,
             users_catatan_wali_kelas_siswaIdTousers: {
               select: {
-                profile: {
+                profileMahasiswa: {
                   select: {
                     namaLengkap: true,
                   },
@@ -134,7 +134,7 @@ export async function GET() {
             },
             users_catatan_wali_kelas_guruWaliIdTousers: {
               select: {
-                profile: {
+                profileStaff: {
                   select: {
                     namaLengkap: true,
                   },
@@ -158,9 +158,9 @@ export async function GET() {
     const formattedData = catatan.map(c => ({
       id: c.id,
       siswaId: c.siswaId,
-      siswaName: c.users_catatan_wali_kelas_siswaIdTousers.profile?.namaLengkap || '-',
+      siswaName: c.users_catatan_wali_kelas_siswaIdTousers.profileMahasiswa?.namaLengkap || '-',
       guruWaliId: c.guruWaliId,
-      guruWaliName: c.users_catatan_wali_kelas_guruWaliIdTousers?.profile?.namaLengkap || '-',
+      guruWaliName: c.users_catatan_wali_kelas_guruWaliIdTousers?.profileStaff?.namaLengkap || '-',
       kategori: c.kategori,
       judul: c.judul,
       isi: c.isi,

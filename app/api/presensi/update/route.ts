@@ -57,7 +57,7 @@ export async function PUT(request: Request) {
       include: {
         siswa: {
           include: {
-            profile: true,
+            profileMahasiswa: true,
           },
         },
         mataKuliah: true,

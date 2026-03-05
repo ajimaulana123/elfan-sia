@@ -21,7 +21,7 @@ export default async function MakulAjarDetailPage({
 
   return (
     <div className="p-8">
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-7xl mx-auto">
         <MakulAjarDetail id={id} />
       </div>
     </div>

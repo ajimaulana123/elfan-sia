@@ -59,11 +59,15 @@ export async function POST(request: Request) {
       },
     })
 
-    return NextResponse.json({
-      success: true,
-      message: 'Prodi berhasil ditambahkan',
-      prodi,
-    })
+    // Return success response
+    return NextResponse.json(
+      {
+        success: true,
+        message: 'Prodi berhasil ditambahkan',
+        prodi,
+      },
+      { status: 201 }
+    )
   } catch (error) {
     console.error('Create prodi error:', error)
     return NextResponse.json(

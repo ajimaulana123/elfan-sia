@@ -214,29 +214,6 @@ export default function PerwalianDashboard() {
         </div>
       )}
 
-      {/* Quick Actions */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Aksi Cepat</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap gap-3">
-            <Button
-              onClick={() => router.push('/dashboard/perwalian/catatan')}
-              className="bg-blue-600 hover:bg-blue-700"
-            >
-              Tambah Catatan
-            </Button>
-            <Button
-              onClick={() => router.push('/dashboard/perwalian/laporan')}
-              variant="secondary"
-            >
-              Lihat Laporan
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-
       {/* Siswa List */}
       <Card>
         <CardHeader>
