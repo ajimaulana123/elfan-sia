@@ -11,12 +11,14 @@ interface DashboardLayoutClientProps {
   session: {
     email: string
     role: string
+    name?: string
     isWaliKelas?: boolean
   }
 }
 
 export default function DashboardLayoutClient({ children, session }: DashboardLayoutClientProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [profileDropdownOpen, setProfileDropdownOpen] = useState(false)
   const pathname = usePathname()
   
   // Enable auto-logout after 1 hour of inactivity
@@ -42,17 +44,14 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
   }
 
   const getLinkClass = (path: string) => {
-    const baseClass = "flex items-center gap-3 px-4 py-2 rounded-lg transition-colors relative"
+    const baseClass = "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 relative group"
     if (isActive(path)) {
-      return `${baseClass} text-white font-medium`
+      return `${baseClass} bg-blue-600 text-white font-medium shadow-lg`
     }
-    return `${baseClass} text-gray-100`
+    return `${baseClass} text-gray-200 hover:bg-white hover:bg-opacity-10 hover:text-white`
   }
 
   const getLinkStyle = (path: string) => {
-    if (isActive(path)) {
-      return { backgroundColor: '#2d4a6f' }
-    }
     return {}
   }
 
@@ -61,86 +60,20 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
       href={href}
       className={getLinkClass(href)}
       style={getLinkStyle(href)}
-      onMouseEnter={(e) => {
-        if (!isActive(href)) {
-          e.currentTarget.style.backgroundColor = '#2d4a6f'
-        }
-      }}
-      onMouseLeave={(e) => {
-        if (!isActive(href)) {
-          e.currentTarget.style.backgroundColor = 'transparent'
-        }
-      }}
       onClick={() => setSidebarOpen(false)}
     >
       {isActive(href) && (
-        <div className="absolute left-0 top-0 bottom-0 w-1 bg-blue-400 rounded-r"></div>
+        <div className="absolute left-0 top-0 bottom-0 w-1 bg-yellow-400 rounded-r"></div>
       )}
-      {icon}
-      <span>{children}</span>
+      <div className={`${isActive(href) ? 'text-white' : 'text-blue-300 group-hover:text-white'}`}>
+        {icon}
+      </div>
+      <span className="text-sm">{children}</span>
     </a>
   )
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Top Navigation */}
-      <nav className="bg-white border-b fixed top-0 left-0 right-0 z-30 h-16">
-        <div className="px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16">
-            <div className="flex items-center gap-3">
-              {/* Mobile menu button */}
-              <button
-                onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="lg:hidden p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100"
-              >
-                <svg
-                  className="w-6 h-6"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  {sidebarOpen ? (
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M6 18L18 6M6 6l12 12"
-                    />
-                  ) : (
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M4 6h16M4 12h16M4 18h16"
-                    />
-                  )}
-                </svg>
-              </button>
-              <div className="flex items-center gap-2">
-                <img src="/logo.png" alt="Elfan AI Academy" className="w-8 h-8" />
-                <h1 className="text-lg sm:text-xl font-semibold hidden sm:block">Elfan AI Academy</h1>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 sm:gap-4">
-              <span className="text-xs sm:text-sm text-gray-600 truncate max-w-[100px] sm:max-w-none">
-                {session.email}
-              </span>
-              <span className={`text-xs px-2 py-1 rounded whitespace-nowrap ${getRoleBadgeColor(session.role)}`}>
-                {getRoleLabel(session.role)}
-              </span>
-              <form action={logoutAction}>
-                <button
-                  type="submit"
-                  className="text-xs sm:text-sm text-red-600 hover:text-red-700 whitespace-nowrap"
-                >
-                  Logout
-                </button>
-              </form>
-            </div>
-          </div>
-        </div>
-      </nav>
-
       {/* Overlay for mobile */}
       {sidebarOpen && (
         <div
@@ -149,26 +82,28 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
         />
       )}
 
-      <div className="flex h-screen pt-16">
+      <div className="flex h-screen">
         {/* Sidebar */}
         <aside
           className={`
-            fixed lg:static top-16 bottom-0 left-0 z-20 w-64 border-r border-navy-800
+            fixed lg:static top-0 bottom-0 left-0 z-30 w-64 shadow-xl
             transform transition-transform duration-300 ease-in-out
             ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
           `}
-          style={{ backgroundColor: '#1e3a5f' }}
+          style={{ background: 'linear-gradient(180deg, #1e3a5f 0%, #152d47 100%)' }}
         >
-          <div className="p-4 border-b border-navy-700" style={{ borderColor: '#3d5a7f' }}>
+          {/* Sidebar Header */}
+          <div className="h-16 px-4 flex items-center border-b" style={{ borderColor: 'rgba(255, 255, 255, 0.1)' }}>
             <div className="flex items-center gap-3">
-              <img src="/logo.png" alt="Elfan AI Academy" className="w-10 h-10" />
-              <div className="flex flex-col">
-                <span className="text-white font-bold text-sm">Elfan AI Academy</span>
-                <span className="text-gray-300 text-xs">Sistem Informasi Akademik</span>
+              <img src="/logo.png" alt="Elfan AI Academy" className="w-10 h-10 bg-white rounded-lg p-1" />
+              <div>
+                <h1 className="text-base font-bold text-white">Elfan AI Academy</h1>
+                <p className="text-xs text-blue-200">Sistem Informasi</p>
               </div>
             </div>
           </div>
-          <nav className="p-4 space-y-2 h-full overflow-y-auto">
+          
+          <nav className="p-4 space-y-1 h-full overflow-y-auto pb-20" style={{ height: 'calc(100vh - 4rem)' }}>
             <NavLink 
               href="/dashboard"
               icon={
@@ -209,9 +144,12 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
                 {session.isWaliKelas && (
                   <>
                     {/* Divider */}
-                    <div className="px-4 py-2">
-                      <div className="border-t border-navy-700" style={{ borderColor: '#3d5a7f' }}></div>
-                      <p className="text-xs font-semibold text-gray-300 mt-3 mb-1 uppercase tracking-wider">
+                    <div className="px-2 py-3">
+                      <div className="border-t" style={{ borderColor: 'rgba(255, 255, 255, 0.1)' }}></div>
+                      <p className="text-xs font-bold text-blue-300 mt-3 mb-1 uppercase tracking-wider flex items-center gap-2">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
                         Menu Perwalian
                       </p>
                     </div>
@@ -268,9 +206,12 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
                 </NavLink>
                 
                 {/* Divider - Perwalian Section */}
-                <div className="px-4 py-2">
-                  <div className="border-t border-navy-700" style={{ borderColor: '#3d5a7f' }}></div>
-                  <p className="text-xs font-semibold text-gray-300 mt-3 mb-1 uppercase tracking-wider">
+                <div className="px-2 py-3">
+                  <div className="border-t" style={{ borderColor: 'rgba(255, 255, 255, 0.1)' }}></div>
+                  <p className="text-xs font-bold text-blue-300 mt-3 mb-1 uppercase tracking-wider flex items-center gap-2">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
                     Perwalian
                   </p>
                 </div>
@@ -287,9 +228,12 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
                 </NavLink>
                 
                 {/* Divider - Akademik Section */}
-                <div className="px-4 py-2">
-                  <div className="border-t border-navy-700" style={{ borderColor: '#3d5a7f' }}></div>
-                  <p className="text-xs font-semibold text-gray-300 mt-3 mb-1 uppercase tracking-wider">
+                <div className="px-2 py-3">
+                  <div className="border-t" style={{ borderColor: 'rgba(255, 255, 255, 0.1)' }}></div>
+                  <p className="text-xs font-bold text-blue-300 mt-3 mb-1 uppercase tracking-wider flex items-center gap-2">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
                     Akademik
                   </p>
                 </div>
@@ -343,8 +287,112 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
         </aside>
 
         {/* Main Content */}
-        <main className="flex-1 overflow-auto w-full lg:w-auto">
-          <div className="p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 overflow-auto w-full lg:w-auto flex flex-col">
+          {/* Top Bar - Only in main content area */}
+          <div className="bg-white border-b shadow-sm h-16 flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-10">
+            <div className="flex items-center gap-3">
+              {/* Mobile menu button */}
+              <button
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+                className="lg:hidden p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </button>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              {/* Profile Dropdown */}
+              <div className="relative">
+                <button
+                  onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
+                  className="flex items-center gap-3 hover:bg-gray-50 rounded-lg p-2 transition-colors"
+                >
+                  <div className="hidden md:flex flex-col items-end">
+                    <span className="text-sm font-medium text-gray-700">
+                      {session.name || session.email.split('@')[0]}
+                    </span>
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${getRoleBadgeColor(session.role)}`}>
+                      {getRoleLabel(session.role)}
+                    </span>
+                  </div>
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white font-semibold shadow-md">
+                    {(session.name || session.email).charAt(0).toUpperCase()}
+                  </div>
+                  <svg 
+                    className={`w-4 h-4 text-gray-600 transition-transform ${profileDropdownOpen ? 'rotate-180' : ''}`} 
+                    fill="none" 
+                    stroke="currentColor" 
+                    viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+
+                {/* Dropdown Menu */}
+                {profileDropdownOpen && (
+                  <>
+                    <div 
+                      className="fixed inset-0 z-10" 
+                      onClick={() => setProfileDropdownOpen(false)}
+                    />
+                    <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden z-20">
+                      {/* Header with email */}
+                      <div className="px-4 py-3 bg-gray-50 border-b border-gray-200">
+                        <p className="text-sm text-gray-600 text-center truncate">
+                          {session.email}
+                        </p>
+                      </div>
+
+                      {/* User Info Section */}
+                      <div className="px-6 py-6 text-center">
+                        <div className="flex justify-center mb-4">
+                          <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white font-bold text-3xl shadow-lg">
+                            {(session.name || session.email).charAt(0).toUpperCase()}
+                          </div>
+                        </div>
+                        <h3 className="text-xl font-semibold text-gray-900 mb-1">
+                          Hi, {session.name || session.email.split('@')[0]}!
+                        </h3>
+                        <p className={`text-xs px-3 py-1 rounded-full font-semibold inline-block ${getRoleBadgeColor(session.role)}`}>
+                          {getRoleLabel(session.role)}
+                        </p>
+                      </div>
+
+                      {/* Action Buttons */}
+                      <div className="px-4 pb-4 space-y-2">
+                        <a
+                          href="/dashboard/profile"
+                          className="flex items-center justify-center gap-2 w-full px-4 py-3 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-full transition-colors"
+                          onClick={() => setProfileDropdownOpen(false)}
+                        >
+                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                          </svg>
+                          <span>Manage Profile</span>
+                        </a>
+                        
+                        <form action={logoutAction} className="w-full">
+                          <button
+                            type="submit"
+                            className="flex items-center justify-center gap-2 w-full px-4 py-3 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors"
+                          >
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                            </svg>
+                            <span>Sign out</span>
+                          </button>
+                        </form>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+          
+          <div className="flex-1 p-4 sm:p-6 lg:p-8">
             {children}
           </div>
         </main>
