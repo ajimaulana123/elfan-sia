@@ -9,6 +9,7 @@ interface GradeData {
   nilai: number;
   keterangan: string | null;
   createdAt: string;
+  dwiWulanId: string | null;
   mataKuliah: {
     nama: string;
     code: string | null;
@@ -23,6 +24,15 @@ interface GradeData {
   } | null;
 }
 
+interface DwiWulan {
+  id: string;
+  dwiWulanKe: number;
+  nama: string;
+  status: string;
+  tanggalMulai: string;
+  tanggalSelesai: string;
+}
+
 interface CourseGrade {
   courseName: string;
   courseCode: string;
@@ -33,6 +43,8 @@ interface CourseGrade {
 export default function ParentGradesPage() {
   const router = useRouter();
   const [courseGrades, setCourseGrades] = useState<CourseGrade[]>([]);
+  const [dwiWulanList, setDwiWulanList] = useState<DwiWulan[]>([]);
+  const [selectedDwiWulanId, setSelectedDwiWulanId] = useState<string>('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -47,17 +59,36 @@ export default function ParentGradesPage() {
     fetchGrades(nim, token);
   }, [router]);
 
-  const fetchGrades = async (nim: string, token: string) => {
+  const fetchGrades = async (nim: string, token: string, dwiWulanId?: string) => {
     try {
-      const res = await fetch(`/api/parent/grades?nim=${nim}&token=${token}`);
+      const url = dwiWulanId 
+        ? `/api/parent/grades?nim=${nim}&token=${token}&dwiWulanId=${dwiWulanId}`
+        : `/api/parent/grades?nim=${nim}&token=${token}`;
+      
+      const res = await fetch(url);
       if (res.ok) {
-        const data = await res.json();
-        processGrades(data.data);
+        const response = await res.json();
+        setDwiWulanList(response.data.dwiWulanList);
+        setSelectedDwiWulanId(response.data.selectedDwiWulanId || '');
+        processGrades(response.data.grades);
       }
     } catch (error) {
       console.error('Failed to fetch grades:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDwiWulanChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const nim = sessionStorage.getItem('parent_nim');
+    const token = sessionStorage.getItem('parent_token');
+    const newDwiWulanId = e.target.value;
+    
+    setSelectedDwiWulanId(newDwiWulanId);
+    setLoading(true);
+    
+    if (nim && token) {
+      fetchGrades(nim, token, newDwiWulanId);
     }
   };
 
@@ -171,6 +202,25 @@ export default function ParentGradesPage() {
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-6 py-8">
+        {/* Dwi Wulan Selector */}
+        <div className="mb-6 flex items-center justify-between bg-gray-800 rounded-lg p-4">
+          <label htmlFor="dwiWulan" className="text-white font-semibold text-lg">
+            Select Period:
+          </label>
+          <select
+            id="dwiWulan"
+            value={selectedDwiWulanId}
+            onChange={handleDwiWulanChange}
+            className="bg-gray-700 text-white px-4 py-2 rounded-lg border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[300px]"
+          >
+            {dwiWulanList.map((dw) => (
+              <option key={dw.id} value={dw.id}>
+                {dw.nama} ({dw.status}) - {new Date(dw.tanggalMulai).toLocaleDateString('id-ID')} to {new Date(dw.tanggalSelesai).toLocaleDateString('id-ID')}
+              </option>
+            ))}
+          </select>
+        </div>
+
         <div className="bg-gray-800 rounded-lg shadow-xl overflow-hidden">
           <div className="bg-black py-6 px-8">
             <h2 className="text-3xl font-bold text-center text-blue-400">Student Grades</h2>

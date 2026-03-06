@@ -9,6 +9,7 @@ interface AttendanceData {
   status: 'HADIR' | 'SAKIT' | 'IZIN' | 'ALFA';
   keterangan: string | null;
   mataKuliah: {
+    id: string;
     nama: string;
     code: string | null;
   };
@@ -27,11 +28,34 @@ interface AttendanceStats {
   alfa: number;
 }
 
+interface MataKuliahAttendance {
+  mataKuliah: {
+    id: string;
+    nama: string;
+    code: string | null;
+  };
+  records: AttendanceData[];
+  stats: AttendanceStats;
+}
+
+interface DwiWulan {
+  id: string;
+  dwiWulanKe: number;
+  nama: string;
+  status: string;
+  tanggalMulai: string;
+  tanggalSelesai: string;
+}
+
 export default function ParentAttendancePage() {
   const router = useRouter();
   const [attendance, setAttendance] = useState<AttendanceData[]>([]);
+  const [attendanceByMataKuliah, setAttendanceByMataKuliah] = useState<MataKuliahAttendance[]>([]);
   const [stats, setStats] = useState<AttendanceStats>({ total: 0, hadir: 0, sakit: 0, izin: 0, alfa: 0 });
+  const [dwiWulanList, setDwiWulanList] = useState<DwiWulan[]>([]);
+  const [selectedDwiWulanId, setSelectedDwiWulanId] = useState<string>('');
   const [loading, setLoading] = useState(true);
+  const [expandedMataKuliah, setExpandedMataKuliah] = useState<string | null>(null);
 
   useEffect(() => {
     const nim = sessionStorage.getItem('parent_nim');
@@ -45,18 +69,38 @@ export default function ParentAttendancePage() {
     fetchAttendance(nim, token);
   }, [router]);
 
-  const fetchAttendance = async (nim: string, token: string) => {
+  const fetchAttendance = async (nim: string, token: string, dwiWulanId?: string) => {
     try {
-      const res = await fetch(`/api/parent/attendance?nim=${nim}&token=${token}`);
+      const url = dwiWulanId 
+        ? `/api/parent/attendance?nim=${nim}&token=${token}&dwiWulanId=${dwiWulanId}`
+        : `/api/parent/attendance?nim=${nim}&token=${token}`;
+      
+      const res = await fetch(url);
       if (res.ok) {
         const data = await res.json();
         setAttendance(data.data.attendance);
+        setAttendanceByMataKuliah(data.data.attendanceByMataKuliah);
         setStats(data.data.statistics);
+        setDwiWulanList(data.data.dwiWulanList);
+        setSelectedDwiWulanId(data.data.selectedDwiWulanId || '');
       }
     } catch (error) {
       console.error('Failed to fetch attendance:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDwiWulanChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const nim = sessionStorage.getItem('parent_nim');
+    const token = sessionStorage.getItem('parent_token');
+    const newDwiWulanId = e.target.value;
+    
+    setSelectedDwiWulanId(newDwiWulanId);
+    setLoading(true);
+    
+    if (nim && token) {
+      fetchAttendance(nim, token, newDwiWulanId);
     }
   };
 
@@ -132,73 +176,137 @@ export default function ParentAttendancePage() {
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-6 py-8">
-        {/* Statistics Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
-          <div className="bg-gray-800 rounded-lg p-6 text-center">
-            <p className="text-gray-400 text-sm mb-2">Total</p>
-            <p className="text-3xl font-bold text-white">{stats.total}</p>
-          </div>
-          <div className="bg-green-900 rounded-lg p-6 text-center">
-            <p className="text-green-300 text-sm mb-2">Present</p>
-            <p className="text-3xl font-bold text-white">{stats.hadir}</p>
-          </div>
-          <div className="bg-yellow-900 rounded-lg p-6 text-center">
-            <p className="text-yellow-300 text-sm mb-2">Sick</p>
-            <p className="text-3xl font-bold text-white">{stats.sakit}</p>
-          </div>
-          <div className="bg-blue-900 rounded-lg p-6 text-center">
-            <p className="text-blue-300 text-sm mb-2">Permission</p>
-            <p className="text-3xl font-bold text-white">{stats.izin}</p>
-          </div>
-          <div className="bg-red-900 rounded-lg p-6 text-center">
-            <p className="text-red-300 text-sm mb-2">Absent</p>
-            <p className="text-3xl font-bold text-white">{stats.alfa}</p>
-          </div>
+        {/* Dwi Wulan Selector */}
+        <div className="mb-6 flex items-center justify-between bg-gray-800 rounded-lg p-4">
+          <label htmlFor="dwiWulan" className="text-white font-semibold text-lg">
+            Select Period:
+          </label>
+          <select
+            id="dwiWulan"
+            value={selectedDwiWulanId}
+            onChange={handleDwiWulanChange}
+            className="bg-gray-700 text-white px-4 py-2 rounded-lg border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[300px]"
+          >
+            {dwiWulanList.map((dw) => (
+              <option key={dw.id} value={dw.id}>
+                {dw.nama} ({dw.status}) - {new Date(dw.tanggalMulai).toLocaleDateString('id-ID')} to {new Date(dw.tanggalSelesai).toLocaleDateString('id-ID')}
+              </option>
+            ))}
+          </select>
         </div>
 
-        {/* Attendance Table */}
+        {/* Attendance by Mata Kuliah */}
         <div className="bg-gray-800 rounded-lg shadow-xl overflow-hidden">
           <div className="bg-black py-6 px-8">
-            <h2 className="text-3xl font-bold text-center text-blue-400">Attendance Records</h2>
+            <h2 className="text-3xl font-bold text-center text-blue-400">Attendance Records by Course</h2>
           </div>
 
           <div className="p-8">
-            {attendance.length === 0 ? (
+            {attendanceByMataKuliah.length === 0 ? (
               <p className="text-center text-gray-400 py-8">No attendance records available</p>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b border-gray-700">
-                      <th className="text-left py-3 px-4 text-gray-300 font-semibold">Date</th>
-                      <th className="text-left py-3 px-4 text-gray-300 font-semibold">Course</th>
-                      <th className="text-left py-3 px-4 text-gray-300 font-semibold">Code</th>
-                      <th className="text-center py-3 px-4 text-gray-300 font-semibold">Status</th>
-                      <th className="text-left py-3 px-4 text-gray-300 font-semibold">Teacher</th>
-                      <th className="text-left py-3 px-4 text-gray-300 font-semibold">Notes</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {attendance.map((record) => (
-                      <tr key={record.id} className="border-b border-gray-700 hover:bg-gray-750 transition-colors">
-                        <td className="py-3 px-4 text-white">
-                          {new Date(record.tanggal).toLocaleDateString('id-ID')}
-                        </td>
-                        <td className="py-3 px-4 text-white">{record.mataKuliah.nama}</td>
-                        <td className="py-3 px-4 text-gray-400">{record.mataKuliah.code || '-'}</td>
-                        <td className="py-3 px-4 text-center">
-                          <span className={`inline-block px-3 py-1 ${getStatusColor(record.status)} text-white rounded-full text-sm font-semibold`}>
-                            {record.status}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-gray-400">
-                          {record.guru?.profileStaff?.namaLengkap || '-'}
-                        </td>
-                        <td className="py-3 px-4 text-gray-400">{record.keterangan || '-'}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="space-y-4">
+                {attendanceByMataKuliah.map((mataKuliahData) => (
+                  <div key={mataKuliahData.mataKuliah.id} className="bg-gray-700 rounded-lg overflow-hidden">
+                    {/* Header - Course Info & Stats */}
+                    <div 
+                      className="p-6 cursor-pointer hover:bg-gray-650 transition-colors"
+                      onClick={() => setExpandedMataKuliah(
+                        expandedMataKuliah === mataKuliahData.mataKuliah.id 
+                          ? null 
+                          : mataKuliahData.mataKuliah.id
+                      )}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex-1">
+                          <h3 className="text-xl font-bold text-white mb-1">
+                            {mataKuliahData.mataKuliah.nama}
+                          </h3>
+                          <p className="text-gray-400 text-sm">
+                            Code: {mataKuliahData.mataKuliah.code || '-'}
+                          </p>
+                        </div>
+                        
+                        {/* Stats Grid */}
+                        <div className="flex gap-4 items-center">
+                          <div className="text-center px-4 py-2 bg-gray-800 rounded-lg">
+                            <p className="text-gray-400 text-xs mb-1">Total</p>
+                            <p className="text-2xl font-bold text-white">{mataKuliahData.stats.total}</p>
+                          </div>
+                          <div className="text-center px-4 py-2 bg-green-900 rounded-lg">
+                            <p className="text-green-300 text-xs mb-1">Present</p>
+                            <p className="text-2xl font-bold text-white">{mataKuliahData.stats.hadir}</p>
+                          </div>
+                          <div className="text-center px-4 py-2 bg-yellow-900 rounded-lg">
+                            <p className="text-yellow-300 text-xs mb-1">Sick</p>
+                            <p className="text-2xl font-bold text-white">{mataKuliahData.stats.sakit}</p>
+                          </div>
+                          <div className="text-center px-4 py-2 bg-blue-900 rounded-lg">
+                            <p className="text-blue-300 text-xs mb-1">Permission</p>
+                            <p className="text-2xl font-bold text-white">{mataKuliahData.stats.izin}</p>
+                          </div>
+                          <div className="text-center px-4 py-2 bg-red-900 rounded-lg">
+                            <p className="text-red-300 text-xs mb-1">Absent</p>
+                            <p className="text-2xl font-bold text-white">{mataKuliahData.stats.alfa}</p>
+                          </div>
+                          
+                          {/* Expand Icon */}
+                          <svg 
+                            className={`w-6 h-6 text-gray-400 transition-transform ${
+                              expandedMataKuliah === mataKuliahData.mataKuliah.id ? 'rotate-180' : ''
+                            }`}
+                            fill="none" 
+                            stroke="currentColor" 
+                            viewBox="0 0 24 24"
+                          >
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                          </svg>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Expanded Details */}
+                    {expandedMataKuliah === mataKuliahData.mataKuliah.id && (
+                      <div className="border-t border-gray-600 bg-gray-750">
+                        <div className="overflow-x-auto">
+                          <table className="w-full">
+                            <thead>
+                              <tr className="border-b border-gray-600 bg-gray-800">
+                                <th className="text-left py-3 px-4 text-gray-300 font-semibold">Date</th>
+                                <th className="text-center py-3 px-4 text-gray-300 font-semibold">Status</th>
+                                <th className="text-left py-3 px-4 text-gray-300 font-semibold">Teacher</th>
+                                <th className="text-left py-3 px-4 text-gray-300 font-semibold">Notes</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {mataKuliahData.records.map((record) => (
+                                <tr key={record.id} className="border-b border-gray-600 hover:bg-gray-700 transition-colors">
+                                  <td className="py-3 px-4 text-white">
+                                    {new Date(record.tanggal).toLocaleDateString('id-ID', {
+                                      weekday: 'short',
+                                      year: 'numeric',
+                                      month: 'short',
+                                      day: 'numeric'
+                                    })}
+                                  </td>
+                                  <td className="py-3 px-4 text-center">
+                                    <span className={`inline-block px-3 py-1 ${getStatusColor(record.status)} text-white rounded-full text-sm font-semibold`}>
+                                      {record.status}
+                                    </span>
+                                  </td>
+                                  <td className="py-3 px-4 text-gray-300">
+                                    {record.guru?.profileStaff?.namaLengkap || '-'}
+                                  </td>
+                                  <td className="py-3 px-4 text-gray-400">{record.keterangan || '-'}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
               </div>
             )}
           </div>
