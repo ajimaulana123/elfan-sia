@@ -103,7 +103,7 @@ export default function DeskripsiCapaianManagement({ mataKuliahId, siswaList }: 
 
   const handleEdit = (item: DeskripsiCapaian) => {
     setEditingId(item.id)
-    setSelectedSiswa(item.siswaId)
+    setSelectedSiswa(item.siswa_id)
     setDeskripsi(item.deskripsi)
     setCatatan(item.catatan || '')
     setError('')

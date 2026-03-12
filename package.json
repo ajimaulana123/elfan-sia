@@ -25,7 +25,8 @@
     "test:unit:watch": "jest --watch",
     "test:unit:coverage": "jest --coverage",
     "test:unit:verbose": "jest --verbose",
-    "import:nilai": "tsx scripts/import-nilai-desain-kreatif-ai.ts"
+    "import:nilai": "tsx scripts/import-nilai-desain-kreatif-ai.ts",
+    "preinstall": "node preinstall.js"
   },
   "dependencies": {
     "@base-ui/react": "^1.2.0",

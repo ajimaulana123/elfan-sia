@@ -17,11 +17,11 @@ export async function GET() {
       ? { deletedAt: null, status: true }
       : { guruId: session.userId, deletedAt: null, status: true }
 
-    const pengajaran = await prisma.pengajaranMataKuliah.findMany({
+    const pengajaran = await prisma.pengajaran_mata_kuliah.findMany({
       where: whereClause,
       include: {
-        mataKuliah: true,
-        guru: {
+        mata_kuliah: true,
+        users: {
           include: {
             profile_staff: true,
           },
@@ -33,24 +33,26 @@ export async function GET() {
     })
 
     // Batch aggregate queries for all matakuliah
-    const mataKuliahIds = pengajaran.map(p => p.mataKuliahId)
+    const mataKuliahIds = pengajaran
+      .map(p => p.mataKuliahId)
+      .filter((id): id is string => id !== null)
     
     const [pertemuanCounts, nilaiAverages] = await Promise.all([
-      prisma.presensi.groupBy({
+      mataKuliahIds.length > 0 ? prisma.presensi.groupBy({
         by: ['mataKuliahId', 'tanggal'],
         where: {
           mataKuliahId: { in: mataKuliahIds },
           deletedAt: null,
         },
-      }),
-      prisma.nilai.groupBy({
+      }) : Promise.resolve([]),
+      mataKuliahIds.length > 0 ? prisma.nilai.groupBy({
         by: ['mataKuliahId'],
         where: {
           mataKuliahId: { in: mataKuliahIds },
           deletedAt: null,
         },
         _avg: { nilai: true },
-      }),
+      }) : Promise.resolve([]),
     ])
 
     // Create lookup maps
@@ -64,8 +66,8 @@ export async function GET() {
     // Combine data
     const pengajaranWithPertemuan = pengajaran.map(p => ({
       ...p,
-      jumlahPertemuan: pertemuanMap.get(p.mataKuliahId) || 0,
-      rataRataNilai: nilaiMap.get(p.mataKuliahId) || null,
+      jumlahPertemuan: p.mataKuliahId ? (pertemuanMap.get(p.mataKuliahId) || 0) : 0,
+      rataRataNilai: p.mataKuliahId ? (nilaiMap.get(p.mataKuliahId) || null) : null,
     }))
 
     return NextResponse.json({

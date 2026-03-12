@@ -31,7 +31,7 @@ export async function GET() {
     if (user.role === 'MAHASISWA') {
       profile = await prisma.profile_mahasiswa.findUnique({
         where: { userId: session.userId },
-        include: { prodi: true },
+        include: { prodis: true },
       })
     } else {
       profile = await prisma.profile_staff.findUnique({

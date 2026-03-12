@@ -63,7 +63,7 @@ export async function GET(
           deletedAt: null,
         },
         include: {
-          mataKuliah: {
+          mata_kuliah: {
             select: { nama: true }
           },
         },
@@ -79,7 +79,7 @@ export async function GET(
           deletedAt: null,
         },
         include: {
-          mataKuliah: {
+          mata_kuliah: {
             select: { nama: true }
           },
         },
@@ -89,12 +89,12 @@ export async function GET(
       }),
       
       // Get deskripsi capaian
-      prisma.deskripsiCapaian.findMany({
+      prisma.deskripsi_capaian.findMany({
         where: {
           siswaId,
         },
         include: {
-          mataKuliah: {
+          mata_kuliah: {
             select: { nama: true }
           },
         },
@@ -103,7 +103,7 @@ export async function GET(
 
     // Format nilai
     const formattedNilai = nilaiData.map(n => ({
-      mataKuliahNama: n.mataKuliah.nama,
+      mataKuliahNama: n.mata_kuliah.nama,
       jenisAsesmen: n.jenisAsesmen,
       nilai: n.nilai,
       keterangan: n.keterangan,
@@ -111,7 +111,7 @@ export async function GET(
 
     // Format presensi
     const formattedPresensi = presensiData.map(p => ({
-      mataKuliahNama: p.mataKuliah.nama,
+      mataKuliahNama: p.mata_kuliah.nama,
       tanggal: p.tanggal,
       status: p.status,
       keterangan: p.keterangan,
@@ -119,7 +119,7 @@ export async function GET(
 
     // Format deskripsi
     const formattedDeskripsi = deskripsiData.map(d => ({
-      mataKuliahNama: d.mataKuliah.nama,
+      mataKuliahNama: d.mata_kuliah.nama,
       deskripsi: d.deskripsi,
       catatan: d.catatan,
     }))
@@ -129,8 +129,8 @@ export async function GET(
       data: {
         siswa: {
           id: siswa.id,
-          namaLengkap: siswa.profileMahasiswa?.namaLengkap || '-',
-          nip: siswa.profileMahasiswa?.nim || '-',
+          namaLengkap: siswa.profile_mahasiswa?.namaLengkap || '-',
+          nip: siswa.profile_mahasiswa?.nim || '-',
           email: siswa.email,
         },
         nilai: formattedNilai,

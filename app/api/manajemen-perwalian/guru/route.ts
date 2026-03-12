@@ -55,7 +55,7 @@ export async function GET() {
     const formattedData = guruList.map(guru => ({
       id: guru.id,
       email: guru.email,
-      namaLengkap: guru.profileStaff?.namaLengkap || '-',
+      namaLengkap: guru.profile_staff?.namaLengkap || '-',
       isWaliKelas: guru.isWaliKelas || false,
       jumlahSiswa: siswaCountMap.get(guru.id) || 0,
     }))

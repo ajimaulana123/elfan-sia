@@ -51,7 +51,7 @@ export default function BulkDeskripsiInput({ mataKuliahId, siswaList, onSuccess,
   const handleDeskripsiChange = (siswa_id: string, value: string) => {
     setDeskripsiInputs(prev =>
       prev.map(item =>
-        item.siswaId === siswaId ? { ...item, deskripsi: value } : item
+        item.siswa_id === siswa_id ? { ...item, deskripsi: value } : item
       )
     )
   }
@@ -59,7 +59,7 @@ export default function BulkDeskripsiInput({ mataKuliahId, siswaList, onSuccess,
   const handleCatatanChange = (siswa_id: string, value: string) => {
     setDeskripsiInputs(prev =>
       prev.map(item =>
-        item.siswaId === siswaId ? { ...item, catatan: value } : item
+        item.siswa_id === siswa_id ? { ...item, catatan: value } : item
       )
     )
   }
@@ -218,7 +218,7 @@ export default function BulkDeskripsiInput({ mataKuliahId, siswaList, onSuccess,
                           Description
                         </label>
                         <textarea
-                          value={deskripsiInputs.find(d => d.siswaId === siswa.id)?.deskripsi || ''}
+                          value={deskripsiInputs.find(d => d.siswa_id === siswa.id)?.deskripsi || ''}
                           onChange={(e) => handleDeskripsiChange(siswa.id, e.target.value)}
                           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                           rows={3}
@@ -231,7 +231,7 @@ export default function BulkDeskripsiInput({ mataKuliahId, siswaList, onSuccess,
                           Notes (Optional)
                         </label>
                         <textarea
-                          value={deskripsiInputs.find(d => d.siswaId === siswa.id)?.catatan || ''}
+                          value={deskripsiInputs.find(d => d.siswa_id === siswa.id)?.catatan || ''}
                           onChange={(e) => handleCatatanChange(siswa.id, e.target.value)}
                           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                           rows={3}

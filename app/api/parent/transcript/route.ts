@@ -46,7 +46,6 @@ export async function GET(request: NextRequest) {
         mata_kuliah: {
           select: {
             nama: true,
-            code: true,
             sks: true,
           },
         },

@@ -36,7 +36,7 @@ export async function POST(request: Request) {
       )
     }
 
-    const { tahun, semester, tanggalMulai, tanggalSelesai, isActive, keterangan } = validatedData.data
+    const { tahun, semester, tanggalMulai, tanggalSelesai, is_active, keterangan } = validatedData.data
 
     // Validate dates
     const startDate = new Date(tanggalMulai)
@@ -83,7 +83,7 @@ export async function POST(request: Request) {
     }
 
     // If setting as active, deactivate others
-    if (isActive) {
+    if (is_active) {
       await pool.query('UPDATE tahun_ajaran SET is_active = false')
     }
 
@@ -91,7 +91,7 @@ export async function POST(request: Request) {
       `INSERT INTO tahun_ajaran (tahun, semester, tanggal_mulai, tanggal_selesai, is_active, keterangan)
        VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING *`,
-      [tahun, semester, tanggalMulai, tanggalSelesai, isActive, keterangan]
+      [tahun, semester, tanggalMulai, tanggalSelesai, is_active, keterangan]
     )
 
     return NextResponse.json(

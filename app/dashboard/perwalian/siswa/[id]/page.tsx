@@ -21,7 +21,7 @@ export default async function DetailSiswaPerwalianPage({
 
   return (
     <div className="space-y-6">
-      <DetailSiswaPerwalianClient siswaId={id} />
+      <DetailSiswaPerwalianClient siswa_id={id} />
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import prisma from '@/lib/prisma'
+import { randomUUID } from 'crypto'
 
 // Data dari spreadsheet "Desain Kreatif AI"
 const nilaiData = [
@@ -171,9 +172,9 @@ async function importNilai() {
 
         // Buat 3 record nilai (FORMATIF, KOMPETENSI, PORTOFOLIO)
         const jenisAsesmen = [
-          { tipe: 'FORMATIF', nilai: data.formatif },
-          { tipe: 'KOMPETENSI', nilai: data.kompetensi },
-          { tipe: 'PORTOFOLIO', nilai: data.portofolio },
+          { tipe: 'FORMATIF' as const, nilai: data.formatif },
+          { tipe: 'KOMPETENSI' as const, nilai: data.kompetensi },
+          { tipe: 'PORTOFOLIO' as const, nilai: data.portofolio },
         ]
 
         for (const asesmen of jenisAsesmen) {
@@ -197,12 +198,14 @@ async function importNilai() {
 
           await prisma.nilai.create({
             data: {
+              id: randomUUID(),
               siswaId: siswa.id,
               guruId: guru.id,
               mataKuliahId: mataKuliah.id,
               jenisAsesmen: asesmen.tipe,
               nilai: asesmen.nilai,
               keterangan: `Import dari spreadsheet - ${asesmen.tipe}`,
+              updatedAt: new Date(),
             },
           })
 

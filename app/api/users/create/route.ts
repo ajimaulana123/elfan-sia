@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { randomUUID } from 'crypto'
 import { verifySession } from '@/lib/session'
 import prisma from '@/lib/prisma'
 import bcrypt from 'bcryptjs'
@@ -51,9 +52,11 @@ export async function POST(request: Request) {
     // Create user
     const user = await prisma.users.create({
       data: {
+        id: randomUUID(),
         email,
         password: hashedPassword,
         role,
+        updatedAt: new Date(),
       },
     })
 
@@ -61,14 +64,18 @@ export async function POST(request: Request) {
     if (role === 'MAHASISWA') {
       await prisma.profile_mahasiswa.create({
         data: {
+          id: randomUUID(),
           userId: user.id,
+          updatedAt: new Date(),
         },
       })
     } else {
       // For ADMIN, GURU, KARYAWAN
       await prisma.profile_staff.create({
         data: {
+          id: randomUUID(),
           userId: user.id,
+          updatedAt: new Date(),
         },
       })
     }

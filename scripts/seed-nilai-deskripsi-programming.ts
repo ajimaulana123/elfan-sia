@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client'
+import { randomUUID } from 'crypto'
 
 const prisma = new PrismaClient()
 
@@ -175,7 +176,7 @@ async function main() {
   })
   console.log(`🗑️  Deleted ${deletedNilai.count} existing nilai records`)
 
-  const deletedDeskripsi = await prisma.deskripsiCapaian.deleteMany({
+  const deletedDeskripsi = await prisma.deskripsi_capaian.deleteMany({
     where: {
       mataKuliahId: mataKuliah.id,
     },
@@ -205,12 +206,14 @@ async function main() {
     if (data.nilaiKompetensi !== null) {
       await prisma.nilai.create({
         data: {
-          siswa_id: siswa.id,
+          id: randomUUID(),
+          siswaId: siswa.id,
           guruId: guru.id,
           mataKuliahId: mataKuliah.id,
-          jenisAsesmen: 'KOMPETENSI',
+          jenisAsesmen: 'KOMPETENSI' as const,
           nilai: data.nilaiKompetensi,
           keterangan: null,
+          updatedAt: new Date(),
         },
       })
       totalNilai++
@@ -220,25 +223,29 @@ async function main() {
     if (data.nilaiPortofolio !== null) {
       await prisma.nilai.create({
         data: {
-          siswa_id: siswa.id,
+          id: randomUUID(),
+          siswaId: siswa.id,
           guruId: guru.id,
           mataKuliahId: mataKuliah.id,
-          jenisAsesmen: 'PORTOFOLIO',
+          jenisAsesmen: 'PORTOFOLIO' as const,
           nilai: data.nilaiPortofolio,
           keterangan: null,
+          updatedAt: new Date(),
         },
       })
       totalNilai++
     }
 
     // Insert deskripsi capaian
-    await prisma.deskripsiCapaian.create({
+    await prisma.deskripsi_capaian.create({
       data: {
-        siswa_id: siswa.id,
+        id: randomUUID(),
+        siswaId: siswa.id,
         guruId: guru.id,
         mataKuliahId: mataKuliah.id,
         deskripsi: data.deskripsi,
         catatan: data.catatan,
+        updatedAt: new Date(),
       },
     })
     totalDeskripsi++

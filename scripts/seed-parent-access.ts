@@ -1,5 +1,6 @@
 import prisma from '../lib/prisma'
 import { generateTokenFromDOB } from '../lib/parent-auth'
+import { randomUUID } from 'crypto'
 
 async function main() {
   console.log('🌱 Seeding parent access...')
@@ -19,12 +20,12 @@ async function main() {
   let created = 0
 
   for (const mahasiswa of mahasiswaList) {
-    if (!mahasiswa.profileMahasiswa) {
+    if (!mahasiswa.profile_mahasiswa) {
       console.log(`⚠️  Skipping ${mahasiswa.email} - no profile`)
       continue
     }
 
-    const profile = mahasiswa.profileMahasiswa
+    const profile = mahasiswa.profile_mahasiswa
 
     // Generate token from date of birth
     // If no DOB, use default: 01011990
@@ -46,12 +47,14 @@ async function main() {
     // Create parent access
     await prisma.parent_access.create({
       data: {
+        id: randomUUID(),
         siswa_id: mahasiswa.id,
         nama_orang_tua: `Orang Tua ${profile.namaLengkap}`,
         hubungan: 'Orang Tua',
         access_token: accessToken,
         is_active: true,
         expires_at: null, // No expiration
+        updated_at: new Date(),
       },
     })
 

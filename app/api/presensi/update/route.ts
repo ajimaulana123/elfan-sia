@@ -50,17 +50,18 @@ export async function PUT(request: Request) {
     const updateData: any = {}
     if (status) updateData.status = status
     if (keterangan !== undefined) updateData.keterangan = keterangan || null
+    updateData.updatedAt = new Date()
 
     const updatedPresensi = await prisma.presensi.update({
       where: { id },
       data: updateData,
       include: {
-        siswa: {
+        users_presensi_siswaIdTousers: {
           include: {
             profile_mahasiswa: true,
           },
         },
-        mataKuliah: true,
+        mata_kuliah: true,
       },
     })
 

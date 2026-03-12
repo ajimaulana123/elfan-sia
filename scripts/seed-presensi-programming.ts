@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client'
+import { randomUUID } from 'crypto'
 
 const prisma = new PrismaClient()
 
@@ -72,7 +73,7 @@ async function main() {
   console.log('✅ Found mata kuliah:', mataKuliah.nama)
 
   // 3. Find pengajaran record
-  const pengajaran = await prisma.pengajaranMataKuliah.findFirst({
+  const pengajaran = await prisma.pengajaran_mata_kuliah.findFirst({
     where: {
       mataKuliahId: mataKuliah.id,
       guruId: guru.id,
@@ -122,12 +123,14 @@ async function main() {
 
       await prisma.presensi.create({
         data: {
-          siswa_id: siswa.id,
+          id: randomUUID(),
+          siswaId: siswa.id,
           guruId: guru.id,
           mataKuliahId: mataKuliah.id,
           tanggal: new Date(tanggalPertemuan[i]),
           status: status,
           keterangan: null,
+          updatedAt: new Date(),
         },
       })
       

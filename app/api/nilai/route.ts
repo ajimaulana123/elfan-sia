@@ -37,7 +37,7 @@ export async function GET(request: Request) {
         keterangan: true,
         createdAt: true,
         updatedAt: true,
-        siswa: {
+        users_nilai_siswaIdTousers: {
           select: {
             id: true,
             email: true,
@@ -50,14 +50,13 @@ export async function GET(request: Request) {
             },
           },
         },
-        mataKuliah: {
+        mata_kuliah: {
           select: {
             id: true,
             nama: true,
-            code: true,
           },
         },
-        guru: {
+        users_nilai_guruIdTousers: {
           select: {
             id: true,
             profile_staff: {
@@ -77,17 +76,17 @@ export async function GET(request: Request) {
     const nilaiWithProfile = nilai.map(n => ({
       ...n,
       siswa: {
-        ...n.siswa,
-        profile: n.siswa.profileMahasiswa ? {
-          namaLengkap: n.siswa.profileMahasiswa.namaLengkap,
-          nim: n.siswa.profileMahasiswa.nim,
+        ...n.users_nilai_siswaIdTousers,
+        profile: n.users_nilai_siswaIdTousers.profile_mahasiswa ? {
+          namaLengkap: n.users_nilai_siswaIdTousers.profile_mahasiswa.namaLengkap,
+          nim: n.users_nilai_siswaIdTousers.profile_mahasiswa.nim,
           nip: null,
         } : null,
       },
       guru: {
-        ...n.guru,
-        profile: n.guru.profileStaff ? {
-          namaLengkap: n.guru.profileStaff.namaLengkap,
+        ...n.users_nilai_guruIdTousers,
+        profile: n.users_nilai_guruIdTousers.profile_staff ? {
+          namaLengkap: n.users_nilai_guruIdTousers.profile_staff.namaLengkap,
         } : null,
       },
     }))

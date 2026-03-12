@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { randomUUID } from 'crypto'
 import { verifySession } from '@/lib/session'
 import prisma from '@/lib/prisma'
 
@@ -22,10 +23,12 @@ export async function POST(request: Request) {
 
     const ruangKelas = await prisma.ruang_kelas.create({
       data: {
+        id: randomUUID(),
         namaRuangan,
         kapasitas: kapasitas ? parseInt(kapasitas) : null,
         lokasi: lokasi || null,
         status: status !== undefined ? status : true,
+        updatedAt: new Date(),
       },
     })
 

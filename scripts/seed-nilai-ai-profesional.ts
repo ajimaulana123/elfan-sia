@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client'
+import { randomUUID } from 'crypto'
 
 const prisma = new PrismaClient()
 
@@ -83,7 +84,7 @@ async function main() {
   })
   console.log(`🗑️  Deleted ${deletedNilai.count} existing nilai records`)
 
-  const deletedDeskripsi = await prisma.deskripsiCapaian.deleteMany({
+  const deletedDeskripsi = await prisma.deskripsi_capaian.deleteMany({
     where: {
       mataKuliahId: mataKuliah.id,
     },
@@ -113,12 +114,14 @@ async function main() {
     if (data.formatif !== null) {
       await prisma.nilai.create({
         data: {
-          siswa_id: siswa.id,
+          id: randomUUID(),
+          siswaId: siswa.id,
           guruId: guru.id,
           mataKuliahId: mataKuliah.id,
-          jenisAsesmen: 'FORMATIF',
+          jenisAsesmen: 'FORMATIF' as const,
           nilai: data.formatif,
           keterangan: null,
+          updatedAt: new Date(),
         },
       })
       totalNilai++
@@ -128,12 +131,14 @@ async function main() {
     if (data.kompetensi !== null) {
       await prisma.nilai.create({
         data: {
-          siswa_id: siswa.id,
+          id: randomUUID(),
+          siswaId: siswa.id,
           guruId: guru.id,
           mataKuliahId: mataKuliah.id,
-          jenisAsesmen: 'KOMPETENSI',
+          jenisAsesmen: 'KOMPETENSI' as const,
           nilai: data.kompetensi,
           keterangan: null,
+          updatedAt: new Date(),
         },
       })
       totalNilai++
@@ -143,12 +148,14 @@ async function main() {
     if (data.portofolio !== null) {
       await prisma.nilai.create({
         data: {
-          siswa_id: siswa.id,
+          id: randomUUID(),
+          siswaId: siswa.id,
           guruId: guru.id,
           mataKuliahId: mataKuliah.id,
-          jenisAsesmen: 'PORTOFOLIO',
+          jenisAsesmen: 'PORTOFOLIO' as const,
           nilai: data.portofolio,
           keterangan: null,
+          updatedAt: new Date(),
         },
       })
       totalNilai++
@@ -157,13 +164,15 @@ async function main() {
     // Find deskripsi for this siswa
     const deskripsi = deskripsiData.find(d => d.nim === data.nim)
     if (deskripsi) {
-      await prisma.deskripsiCapaian.create({
+      await prisma.deskripsi_capaian.create({
         data: {
-          siswa_id: siswa.id,
+          id: randomUUID(),
+          siswaId: siswa.id,
           guruId: guru.id,
           mataKuliahId: mataKuliah.id,
           deskripsi: deskripsi.deskripsi,
           catatan: deskripsi.catatan,
+          updatedAt: new Date(),
         },
       })
       totalDeskripsi++

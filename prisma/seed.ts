@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcryptjs'
+import { randomUUID } from 'crypto'
 
 const prisma = new PrismaClient()
 
@@ -8,7 +9,7 @@ async function main() {
 
   // KOSONGKAN DATABASE
   console.log('🗑️  Clearing database...')
-  await prisma.pengajaranMataKuliah.deleteMany({})
+  await prisma.pengajaran_mata_kuliah.deleteMany({})
   console.log('  ✓ Cleared pengajaran_mata_kuliah')
   
   await prisma.mata_kuliah.deleteMany({})
@@ -128,12 +129,16 @@ async function main() {
   for (const dosen of dosenData) {
     const user = await prisma.users.create({
       data: {
+        id: randomUUID(),
         email: dosen.email,
         password: hashedPassword,
         role: dosen.role as any,
+        updatedAt: new Date(),
         profile_staff: {
           create: {
+            id: randomUUID(),
             namaLengkap: dosen.nama,
+            updatedAt: new Date(),
           },
         },
       },
@@ -149,10 +154,10 @@ async function main() {
   for (const mk of mataKuliahData) {
     const mataKuliah = await prisma.mata_kuliah.create({
       data: {
-        code: mk.code,
+        id: randomUUID(),
         nama: mk.nama,
-        blokKe: mk.blokKe,
         status: true,
+        updatedAt: new Date(),
       },
     })
     mataKuliahMap.set(mk.code, mataKuliah.id)
@@ -165,13 +170,17 @@ async function main() {
   for (const mhs of mahasiswaData) {
     await prisma.users.create({
       data: {
+        id: randomUUID(),
         email: mhs.email,
         password: hashedPassword,
         role: 'MAHASISWA',
+        updatedAt: new Date(),
         profile_mahasiswa: {
           create: {
+            id: randomUUID(),
             nim: mhs.nim,
             namaLengkap: mhs.nama,
+            updatedAt: new Date(),
           },
         },
       },
@@ -215,7 +224,7 @@ async function main() {
         include: { profile_staff: true },
       })
 
-      await prisma.pengajaranMataKuliah.create({
+      await prisma.pengajaran_mata_kuliah.create({
         data: {
           guruId,
           mataKuliahId,
@@ -227,7 +236,7 @@ async function main() {
         },
       })
 
-      console.log(`  ✓ ${dosen?.profileStaff?.namaLengkap} mengampu ${mataKuliah?.nama}`)
+      console.log(`  ✓ ${dosen?.profile_staff?.namaLengkap} mengampu ${mataKuliah?.nama}`)
     }
   }
 

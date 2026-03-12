@@ -48,7 +48,7 @@ export async function GET(
         deletedAt: null,
       },
       include: {
-        mataKuliah: true,
+        mata_kuliah: true,
       },
       orderBy: {
         createdAt: 'desc',
@@ -57,7 +57,7 @@ export async function GET(
 
     const formattedData = nilaiData.map(n => ({
       id: n.id,
-      mataKuliahNama: n.mataKuliah.nama,
+      mataKuliahNama: n.mata_kuliah.nama,
       jenisAsesmen: n.jenisAsesmen,
       nilai: n.nilai,
       keterangan: n.keterangan,

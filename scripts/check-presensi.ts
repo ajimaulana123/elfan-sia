@@ -68,13 +68,13 @@ async function main() {
   for (const student of students) {
     const count = await prisma.presensi.count({
       where: {
-        siswa_id: student.id,
+        siswaId: student.id,
         mataKuliahId: mataKuliah.id,
       },
     })
     
     if (count > 0) {
-      console.log(`   ${student.profileMahasiswa?.nim} - ${student.profileMahasiswa?.namaLengkap}: ${count} records`)
+      console.log(`   ${student.profile_mahasiswa?.nim} - ${student.profile_mahasiswa?.namaLengkap}: ${count} records`)
     }
   }
 
@@ -87,7 +87,7 @@ async function main() {
     select: {
       tanggal: true,
       status: true,
-      siswa: {
+      users_presensi_siswaIdTousers: {
         select: {
           profile_mahasiswa: {
             select: {
@@ -105,7 +105,7 @@ async function main() {
   })
 
   samples.forEach(s => {
-    console.log(`   ${s.tanggal.toISOString().split('T')[0]} - ${s.siswa.profileMahasiswa?.nim} - ${s.status}`)
+    console.log(`   ${s.tanggal.toISOString().split('T')[0]} - ${s.users_presensi_siswaIdTousers.profile_mahasiswa?.nim} - ${s.status}`)
   })
 }
 

@@ -38,12 +38,12 @@ export async function GET() {
       },
     })
 
-    // Map profileMahasiswa to profile for backward compatibility
+    // Map profile_mahasiswa to profile for backward compatibility
     const usersWithProfile = users.map(user => ({
       ...user,
-      profile: user.profileMahasiswa ? {
-        namaLengkap: user.profileMahasiswa.namaLengkap,
-        nim: user.profileMahasiswa.nim,
+      profile: user.profile_mahasiswa ? {
+        namaLengkap: user.profile_mahasiswa.namaLengkap,
+        nim: user.profile_mahasiswa.nim,
         nip: null,
       } : null,
     }))

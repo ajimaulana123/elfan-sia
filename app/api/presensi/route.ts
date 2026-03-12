@@ -41,7 +41,7 @@ export async function GET(request: Request) {
         status: true,
         keterangan: true,
         createdAt: true,
-        siswa: {
+        users_presensi_siswaIdTousers: {
           select: {
             id: true,
             email: true,
@@ -54,14 +54,13 @@ export async function GET(request: Request) {
             },
           },
         },
-        mataKuliah: {
+        mata_kuliah: {
           select: {
             id: true,
             nama: true,
-            code: true,
           },
         },
-        guru: {
+        users_presensi_guruIdTousers: {
           select: {
             id: true,
             profile_staff: {
@@ -82,17 +81,17 @@ export async function GET(request: Request) {
     const presensiWithProfile = presensi.map(p => ({
       ...p,
       siswa: {
-        ...p.siswa,
-        profile: p.siswa.profileMahasiswa ? {
-          namaLengkap: p.siswa.profileMahasiswa.namaLengkap,
-          nim: p.siswa.profileMahasiswa.nim,
+        ...p.users_presensi_siswaIdTousers,
+        profile: p.users_presensi_siswaIdTousers.profile_mahasiswa ? {
+          namaLengkap: p.users_presensi_siswaIdTousers.profile_mahasiswa.namaLengkap,
+          nim: p.users_presensi_siswaIdTousers.profile_mahasiswa.nim,
           nip: null,
         } : null,
       },
       guru: {
-        ...p.guru,
-        profile: p.guru.profileStaff ? {
-          namaLengkap: p.guru.profileStaff.namaLengkap,
+        ...p.users_presensi_guruIdTousers,
+        profile: p.users_presensi_guruIdTousers.profile_staff ? {
+          namaLengkap: p.users_presensi_guruIdTousers.profile_staff.namaLengkap,
         } : null,
       },
     }))

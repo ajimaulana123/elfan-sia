@@ -175,7 +175,7 @@ export default function ManajemenPerwalianClient() {
       // Optimistic update
       setSiswaList(prevList => 
         prevList.map(siswa => 
-          siswa.id === siswaId 
+          siswa.id === siswa_id 
             ? { ...siswa, guruWaliId: null, guruWaliNama: null }
             : siswa
         )
@@ -184,7 +184,7 @@ export default function ManajemenPerwalianClient() {
       const response = await fetch('/api/manajemen-perwalian/remove-siswa', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ siswaId }),
+        body: JSON.stringify({ siswaId: siswa_id }),
       })
 
       const result = await response.json()
@@ -225,9 +225,9 @@ export default function ManajemenPerwalianClient() {
 
   const toggleSiswaSelection = (siswa_id: string) => {
     setSelectedSiswaIds(prev =>
-      prev.includes(siswaId)
-        ? prev.filter(id => id !== siswaId)
-        : [...prev, siswaId]
+      prev.includes(siswa_id)
+        ? prev.filter(id => id !== siswa_id)
+        : [...prev, siswa_id]
     )
   }
 
