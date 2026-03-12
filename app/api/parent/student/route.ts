@@ -7,6 +7,8 @@ export async function GET(request: NextRequest) {
     const nim = searchParams.get('nim');
     const accessToken = searchParams.get('token');
 
+    console.log('[Parent Student API] Request:', { nim, tokenLength: accessToken?.length });
+
     if (!nim || !accessToken) {
       return NextResponse.json(
         { error: 'Missing credentials' },
@@ -16,14 +18,24 @@ export async function GET(request: NextRequest) {
 
     const authResult = await validateParentAccess(nim, accessToken);
 
+    console.log('[Parent Student API] Auth result:', { 
+      isValid: authResult.isValid, 
+      error: authResult.error 
+    });
+
     if (!authResult.isValid) {
       return NextResponse.json(
-        { error: 'Unauthorized' },
+        { error: authResult.error || 'Unauthorized' },
         { status: 401 }
       );
     }
 
     const studentData = await getStudentDataForParent(authResult.parentAccess!.siswaId);
+
+    console.log('[Parent Student API] Student data:', { 
+      found: !!studentData,
+      hasProfile: !!studentData?.profile_mahasiswa 
+    });
 
     if (!studentData) {
       return NextResponse.json(
@@ -39,7 +51,7 @@ export async function GET(request: NextRequest) {
       data: studentData,
     });
   } catch (error) {
-    console.error('Get student error:', error);
+    console.error('[Parent Student API] Error:', error);
     return NextResponse.json(
       { error: 'Failed to fetch student data' },
       { status: 500 }

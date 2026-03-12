@@ -12,6 +12,42 @@ const prismaClientSingleton = () => {
         url: process.env.DATABASE_URL,
       },
     },
+  }).$extends({
+    query: {
+      async $allOperations({ operation, model, args, query }) {
+        const maxRetries = 3;
+        let lastError;
+        
+        for (let attempt = 0; attempt < maxRetries; attempt++) {
+          try {
+            return await query(args);
+          } catch (error: any) {
+            lastError = error;
+            
+            // Retry on connection errors
+            if (
+              error.code === 'P1001' || // Can't reach database server
+              error.code === 'P1008' || // Operations timed out
+              error.code === 'P1017' || // Server has closed the connection
+              error.message?.includes('Connection') ||
+              error.message?.includes('ECONNRESET') ||
+              error.message?.includes('forcibly closed')
+            ) {
+              console.log(`[Prisma] Connection error on attempt ${attempt + 1}/${maxRetries}, retrying...`);
+              
+              // Wait before retry with exponential backoff
+              await new Promise(resolve => setTimeout(resolve, Math.min(1000 * Math.pow(2, attempt), 5000)));
+              continue;
+            }
+            
+            // Don't retry on other errors
+            throw error;
+          }
+        }
+        
+        throw lastError;
+      },
+    },
   })
 }
 

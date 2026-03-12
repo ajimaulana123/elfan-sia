@@ -24,7 +24,7 @@ export async function GET() {
         },
         select: {
           id: true,
-          siswaId: true,
+          siswa_id: true,
           guruWaliId: true,
           kategori: true,
           judul: true,
@@ -35,7 +35,7 @@ export async function GET() {
           createdAt: true,
           users_catatan_wali_kelas_siswaIdTousers: {
             select: {
-              profileMahasiswa: {
+              profile_mahasiswa: {
                 select: {
                   namaLengkap: true,
                 },
@@ -44,7 +44,7 @@ export async function GET() {
           },
           users_catatan_wali_kelas_guruWaliIdTousers: {
             select: {
-              profileStaff: {
+              profile_staff: {
                 select: {
                   namaLengkap: true,
                 },
@@ -59,7 +59,7 @@ export async function GET() {
       })
     } else if (session.role === 'GURU') {
       // Check if user is wali kelas
-      const guru = await prisma.user.findUnique({
+      const guru = await prisma.users.findUnique({
         where: { id: session.userId },
       })
 
@@ -72,7 +72,7 @@ export async function GET() {
           },
           select: {
             id: true,
-            siswaId: true,
+            siswa_id: true,
             guruWaliId: true,
             kategori: true,
             judul: true,
@@ -83,7 +83,7 @@ export async function GET() {
             createdAt: true,
             users_catatan_wali_kelas_siswaIdTousers: {
               select: {
-                profileMahasiswa: {
+                profile_mahasiswa: {
                   select: {
                     namaLengkap: true,
                   },
@@ -92,7 +92,7 @@ export async function GET() {
             },
             users_catatan_wali_kelas_guruWaliIdTousers: {
               select: {
-                profileStaff: {
+                profile_staff: {
                   select: {
                     namaLengkap: true,
                   },
@@ -114,7 +114,7 @@ export async function GET() {
           },
           select: {
             id: true,
-            siswaId: true,
+            siswa_id: true,
             guruWaliId: true,
             kategori: true,
             judul: true,
@@ -125,7 +125,7 @@ export async function GET() {
             createdAt: true,
             users_catatan_wali_kelas_siswaIdTousers: {
               select: {
-                profileMahasiswa: {
+                profile_mahasiswa: {
                   select: {
                     namaLengkap: true,
                   },
@@ -134,7 +134,7 @@ export async function GET() {
             },
             users_catatan_wali_kelas_guruWaliIdTousers: {
               select: {
-                profileStaff: {
+                profile_staff: {
                   select: {
                     namaLengkap: true,
                   },
@@ -157,7 +157,7 @@ export async function GET() {
 
     const formattedData = catatan.map(c => ({
       id: c.id,
-      siswaId: c.siswaId,
+      siswa_id: c.siswaId,
       siswaName: c.users_catatan_wali_kelas_siswaIdTousers.profileMahasiswa?.namaLengkap || '-',
       guruWaliId: c.guruWaliId,
       guruWaliName: c.users_catatan_wali_kelas_guruWaliIdTousers?.profileStaff?.namaLengkap || '-',

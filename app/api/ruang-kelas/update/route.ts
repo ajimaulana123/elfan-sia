@@ -24,7 +24,7 @@ export async function PUT(request: Request) {
       )
     }
 
-    const ruangKelas = await prisma.ruangKelas.update({
+    const ruangKelas = await prisma.ruang_kelas.update({
       where: { id },
       data: {
         namaRuangan,

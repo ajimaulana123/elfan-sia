@@ -10,7 +10,7 @@ export async function GET() {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const ruangKelas = await prisma.ruangKelas.findMany({
+    const ruangKelas = await prisma.ruang_kelas.findMany({
       where: {
         deletedAt: null,
       },

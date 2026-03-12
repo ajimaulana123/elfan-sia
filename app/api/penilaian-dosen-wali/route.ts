@@ -50,7 +50,7 @@ export async function GET(request: Request) {
       success: true,
       data: {
         id: row.id,
-        siswaId: row.siswa_id,
+        siswa_id: row.siswa_id,
         guruWaliId: row.guru_wali_id,
         tahunAjaran: row.tahun_ajaran,
         semester: row.semester,

@@ -39,7 +39,7 @@ export async function PUT(request: Request) {
     const { id, code, nama, sks, blokKe, status } = validatedData.data
 
     // Check if mata kuliah exists
-    const existingMataKuliah = await prisma.mataKuliah.findUnique({
+    const existingMataKuliah = await prisma.mata_kuliah.findUnique({
       where: { id },
     })
 
@@ -52,7 +52,7 @@ export async function PUT(request: Request) {
 
     // Check if code already exists (if provided and different from current)
     if (code && code !== existingMataKuliah.code) {
-      const codeExists = await prisma.mataKuliah.findUnique({
+      const codeExists = await prisma.mata_kuliah.findUnique({
         where: { code },
       })
 
@@ -64,7 +64,7 @@ export async function PUT(request: Request) {
       }
     }
 
-    const mataKuliah = await prisma.mataKuliah.update({
+    const mataKuliah = await prisma.mata_kuliah.update({
       where: { id },
       data: {
         code: code || null,

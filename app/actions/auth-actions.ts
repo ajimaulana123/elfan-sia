@@ -35,7 +35,7 @@ export async function loginAction(prevState: any, formData: FormData) {
   const { email, password } = validatedFields.data
 
   try {
-    const user = await prisma.user.findUnique({
+    const user = await prisma.users.findUnique({
       where: { email },
     })
 
@@ -108,7 +108,7 @@ export async function registerAction(prevState: any, formData: FormData) {
   }
 
   try {
-    const existingUser = await prisma.user.findUnique({
+    const existingUser = await prisma.users.findUnique({
       where: { email },
     })
 
@@ -122,7 +122,7 @@ export async function registerAction(prevState: any, formData: FormData) {
 
     const passwordHash = await hash(password, 12)
 
-    const newUser = await prisma.user.create({
+    const newUser = await prisma.users.create({
       data: {
         email,
         password: passwordHash,
@@ -134,17 +134,17 @@ export async function registerAction(prevState: any, formData: FormData) {
     const userRole = role || 'MAHASISWA'
     if (userRole === 'MAHASISWA') {
       const nim = await generateNIM('15') // Default angkatan 15
-      await prisma.profileMahasiswa.create({
+      await prisma.profile_mahasiswa.create({
         data: {
           userId: newUser.id,
           nim,
-          angkatan: '15',
+          angkatanString: '15',
         },
       })
     } else {
       // ADMIN, GURU, KARYAWAN
       const nip = await generateNIP()
-      await prisma.profileStaff.create({
+      await prisma.profile_staff.create({
         data: {
           userId: newUser.id,
           nip,

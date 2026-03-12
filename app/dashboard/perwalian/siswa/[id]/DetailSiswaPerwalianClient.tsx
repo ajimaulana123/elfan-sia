@@ -51,7 +51,7 @@ type Catatan = {
   createdAt: string
 }
 
-export default function DetailSiswaPerwalianClient({ siswaId }: { siswaId: string }) {
+export default function DetailSiswaPerwalianClient({ siswaId }: { siswa_id: string }) {
   const router = useRouter()
   const [activeTab, setActiveTab] = useState<'overview' | 'nilai' | 'presensi' | 'catatan'>('overview')
   const [siswa, setSiswa] = useState<SiswaDetail | null>(null)

@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
             id: true,
             email: true,
             role: true,
-            profileMahasiswa: {
+            profile_mahasiswa: {
               select: {
                 namaLengkap: true,
                 nim: true,
@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
         guru: {
           select: {
             id: true,
-            profileStaff: {
+            profile_staff: {
               select: {
                 namaLengkap: true,
               },

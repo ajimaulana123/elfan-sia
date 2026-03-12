@@ -5,12 +5,12 @@ async function main() {
   console.log('🌱 Seeding parent access...')
 
   // Get all mahasiswa
-  const mahasiswaList = await prisma.user.findMany({
+  const mahasiswaList = await prisma.users.findMany({
     where: {
       role: 'MAHASISWA',
     },
     include: {
-      profileMahasiswa: true,
+      profile_mahasiswa: true,
     },
   })
 
@@ -32,9 +32,9 @@ async function main() {
     const accessToken = generateTokenFromDOB(dob)
 
     // Check if parent access already exists
-    const existing = await prisma.parentAccess.findFirst({
+    const existing = await prisma.parent_access.findFirst({
       where: {
-        siswaId: mahasiswa.id,
+        siswa_id: mahasiswa.id,
       },
     })
 
@@ -44,14 +44,14 @@ async function main() {
     }
 
     // Create parent access
-    await prisma.parentAccess.create({
+    await prisma.parent_access.create({
       data: {
-        siswaId: mahasiswa.id,
-        namaOrangTua: `Orang Tua ${profile.namaLengkap}`,
+        siswa_id: mahasiswa.id,
+        nama_orang_tua: `Orang Tua ${profile.namaLengkap}`,
         hubungan: 'Orang Tua',
-        accessToken: accessToken,
-        isActive: true,
-        expiresAt: null, // No expiration
+        access_token: accessToken,
+        is_active: true,
+        expires_at: null, // No expiration
       },
     })
 

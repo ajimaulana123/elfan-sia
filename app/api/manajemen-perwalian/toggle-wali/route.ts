@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     }
 
     // Check if guru exists
-    const guru = await prisma.user.findUnique({
+    const guru = await prisma.users.findUnique({
       where: { id: guruId },
     })
 
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
 
     // If removing wali kelas status, also remove all siswa assignments
     if (!isWaliKelas) {
-      await prisma.user.updateMany({
+      await prisma.users.updateMany({
         where: {
           guruWaliId: guruId,
         },
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     }
 
     // Update guru wali status
-    await prisma.user.update({
+    await prisma.users.update({
       where: { id: guruId },
       data: {
         isWaliKelas,

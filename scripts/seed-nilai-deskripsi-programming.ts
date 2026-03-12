@@ -138,9 +138,9 @@ async function main() {
   console.log('🚀 Starting nilai and deskripsi seeding for Programming...\n')
 
   // 1. Find guru Muhammad Haqqi Alfath
-  const guru = await prisma.user.findFirst({
+  const guru = await prisma.users.findFirst({
     where: {
-      profileStaff: {
+      profile_staff: {
         namaLengkap: {
           contains: 'Muhammad Haqqi Alfath',
         },
@@ -154,7 +154,7 @@ async function main() {
   console.log('✅ Found guru:', guru.email)
 
   // 2. Find mata kuliah Programming
-  const mataKuliah = await prisma.mataKuliah.findFirst({
+  const mataKuliah = await prisma.mata_kuliah.findFirst({
     where: {
       nama: {
         contains: 'Programming',
@@ -188,9 +188,9 @@ async function main() {
 
   for (const data of studentData) {
     // Find siswa by NIM
-    const siswa = await prisma.user.findFirst({
+    const siswa = await prisma.users.findFirst({
       where: {
-        profileMahasiswa: {
+        profile_mahasiswa: {
           nim: data.nim,
         },
       },
@@ -205,7 +205,7 @@ async function main() {
     if (data.nilaiKompetensi !== null) {
       await prisma.nilai.create({
         data: {
-          siswaId: siswa.id,
+          siswa_id: siswa.id,
           guruId: guru.id,
           mataKuliahId: mataKuliah.id,
           jenisAsesmen: 'KOMPETENSI',
@@ -220,7 +220,7 @@ async function main() {
     if (data.nilaiPortofolio !== null) {
       await prisma.nilai.create({
         data: {
-          siswaId: siswa.id,
+          siswa_id: siswa.id,
           guruId: guru.id,
           mataKuliahId: mataKuliah.id,
           jenisAsesmen: 'PORTOFOLIO',
@@ -234,7 +234,7 @@ async function main() {
     // Insert deskripsi capaian
     await prisma.deskripsiCapaian.create({
       data: {
-        siswaId: siswa.id,
+        siswa_id: siswa.id,
         guruId: guru.id,
         mataKuliahId: mataKuliah.id,
         deskripsi: data.deskripsi,

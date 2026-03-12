@@ -15,7 +15,7 @@ export async function POST(request: Request) {
     }
 
     // Check if user is wali kelas
-    const guru = await prisma.user.findUnique({
+    const guru = await prisma.users.findUnique({
       where: { id: session.userId },
     })
 
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     }
 
     // Check if siswa is under this guru wali
-    const siswa = await prisma.user.findUnique({
+    const siswa = await prisma.users.findUnique({
       where: { id: siswaId },
     })
 

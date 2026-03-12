@@ -46,9 +46,9 @@ async function main() {
   console.log('🚀 Starting data seeding for Kreativ AI Profesional...\n')
 
   // 1. Find guru Herlambang Gilang
-  const guru = await prisma.user.findFirst({
+  const guru = await prisma.users.findFirst({
     where: {
-      profileStaff: {
+      profile_staff: {
         namaLengkap: {
           contains: 'Herlambang Gilang',
         },
@@ -62,7 +62,7 @@ async function main() {
   console.log('✅ Found guru:', guru.email)
 
   // 2. Find mata kuliah Kreativ AI Profesional
-  const mataKuliah = await prisma.mataKuliah.findFirst({
+  const mataKuliah = await prisma.mata_kuliah.findFirst({
     where: {
       nama: {
         contains: 'Kreativ AI Profesional',
@@ -96,9 +96,9 @@ async function main() {
 
   for (const data of nilaiData) {
     // Find siswa by NIM
-    const siswa = await prisma.user.findFirst({
+    const siswa = await prisma.users.findFirst({
       where: {
-        profileMahasiswa: {
+        profile_mahasiswa: {
           nim: data.nim,
         },
       },
@@ -113,7 +113,7 @@ async function main() {
     if (data.formatif !== null) {
       await prisma.nilai.create({
         data: {
-          siswaId: siswa.id,
+          siswa_id: siswa.id,
           guruId: guru.id,
           mataKuliahId: mataKuliah.id,
           jenisAsesmen: 'FORMATIF',
@@ -128,7 +128,7 @@ async function main() {
     if (data.kompetensi !== null) {
       await prisma.nilai.create({
         data: {
-          siswaId: siswa.id,
+          siswa_id: siswa.id,
           guruId: guru.id,
           mataKuliahId: mataKuliah.id,
           jenisAsesmen: 'KOMPETENSI',
@@ -143,7 +143,7 @@ async function main() {
     if (data.portofolio !== null) {
       await prisma.nilai.create({
         data: {
-          siswaId: siswa.id,
+          siswa_id: siswa.id,
           guruId: guru.id,
           mataKuliahId: mataKuliah.id,
           jenisAsesmen: 'PORTOFOLIO',
@@ -159,7 +159,7 @@ async function main() {
     if (deskripsi) {
       await prisma.deskripsiCapaian.create({
         data: {
-          siswaId: siswa.id,
+          siswa_id: siswa.id,
           guruId: guru.id,
           mataKuliahId: mataKuliah.id,
           deskripsi: deskripsi.deskripsi,

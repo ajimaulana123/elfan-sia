@@ -9,7 +9,7 @@ const UpdateTahunAjaranSchema = z.object({
   semester: z.string().min(1, 'Semester wajib diisi'),
   tanggalMulai: z.string().min(1, 'Tanggal mulai wajib diisi'),
   tanggalSelesai: z.string().min(1, 'Tanggal selesai wajib diisi'),
-  isActive: z.boolean(),
+  is_active: z.boolean(),
   keterangan: z.string().optional().nullable(),
 })
 

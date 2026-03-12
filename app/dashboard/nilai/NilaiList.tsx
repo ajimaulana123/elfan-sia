@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 
 interface Nilai {
   id: string
-  mahasiswaId: string
+  mahasiswa_id: string
   jenisAsesmen: string
   nilai: number
   mahasiswa: {

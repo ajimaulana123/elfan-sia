@@ -104,7 +104,7 @@ export default function BulkPresensiSchedule({ mataKuliahId, siswaList, onSucces
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              siswaId: siswa.id,
+              siswa_id: siswa.id,
               mataKuliahId,
               tanggal: dateStr,
               status: defaultStatus,

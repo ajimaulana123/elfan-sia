@@ -15,7 +15,7 @@ export async function GET() {
     }
 
     // Check if user is wali kelas
-    const guru = await prisma.user.findUnique({
+    const guru = await prisma.users.findUnique({
       where: { id: session.userId },
     })
 
@@ -27,7 +27,7 @@ export async function GET() {
     }
 
     // Get total siswa perwalian
-    const totalSiswa = await prisma.user.count({
+    const totalSiswa = await prisma.users.count({
       where: {
         guruWaliId: session.userId,
         role: 'MAHASISWA',
@@ -35,7 +35,7 @@ export async function GET() {
     })
 
     // Get siswa IDs for aggregation
-    const siswaIds = await prisma.user.findMany({
+    const siswaIds = await prisma.users.findMany({
       where: {
         guruWaliId: session.userId,
         role: 'MAHASISWA',
@@ -47,7 +47,7 @@ export async function GET() {
     const presensiAggregates = await prisma.presensi.groupBy({
       by: ['siswaId', 'status'],
       where: {
-        siswaId: { in: siswaIds.map(s => s.id) },
+        siswa_id: { in: siswaIds.map(s => s.id) },
         deletedAt: null,
       },
       _count: true,

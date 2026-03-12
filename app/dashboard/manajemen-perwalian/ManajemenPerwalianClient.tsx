@@ -168,7 +168,7 @@ export default function ManajemenPerwalianClient() {
     }
   }
 
-  const handleRemoveSiswa = async (siswaId: string) => {
+  const handleRemoveSiswa = async (siswa_id: string) => {
     if (!confirm('Remove student?')) return
 
     try {
@@ -223,7 +223,7 @@ export default function ManajemenPerwalianClient() {
     }
   }
 
-  const toggleSiswaSelection = (siswaId: string) => {
+  const toggleSiswaSelection = (siswa_id: string) => {
     setSelectedSiswaIds(prev =>
       prev.includes(siswaId)
         ? prev.filter(id => id !== siswaId)

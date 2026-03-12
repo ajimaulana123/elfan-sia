@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     }
 
     // Check if email already exists
-    const existingUser = await prisma.user.findUnique({
+    const existingUser = await prisma.users.findUnique({
       where: { email },
     })
 
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     const hashedPassword = await bcrypt.hash(password, 10)
 
     // Create user
-    const user = await prisma.user.create({
+    const user = await prisma.users.create({
       data: {
         email,
         password: hashedPassword,
@@ -59,14 +59,14 @@ export async function POST(request: Request) {
 
     // Create profile based on role
     if (role === 'MAHASISWA') {
-      await prisma.profileMahasiswa.create({
+      await prisma.profile_mahasiswa.create({
         data: {
           userId: user.id,
         },
       })
     } else {
       // For ADMIN, GURU, KARYAWAN
-      await prisma.profileStaff.create({
+      await prisma.profile_staff.create({
         data: {
           userId: user.id,
         },

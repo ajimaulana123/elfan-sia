@@ -30,7 +30,7 @@ export async function DELETE(request: Request) {
     const { id } = validatedData.data
 
     // Check if mata kuliah exists
-    const existingMataKuliah = await prisma.mataKuliah.findUnique({
+    const existingMataKuliah = await prisma.mata_kuliah.findUnique({
       where: { id },
     })
 
@@ -42,7 +42,7 @@ export async function DELETE(request: Request) {
     }
 
     // Soft delete
-    await prisma.mataKuliah.update({
+    await prisma.mata_kuliah.update({
       where: { id },
       data: { deletedAt: new Date() },
     })

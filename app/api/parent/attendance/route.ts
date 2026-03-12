@@ -18,20 +18,47 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // Get all dwi wulan list
-    const dwiWulanList = await prisma.dwiWulan.findMany({
+    // Get student's angkatan first
+    const student = await prisma.users.findUnique({
+      where: { id: authResult.parentAccess!.siswaId },
       select: {
-        id: true,
-        dwiWulanKe: true,
-        nama: true,
-        status: true,
-        tanggalMulai: true,
-        tanggalSelesai: true,
-      },
-      orderBy: {
-        dwiWulanKe: 'desc',
+        profile_mahasiswa: {
+          select: {
+            angkatanId: true,
+            angkatan: {
+              select: {
+                id: true,
+                nama: true,
+                tahun: true,
+                semester_angkatan: {
+                  select: {
+                    id: true,
+                    nama: true,
+                    dwi_wulan: {
+                      select: {
+                        id: true,
+                        dwiWulanKe: true,
+                        nama: true,
+                        status: true,
+                        tanggalMulai: true,
+                        tanggalSelesai: true,
+                      },
+                      orderBy: {
+                        dwiWulanKe: 'desc',
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
       },
     });
+
+    // Get dwi wulan list only from student's angkatan
+    const dwiWulanList = student?.profile_mahasiswa?.angkatan?.semester_angkatan
+      .flatMap(semester => semester.dwi_wulan) || [];
 
     // Build where clause
     const whereClause: any = {
@@ -50,14 +77,21 @@ export async function GET(request: NextRequest) {
       where: whereClause,
       select: {
         id: true, tanggal: true, status: true, keterangan: true,
-        mataKuliah: { select: { id: true, nama: true, code: true } },
-        guru: { select: { profileStaff: { select: { namaLengkap: true } } } },
+        mata_kuliah: { select: { id: true, nama: true, code: true } },
+        users_presensi_guruIdTousers: { select: { profile_staff: { select: { namaLengkap: true } } } },
       },
       orderBy: { tanggal: 'desc' },
     });
 
+    // Transform data to match expected format
+    const transformedAttendance = attendance.map(record => ({
+      ...record,
+      mataKuliah: record.mata_kuliah,
+      guru: record.users_presensi_guruIdTousers,
+    }));
+
     // Group by mata kuliah
-    const groupedByMataKuliah = attendance.reduce((acc, record) => {
+    const groupedByMataKuliah = transformedAttendance.reduce((acc, record) => {
       const mataKuliahId = record.mataKuliah.id;
       if (!acc[mataKuliahId]) {
         acc[mataKuliahId] = {
@@ -75,22 +109,27 @@ export async function GET(request: NextRequest) {
     const attendanceByMataKuliah = Object.values(groupedByMataKuliah);
 
     const stats = {
-      total: attendance.length,
-      hadir: attendance.filter(a => a.status === 'HADIR').length,
-      sakit: attendance.filter(a => a.status === 'SAKIT').length,
-      izin: attendance.filter(a => a.status === 'IZIN').length,
-      alfa: attendance.filter(a => a.status === 'ALFA').length,
+      total: transformedAttendance.length,
+      hadir: transformedAttendance.filter(a => a.status === 'HADIR').length,
+      sakit: transformedAttendance.filter(a => a.status === 'SAKIT').length,
+      izin: transformedAttendance.filter(a => a.status === 'IZIN').length,
+      alfa: transformedAttendance.filter(a => a.status === 'ALFA').length,
     };
 
     await logParentAccess(authResult.parentAccess!.id, 'view_attendance');
     return NextResponse.json({ 
       success: true, 
       data: { 
-        attendance, 
+        attendance: transformedAttendance, 
         attendanceByMataKuliah,
         statistics: stats,
         dwiWulanList,
         selectedDwiWulanId: dwiWulanId || (dwiWulanList.length > 0 ? dwiWulanList[0].id : null),
+        angkatan: student?.profile_mahasiswa?.angkatan ? {
+          id: student.profile_mahasiswa.angkatan.id,
+          nama: student.profile_mahasiswa.angkatan.nama,
+          tahun: student.profile_mahasiswa.angkatan.tahun,
+        } : null,
       } 
     });
   } catch (error) {

@@ -34,7 +34,7 @@ export async function DELETE(request: Request) {
     const { id } = validatedData.data
 
     // Check if prodi exists
-    const existingProdi = await prisma.prodi.findUnique({
+    const existingProdi = await prisma.prodis.findUnique({
       where: { id },
     })
 
@@ -46,7 +46,7 @@ export async function DELETE(request: Request) {
     }
 
     // Soft delete: set deletedAt
-    const prodi = await prisma.prodi.update({
+    const prodi = await prisma.prodis.update({
       where: { id },
       data: {
         deletedAt: new Date(),

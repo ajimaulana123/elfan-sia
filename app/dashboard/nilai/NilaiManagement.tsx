@@ -6,7 +6,7 @@ import NilaiList from './NilaiList'
 
 interface Nilai {
   id: string
-  mahasiswaId: string
+  mahasiswa_id: string
   jenisAsesmen: string
   nilai: number
   mahasiswa: {

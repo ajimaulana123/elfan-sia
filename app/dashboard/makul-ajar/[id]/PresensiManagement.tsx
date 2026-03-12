@@ -11,7 +11,7 @@ import ImportPresensiExcel from './ImportPresensiExcel'
 
 type Presensi = {
   id: string
-  siswaId: string
+  siswa_id: string
   tanggal: string
   status: 'HADIR' | 'SAKIT' | 'IZIN' | 'ALFA'
   keterangan: string | null

@@ -25,20 +25,88 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Get all dwi wulan list
-    const dwiWulanList = await prisma.dwiWulan.findMany({
+    // Get student's angkatan first
+    const student = await prisma.users.findUnique({
+      where: { id: authResult.parentAccess!.siswaId },
       select: {
-        id: true,
-        dwiWulanKe: true,
-        nama: true,
-        status: true,
-        tanggalMulai: true,
-        tanggalSelesai: true,
-      },
-      orderBy: {
-        dwiWulanKe: 'desc',
+        profile_mahasiswa: {
+          select: {
+            angkatanId: true,
+            angkatan: {
+              select: {
+                id: true,
+                nama: true,
+                tahun: true,
+                semester_angkatan: {
+                  select: {
+                    id: true,
+                    nama: true,
+                    dwi_wulan: {
+                      select: {
+                        id: true,
+                        dwiWulanKe: true,
+                        nama: true,
+                        status: true,
+                        tanggalMulai: true,
+                        tanggalSelesai: true,
+                      },
+                      orderBy: {
+                        dwiWulanKe: 'desc',
+                      },
+                    },
+                  },
+                  orderBy: {
+                    semesterKe: 'desc',
+                  },
+                },
+              },
+            },
+          },
+        },
       },
     });
+
+    // Get dwi wulan list only from student's angkatan
+    const dwiWulanList = student?.profile_mahasiswa?.angkatan?.semester_angkatan
+      .flatMap(semester => semester.dwi_wulan) || [];
+
+    // If no dwi wulan data, get all dwi wulan from database
+    let allDwiWulanList = dwiWulanList;
+    if (allDwiWulanList.length === 0) {
+      const allDwiWulan = await prisma.dwi_wulan.findMany({
+        select: {
+          id: true,
+          dwiWulanKe: true,
+          nama: true,
+          status: true,
+          tanggalMulai: true,
+          tanggalSelesai: true,
+          semester_angkatan: {
+            select: {
+              nama: true,
+              angkatan: {
+                select: {
+                  nama: true,
+                },
+              },
+            },
+          },
+        },
+        orderBy: [
+          { semester_angkatan: { angkatan: { tahun: 'desc' } } },
+          { dwiWulanKe: 'desc' },
+        ],
+      });
+      
+      allDwiWulanList = allDwiWulan.map(dw => ({
+        id: dw.id,
+        dwiWulanKe: dw.dwiWulanKe,
+        nama: `${dw.semester_angkatan.angkatan.nama} - ${dw.nama}`,
+        status: dw.status,
+        tanggalMulai: dw.tanggalMulai,
+        tanggalSelesai: dw.tanggalSelesai,
+      }));
+    }
 
     // Build where clause
     const whereClause: any = {
@@ -46,12 +114,28 @@ export async function GET(request: NextRequest) {
       deletedAt: null,
     };
 
-    // If dwiWulanId is provided, filter by it, otherwise use the latest (first in desc order)
-    if (dwiWulanId) {
-      whereClause.dwiWulanId = dwiWulanId;
-    } else if (dwiWulanList.length > 0) {
-      whereClause.dwiWulanId = dwiWulanList[0].id;
+    // Check if student has any grades with dwiWulanId
+    const hasGradesWithDwiWulan = await prisma.nilai.findFirst({
+      where: {
+        siswaId: authResult.parentAccess!.siswaId,
+        dwiWulanId: { not: null },
+        deletedAt: null,
+      },
+      select: { id: true },
+    });
+
+    // Only filter by dwiWulanId if:
+    // 1. There are dwi wulan options available
+    // 2. Student has grades with dwiWulanId
+    if (hasGradesWithDwiWulan && allDwiWulanList.length > 0) {
+      if (dwiWulanId) {
+        whereClause.dwiWulanId = dwiWulanId;
+      } else {
+        // Use the latest dwi wulan
+        whereClause.dwiWulanId = allDwiWulanList[0].id;
+      }
     }
+    // Otherwise, show all grades without filtering by dwiWulanId
 
     const grades = await prisma.nilai.findMany({
       where: whereClause,
@@ -62,16 +146,22 @@ export async function GET(request: NextRequest) {
         keterangan: true,
         createdAt: true,
         dwiWulanId: true,
-        mataKuliah: {
+        mata_kuliah: {
           select: {
+            id: true,
             nama: true,
-            code: true,
             sks: true,
+            mata_kuliah_prodi: {
+              select: {
+                code: true,
+              },
+              take: 1,
+            },
           },
         },
-        guru: {
+        users_nilai_guruIdTousers: {
           select: {
-            profileStaff: {
+            profile_staff: {
               select: {
                 namaLengkap: true,
                 gelarDepan: true,
@@ -86,14 +176,29 @@ export async function GET(request: NextRequest) {
       },
     });
 
+    // Transform data to match expected format
+    const transformedGrades = grades.map(grade => ({
+      ...grade,
+      mataKuliah: {
+        ...grade.mata_kuliah,
+        code: grade.mata_kuliah.mata_kuliah_prodi[0]?.code || '-',
+      },
+      guru: grade.users_nilai_guruIdTousers,
+    }));
+
     await logParentAccess(authResult.parentAccess!.id, 'view_grades');
 
     return NextResponse.json({
       success: true,
       data: {
-        grades,
-        dwiWulanList,
-        selectedDwiWulanId: dwiWulanId || (dwiWulanList.length > 0 ? dwiWulanList[0].id : null),
+        grades: transformedGrades,
+        dwiWulanList: allDwiWulanList,
+        selectedDwiWulanId: dwiWulanId || (allDwiWulanList.length > 0 ? allDwiWulanList[0].id : null),
+        angkatan: student?.profile_mahasiswa?.angkatan ? {
+          id: student.profile_mahasiswa.angkatan.id,
+          nama: student.profile_mahasiswa.angkatan.nama,
+          tahun: student.profile_mahasiswa.angkatan.tahun,
+        } : null,
       },
     });
   } catch (error) {

@@ -19,7 +19,7 @@ export async function GET(
     const { id: siswaId } = await params
 
     // Check if user is wali kelas
-    const guru = await prisma.user.findUnique({
+    const guru = await prisma.users.findUnique({
       where: { id: session.userId },
       select: { isWaliKelas: true },
     })
@@ -32,13 +32,13 @@ export async function GET(
     }
 
     // Check siswa authorization
-    const siswa = await prisma.user.findUnique({
+    const siswa = await prisma.users.findUnique({
       where: { id: siswaId },
       select: { 
         id: true,
         email: true,
         guruWaliId: true,
-        profileMahasiswa: {
+        profile_mahasiswa: {
           select: {
             namaLengkap: true,
             nim: true,

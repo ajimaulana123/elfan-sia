@@ -5,7 +5,7 @@ export async function generateNIM(angkatan: string = '15'): Promise<string> {
   const year = now.getFullYear().toString().slice(-2)
   const prefix = `${year}.${angkatan}.`
 
-  const lastProfile = await prisma.profileMahasiswa.findFirst({
+  const lastProfile = await prisma.profile_mahasiswa.findFirst({
     where: {
       nim: {
         startsWith: prefix,

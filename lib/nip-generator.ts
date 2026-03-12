@@ -7,7 +7,7 @@ export async function generateNIP(): Promise<string> {
   const day = String(now.getDate()).padStart(2, '0')
   const prefix = `${year}.${month}.${day}.`
 
-  const lastProfile = await prisma.profileStaff.findFirst({
+  const lastProfile = await prisma.profile_staff.findFirst({
     where: {
       nip: {
         not: null,

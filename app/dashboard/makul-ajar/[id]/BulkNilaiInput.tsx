@@ -24,18 +24,18 @@ type Props = {
 }
 
 type NilaiInput = {
-  siswaId: string
+  siswa_id: string
   nilai: string
 }
 
 export default function BulkNilaiInput({ mataKuliahId, siswaList, onSuccess, onClose }: Props) {
   const [jenisAsesmen, setJenisAsesmen] = useState<'FORMATIF' | 'KOMPETENSI' | 'PORTOFOLIO'>('FORMATIF')
   const [nilaiInputs, setNilaiInputs] = useState<NilaiInput[]>(
-    siswaList.map(siswa => ({ siswaId: siswa.id, nilai: '' }))
+    siswaList.map(siswa => ({ siswa_id: siswa.id, nilai: '' }))
   )
   const [loading, setLoading] = useState(false)
 
-  const handleNilaiChange = (siswaId: string, nilai: string) => {
+  const handleNilaiChange = (siswa_id: string, nilai: string) => {
     setNilaiInputs(prev =>
       prev.map(item =>
         item.siswaId === siswaId ? { ...item, nilai } : item
@@ -73,7 +73,7 @@ export default function BulkNilaiInput({ mataKuliahId, siswaList, onSuccess, onC
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            siswaId: input.siswaId,
+            siswa_id: input.siswaId,
             mataKuliahId,
             jenisAsesmen,
             nilai: parseFloat(input.nilai),

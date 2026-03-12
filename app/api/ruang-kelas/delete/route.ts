@@ -18,7 +18,7 @@ export async function DELETE(request: Request) {
     }
 
     // Soft delete
-    const ruangKelas = await prisma.ruangKelas.update({
+    const ruangKelas = await prisma.ruang_kelas.update({
       where: { id },
       data: {
         deletedAt: new Date(),

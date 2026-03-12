@@ -38,7 +38,7 @@ export async function PUT(request: Request) {
     const { id, code, nama, jenjang, status } = validatedData.data
 
     // Check if prodi exists
-    const existingProdi = await prisma.prodi.findUnique({
+    const existingProdi = await prisma.prodis.findUnique({
       where: { id },
     })
 
@@ -51,7 +51,7 @@ export async function PUT(request: Request) {
 
     // Check if code already exists (if changed and provided)
     if (code && code !== existingProdi.code) {
-      const codeExists = await prisma.prodi.findUnique({
+      const codeExists = await prisma.prodis.findUnique({
         where: { code },
       })
 
@@ -63,7 +63,7 @@ export async function PUT(request: Request) {
       }
     }
 
-    const prodi = await prisma.prodi.update({
+    const prodi = await prisma.prodis.update({
       where: { id },
       data: {
         code: code || null,

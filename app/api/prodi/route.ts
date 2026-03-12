@@ -19,7 +19,7 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url)
     const includeDeleted = searchParams.get('includeDeleted') === 'true'
 
-    const prodis = await prisma.prodi.findMany({
+    const prodis = await prisma.prodis.findMany({
       where: includeDeleted ? {} : { deletedAt: null },
       orderBy: { createdAt: 'desc' },
     })

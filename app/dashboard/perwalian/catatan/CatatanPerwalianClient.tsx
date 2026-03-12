@@ -368,7 +368,7 @@ export default function CatatanPerwalianClient() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          siswaId: selectedSiswa.id,
+          siswa_id: selectedSiswa.id,
           tahunAjaran: selectedTahunAjaran,
           semester: selectedSemester,
           aspekPenilaian,

@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     }
 
     // Check if siswa exists
-    const siswa = await prisma.user.findUnique({
+    const siswa = await prisma.users.findUnique({
       where: { id: siswaId },
     })
 
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     }
 
     // Remove guru wali assignment
-    await prisma.user.update({
+    await prisma.users.update({
       where: { id: siswaId },
       data: {
         guruWaliId: null,

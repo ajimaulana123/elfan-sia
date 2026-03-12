@@ -15,15 +15,76 @@ export async function GET() {
       )
     }
 
-    const mataKuliah = await prisma.mataKuliah.findMany({
-      where: { deletedAt: null },
-      orderBy: { createdAt: 'desc' },
-    })
+    // Simple query first - check if mata_kuliah_prodi table exists
+    try {
+      const mataKuliah = await prisma.mata_kuliah.findMany({
+        where: { deletedAt: null },
+        include: {
+          mata_kuliah_prodi: {
+            where: { deletedAt: null },
+            include: {
+              prodis: {
+                select: {
+                  id: true,
+                  code: true,
+                  nama: true,
+                  jenjang: true
+                }
+              },
+              pengajaran_mata_kuliah: {
+                where: { deletedAt: null },
+                include: {
+                  users: {
+                    include: {
+                      profile_staff: {
+                        select: {
+                          namaLengkap: true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          pengajaran_mata_kuliah: {
+            where: { 
+              deletedAt: null,
+              mataKuliahId: { not: null } // Old structure: direct to mata_kuliah
+            },
+            include: {
+              users: {
+                include: {
+                  profile_staff: {
+                    select: {
+                      namaLengkap: true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        orderBy: { createdAt: 'desc' },
+      })
 
-    return NextResponse.json({
-      success: true,
-      mataKuliah,
-    })
+      return NextResponse.json({
+        success: true,
+        mataKuliah,
+      })
+    } catch (includeError) {
+      // Fallback: if mata_kuliah_prodi doesn't exist yet, return basic data
+      console.log('Using fallback query (mata_kuliah_prodi not available yet)')
+      const mataKuliah = await prisma.mata_kuliah.findMany({
+        where: { deletedAt: null },
+        orderBy: { createdAt: 'desc' },
+      })
+
+      return NextResponse.json({
+        success: true,
+        mataKuliah,
+      })
+    }
   } catch (error) {
     console.error('Get mata kuliah error:', error)
     return NextResponse.json(

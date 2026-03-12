@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     }
 
     // Validasi siswa exists dan role MAHASISWA
-    const siswa = await prisma.user.findUnique({
+    const siswa = await prisma.users.findUnique({
       where: { id: siswaId },
     })
 
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
     }
 
     // Validasi mata kuliah exists
-    const mataKuliah = await prisma.mataKuliah.findUnique({
+    const mataKuliah = await prisma.mata_kuliah.findUnique({
       where: { id: mataKuliahId },
     })
 
@@ -91,7 +91,7 @@ export async function POST(request: Request) {
       include: {
         siswa: {
           include: {
-            profileMahasiswa: true,
+            profile_mahasiswa: true,
           },
         },
         mataKuliah: true,

@@ -15,7 +15,7 @@ export async function GET() {
       )
     }
 
-    const users = await prisma.user.findMany({
+    const users = await prisma.users.findMany({
       where: {
         role: 'MAHASISWA',
       },
@@ -25,7 +25,7 @@ export async function GET() {
         role: true,
         guruWaliId: true,
         createdAt: true,
-        profileMahasiswa: {
+        profile_mahasiswa: {
           select: {
             namaLengkap: true,
             nim: true,

@@ -45,12 +45,12 @@ export async function PUT(request: NextRequest) {
       include: {
         siswa: {
           include: {
-            profileMahasiswa: true,
+            profile_mahasiswa: true,
           },
         },
         guru: {
           include: {
-            profileStaff: true,
+            profile_staff: true,
           },
         },
         mataKuliah: true,

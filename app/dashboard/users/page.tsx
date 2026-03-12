@@ -11,7 +11,7 @@ export default async function UsersPage() {
     redirect('/dashboard')
   }
 
-  const users = await prisma.user.findMany({
+  const users = await prisma.users.findMany({
     orderBy: { createdAt: 'desc' },
     select: {
       id: true,

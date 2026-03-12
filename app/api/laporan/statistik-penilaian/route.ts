@@ -70,7 +70,7 @@ export async function GET(request: Request) {
     // Detail per mahasiswa
     const mahasiswaDetail = penilaianList.map(p => ({
       id: p.id,
-      siswaId: p.siswa_id,
+      siswa_id: p.siswa_id,
       siswaNama: p.siswa_nama || p.siswa_email,
       siswaNim: p.siswa_nim,
       aspekKepribadian: {

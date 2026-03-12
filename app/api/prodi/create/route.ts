@@ -38,7 +38,7 @@ export async function POST(request: Request) {
 
     // Check if code already exists (if provided)
     if (code) {
-      const existingProdi = await prisma.prodi.findUnique({
+      const existingProdi = await prisma.prodis.findUnique({
         where: { code },
       })
 
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
       }
     }
 
-    const prodi = await prisma.prodi.create({
+    const prodi = await prisma.prodis.create({
       data: {
         code: code || null,
         nama,

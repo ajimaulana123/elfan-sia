@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
         const existing = await prisma.deskripsiCapaian.findUnique({
           where: {
             siswaId_mataKuliahId_guruId: {
-              siswaId: item.siswaId,
+              siswa_id: item.siswaId,
               mataKuliahId,
               guruId: session.userId,
             },
@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
           // Create new
           await prisma.deskripsiCapaian.create({
             data: {
-              siswaId: item.siswaId,
+              siswa_id: item.siswaId,
               mataKuliahId,
               guruId: session.userId,
               deskripsi: item.deskripsi,

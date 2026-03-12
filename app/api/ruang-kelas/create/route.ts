@@ -20,7 +20,7 @@ export async function POST(request: Request) {
       )
     }
 
-    const ruangKelas = await prisma.ruangKelas.create({
+    const ruangKelas = await prisma.ruang_kelas.create({
       data: {
         namaRuangan,
         kapasitas: kapasitas ? parseInt(kapasitas) : null,

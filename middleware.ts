@@ -14,6 +14,21 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
+  // Skip session verification for root path (will redirect anyway)
+  if (pathname === '/') {
+    return NextResponse.next()
+  }
+
+  // Only verify session for protected routes or auth pages
+  const needsSessionCheck = 
+    pathname.startsWith('/dashboard') || 
+    pathname.startsWith('/login') || 
+    pathname.startsWith('/register')
+
+  if (!needsSessionCheck) {
+    return NextResponse.next()
+  }
+
   const session = await verifySession()
 
   // If session verification failed and user is trying to access protected routes
@@ -27,15 +42,6 @@ export async function middleware(request: NextRequest) {
   // Redirect to dashboard if already logged in and trying to access auth pages
   if (session && (pathname.startsWith('/login') || pathname.startsWith('/register'))) {
     return NextResponse.redirect(new URL('/dashboard', request.url))
-  }
-
-  // Protect dashboard routes - redirect to login if not authenticated
-  if (pathname.startsWith('/dashboard')) {
-    if (!session) {
-      const response = NextResponse.redirect(new URL('/login', request.url))
-      response.cookies.delete('session')
-      return response
-    }
   }
 
   return NextResponse.next()

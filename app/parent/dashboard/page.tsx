@@ -7,26 +7,19 @@ import Image from 'next/image';
 interface StudentData {
   id: string;
   email: string;
-  profileMahasiswa: {
+  profile_mahasiswa: {
     nim: string;
     namaLengkap: string;
     telepon: string | null;
     jenisKelamin: 'LAKI_LAKI' | 'PEREMPUAN' | null;
     tempatLahir: string | null;
     tanggalLahir: string | null;
-    angkatan: string | null;
+    angkatanString: string | null;
     semester: number | null;
     statusMahasiswa: 'AKTIF' | 'CUTI' | 'LULUS' | 'DO' | 'KELUAR' | null;
     fotoProfil: string | null;
-    foto: string | null;
     alamat: string | null;
-    statusMarital: string | null;
-    namaOrangTua: string | null;
-    alamatOrangTua: string | null;
-    dosenWali: string | null;
-    totalSKS: number | null;
-    ipk: number | null;
-    prodi: {
+    prodis: {
       nama: string;
       jenjang: string;
     } | null;
@@ -45,7 +38,7 @@ interface GradeData {
     sks: number | null;
   };
   guru: {
-    profileStaff: {
+    profile_staff: {
       namaLengkap: string | null;
       gelarDepan: string | null;
       gelarBelakang: string | null;
@@ -168,43 +161,44 @@ export default function ParentDashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 p-8">
               {/* Left Column - Student Information */}
               <div className="lg:col-span-2 space-y-3">
-                <InfoRow label="Nama" value={student.profileMahasiswa?.namaLengkap || '-'} />
-                <InfoRow label="NIM" value={student.profileMahasiswa?.nim || '-'} />
+                <InfoRow label="Nama" value={student.profile_mahasiswa?.namaLengkap || '-'} />
+                <InfoRow label="NIM" value={student.profile_mahasiswa?.nim || '-'} />
                 <InfoRow 
                   label="Jenis Kelamin" 
-                  value={student.profileMahasiswa?.jenisKelamin === 'PEREMPUAN' ? 'Perempuan' : 'Laki-laki'} 
+                  value={student.profile_mahasiswa?.jenisKelamin === 'PEREMPUAN' ? 'Perempuan' : student.profile_mahasiswa?.jenisKelamin === 'LAKI_LAKI' ? 'Laki-laki' : '-'} 
                 />
                 <InfoRow 
                   label="Tempat/Tanggal Lahir" 
-                  value={student.profileMahasiswa?.tempatLahir && student.profileMahasiswa?.tanggalLahir 
-                    ? `${student.profileMahasiswa.tempatLahir}, ${new Date(student.profileMahasiswa.tanggalLahir).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}` 
+                  value={student.profile_mahasiswa?.tempatLahir && student.profile_mahasiswa?.tanggalLahir 
+                    ? `${student.profile_mahasiswa.tempatLahir}, ${new Date(student.profile_mahasiswa.tanggalLahir).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}` 
                     : '-'} 
                 />
-                <InfoRow label="Alamat" value={student.profileMahasiswa?.alamat || '-'} />
+                <InfoRow label="Alamat" value={student.profile_mahasiswa?.alamat || '-'} />
+                <InfoRow label="Telepon" value={student.profile_mahasiswa?.telepon || '-'} />
                 <InfoRow 
-                  label="Nama Orang Tua/Wali" 
-                  value={student.profileMahasiswa?.namaOrangTua || '-'} 
+                  label="Program Studi" 
+                  value={student.profile_mahasiswa?.prodis ? `${student.profile_mahasiswa.prodis.nama} (${student.profile_mahasiswa.prodis.jenjang})` : '-'} 
                 />
                 <InfoRow 
-                  label="Alamat Orang Tua/Wali" 
-                  value={student.profileMahasiswa?.alamatOrangTua || '-'} 
+                  label="Angkatan" 
+                  value={student.profile_mahasiswa?.angkatanString || '-'} 
+                />
+                <InfoRow 
+                  label="Semester" 
+                  value={student.profile_mahasiswa?.semester ? `Semester ${student.profile_mahasiswa.semester}` : '-'} 
                 />
                 <InfoRow 
                   label="Status Akademik" 
-                  value={student.profileMahasiswa?.statusMahasiswa || 'AKTIF'} 
-                />
-                <InfoRow 
-                  label="Dosen Wali" 
-                  value={student.profileMahasiswa?.dosenWali || '-'} 
+                  value={student.profile_mahasiswa?.statusMahasiswa || 'AKTIF'} 
                 />
               </div>
 
               {/* Right Column - Photo */}
               <div className="lg:col-span-1 flex flex-col items-center space-y-6">
                 <div className="w-full max-w-sm bg-blue-400 rounded-lg overflow-hidden shadow-lg">
-                  {student.profileMahasiswa?.fotoProfil ? (
+                  {student.profile_mahasiswa?.fotoProfil ? (
                     <Image 
-                      src={student.profileMahasiswa.fotoProfil} 
+                      src={student.profile_mahasiswa.fotoProfil} 
                       alt="Student Photo"
                       width={400}
                       height={500}

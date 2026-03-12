@@ -46,7 +46,7 @@ type SiswaWithNilaiData = Siswa & {
 type Props = {
   mataKuliahId: string
   siswaList: Siswa[]
-  onInputNilai: (siswaId: string) => void
+  onInputNilai: (siswa_id: string) => void
 }
 
 export default function SiswaWithNilai({ mataKuliahId, siswaList, onInputNilai }: Props) {

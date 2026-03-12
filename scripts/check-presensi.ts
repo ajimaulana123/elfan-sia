@@ -6,7 +6,7 @@ async function main() {
   console.log('🔍 Checking presensi data...\n')
 
   // Find mata kuliah Programming
-  const mataKuliah = await prisma.mataKuliah.findFirst({
+  const mataKuliah = await prisma.mata_kuliah.findFirst({
     where: {
       nama: {
         contains: 'Programming',
@@ -49,13 +49,13 @@ async function main() {
   })
 
   // Get presensi count per student
-  const students = await prisma.user.findMany({
+  const students = await prisma.users.findMany({
     where: {
       role: 'MAHASISWA',
     },
     select: {
       id: true,
-      profileMahasiswa: {
+      profile_mahasiswa: {
         select: {
           namaLengkap: true,
           nim: true,
@@ -68,7 +68,7 @@ async function main() {
   for (const student of students) {
     const count = await prisma.presensi.count({
       where: {
-        siswaId: student.id,
+        siswa_id: student.id,
         mataKuliahId: mataKuliah.id,
       },
     })
@@ -89,7 +89,7 @@ async function main() {
       status: true,
       siswa: {
         select: {
-          profileMahasiswa: {
+          profile_mahasiswa: {
             select: {
               nim: true,
               namaLengkap: true,

@@ -14,7 +14,7 @@ interface AttendanceData {
     code: string | null;
   };
   guru: {
-    profileStaff: {
+    profile_staff: {
       namaLengkap: string | null;
     } | null;
   } | null;

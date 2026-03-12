@@ -19,7 +19,7 @@ type Siswa = {
 }
 
 type DeskripsiInput = {
-  siswaId: string
+  siswa_id: string
   deskripsi: string
   catatan: string
 }
@@ -34,7 +34,7 @@ type Props = {
 export default function BulkDeskripsiInput({ mataKuliahId, siswaList, onSuccess, onCancel }: Props) {
   const [deskripsiInputs, setDeskripsiInputs] = useState<DeskripsiInput[]>(
     siswaList.map(siswa => ({
-      siswaId: siswa.id,
+      siswa_id: siswa.id,
       deskripsi: '',
       catatan: '',
     }))
@@ -48,7 +48,7 @@ export default function BulkDeskripsiInput({ mataKuliahId, siswaList, onSuccess,
     return siswa.profile?.namaLengkap || siswa.email
   }
 
-  const handleDeskripsiChange = (siswaId: string, value: string) => {
+  const handleDeskripsiChange = (siswa_id: string, value: string) => {
     setDeskripsiInputs(prev =>
       prev.map(item =>
         item.siswaId === siswaId ? { ...item, deskripsi: value } : item
@@ -56,7 +56,7 @@ export default function BulkDeskripsiInput({ mataKuliahId, siswaList, onSuccess,
     )
   }
 
-  const handleCatatanChange = (siswaId: string, value: string) => {
+  const handleCatatanChange = (siswa_id: string, value: string) => {
     setDeskripsiInputs(prev =>
       prev.map(item =>
         item.siswaId === siswaId ? { ...item, catatan: value } : item

@@ -18,7 +18,7 @@ export async function GET() {
     }
 
     // Get guru list with only necessary fields
-    const guruList = await prisma.user.findMany({
+    const guruList = await prisma.users.findMany({
       where: {
         role: 'GURU',
       },
@@ -26,7 +26,7 @@ export async function GET() {
         id: true,
         email: true,
         isWaliKelas: true,
-        profileStaff: {
+        profile_staff: {
           select: {
             namaLengkap: true,
           },
@@ -38,7 +38,7 @@ export async function GET() {
     })
 
     // Get siswa counts in a single query
-    const siswaCounts = await prisma.user.groupBy({
+    const siswaCounts = await prisma.users.groupBy({
       by: ['guruWaliId'],
       where: {
         role: 'MAHASISWA',

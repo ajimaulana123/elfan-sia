@@ -21,7 +21,7 @@ type Siswa = {
 
 type DeskripsiCapaian = {
   id: string
-  siswaId: string
+  siswa_id: string
   mataKuliahId: string
   guruId: string
   deskripsi: string

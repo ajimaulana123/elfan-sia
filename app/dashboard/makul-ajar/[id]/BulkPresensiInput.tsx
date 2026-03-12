@@ -23,18 +23,18 @@ type Props = {
 }
 
 type PresensiInput = {
-  siswaId: string
+  siswa_id: string
   status: 'HADIR' | 'SAKIT' | 'IZIN' | 'ALFA' | ''
 }
 
 export default function BulkPresensiInput({ mataKuliahId, siswaList, onSuccess, onClose }: Props) {
   const [tanggal, setTanggal] = useState('')
   const [presensiInputs, setPresensiInputs] = useState<PresensiInput[]>(
-    siswaList.map(siswa => ({ siswaId: siswa.id, status: '' }))
+    siswaList.map(siswa => ({ siswa_id: siswa.id, status: '' }))
   )
   const [loading, setLoading] = useState(false)
 
-  const handleStatusChange = (siswaId: string, status: 'HADIR' | 'SAKIT' | 'IZIN' | 'ALFA' | '') => {
+  const handleStatusChange = (siswa_id: string, status: 'HADIR' | 'SAKIT' | 'IZIN' | 'ALFA' | '') => {
     setPresensiInputs(prev =>
       prev.map(item =>
         item.siswaId === siswaId ? { ...item, status } : item
@@ -68,7 +68,7 @@ export default function BulkPresensiInput({ mataKuliahId, siswaList, onSuccess, 
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            siswaId: input.siswaId,
+            siswa_id: input.siswaId,
             mataKuliahId,
             tanggal,
             status: input.status,

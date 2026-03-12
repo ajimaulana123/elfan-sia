@@ -16,7 +16,7 @@ interface GradeData {
     sks: number | null;
   };
   guru: {
-    profileStaff: {
+    profile_staff: {
       namaLengkap: string | null;
       gelarDepan: string | null;
       gelarBelakang: string | null;
@@ -202,24 +202,26 @@ export default function ParentGradesPage() {
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-6 py-8">
-        {/* Dwi Wulan Selector */}
-        <div className="mb-6 flex items-center justify-between bg-gray-800 rounded-lg p-4">
-          <label htmlFor="dwiWulan" className="text-white font-semibold text-lg">
-            Select Period:
-          </label>
-          <select
-            id="dwiWulan"
-            value={selectedDwiWulanId}
-            onChange={handleDwiWulanChange}
-            className="bg-gray-700 text-white px-4 py-2 rounded-lg border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[300px]"
-          >
-            {dwiWulanList.map((dw) => (
-              <option key={dw.id} value={dw.id}>
-                {dw.nama} ({dw.status}) - {new Date(dw.tanggalMulai).toLocaleDateString('id-ID')} to {new Date(dw.tanggalSelesai).toLocaleDateString('id-ID')}
-              </option>
-            ))}
-          </select>
-        </div>
+        {/* Dwi Wulan Selector - Only show if there are dwi wulan options */}
+        {dwiWulanList.length > 0 && (
+          <div className="mb-6 flex items-center justify-between bg-gray-800 rounded-lg p-4">
+            <label htmlFor="dwiWulan" className="text-white font-semibold text-lg">
+              Select Period:
+            </label>
+            <select
+              id="dwiWulan"
+              value={selectedDwiWulanId}
+              onChange={handleDwiWulanChange}
+              className="bg-gray-700 text-white px-4 py-2 rounded-lg border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[300px]"
+            >
+              {dwiWulanList.map((dw) => (
+                <option key={dw.id} value={dw.id}>
+                  {dw.nama} ({dw.status}) - {new Date(dw.tanggalMulai).toLocaleDateString('id-ID')} to {new Date(dw.tanggalSelesai).toLocaleDateString('id-ID')}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         <div className="bg-gray-800 rounded-lg shadow-xl overflow-hidden">
           <div className="bg-black py-6 px-8">

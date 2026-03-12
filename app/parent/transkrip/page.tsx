@@ -9,13 +9,18 @@ interface GradeData {
   nilai: number;
   keterangan: string | null;
   createdAt: string;
+  dwiWulanId: string | null;
+  dwiWulan: {
+    dwiWulanKe: number;
+    nama: string;
+  } | null;
   mataKuliah: {
     nama: string;
     code: string | null;
     sks: number | null;
   };
   guru: {
-    profileStaff: {
+    profile_staff: {
       namaLengkap: string | null;
       gelarDepan: string | null;
       gelarBelakang: string | null;
@@ -28,7 +33,9 @@ interface CourseGrade {
   courseCode: string;
   sks: number;
   averageGrade: number;
+  letterGrade: string;
   assessmentCount: number;
+  dwiWulanInfo: string;
 }
 
 export default function ParentTranscriptPage() {
@@ -53,7 +60,7 @@ export default function ParentTranscriptPage() {
 
   const fetchGrades = async (nim: string, token: string) => {
     try {
-      const res = await fetch(`/api/parent/grades?nim=${nim}&token=${token}`);
+      const res = await fetch(`/api/parent/transcript?nim=${nim}&token=${token}`);
       if (res.ok) {
         const data = await res.json();
         setGrades(data.data);
@@ -66,8 +73,38 @@ export default function ParentTranscriptPage() {
     }
   };
 
+  const getLetterGrade = (nilai: number): string => {
+    if (nilai >= 85) return 'A';
+    if (nilai >= 70) return 'B';
+    if (nilai >= 60) return 'C';
+    if (nilai >= 50) return 'D';
+    return 'E';
+  };
+
+  const getGradePoint = (grade: string): number => {
+    switch (grade) {
+      case 'A': return 4.0;
+      case 'B': return 3.0;
+      case 'C': return 2.0;
+      case 'D': return 1.0;
+      case 'E': return 0.0;
+      default: return 0.0;
+    }
+  };
+
+  const getGradeColor = (grade: string): string => {
+    switch (grade) {
+      case 'A': return 'bg-green-600';
+      case 'B': return 'bg-blue-600';
+      case 'C': return 'bg-yellow-600';
+      case 'D': return 'bg-orange-600';
+      case 'E': return 'bg-red-600';
+      default: return 'bg-gray-600';
+    }
+  };
+
   const processTranscript = (gradesData: GradeData[]) => {
-    const courseMap = new Map<string, { grades: number[], sks: number, code: string }>();
+    const courseMap = new Map<string, { grades: number[], sks: number, code: string, dwiWulans: Set<string> }>();
 
     gradesData.forEach(grade => {
       const courseName = grade.mataKuliah.nama;
@@ -75,33 +112,43 @@ export default function ParentTranscriptPage() {
         courseMap.set(courseName, {
           grades: [],
           sks: grade.mataKuliah.sks || 0,
-          code: grade.mataKuliah.code || '-'
+          code: grade.mataKuliah.code || '-',
+          dwiWulans: new Set()
         });
       }
       courseMap.get(courseName)!.grades.push(grade.nilai);
+      if (grade.dwiWulan) {
+        courseMap.get(courseName)!.dwiWulans.add(`DW${grade.dwiWulan.dwiWulanKe}`);
+      }
     });
 
     const processed: CourseGrade[] = [];
-    let totalWeightedGrade = 0;
+    let totalWeightedGradePoint = 0;
     let totalSKSCount = 0;
 
     courseMap.forEach((value, courseName) => {
       const avgGrade = value.grades.reduce((a, b) => a + b, 0) / value.grades.length;
+      const dwiWulanInfo = Array.from(value.dwiWulans).sort().join(', ') || '-';
+      const letterGrade = getLetterGrade(avgGrade);
+      const gradePoint = getGradePoint(letterGrade);
+      
       processed.push({
         courseName,
         courseCode: value.code,
         sks: value.sks,
         averageGrade: Math.round(avgGrade * 100) / 100,
-        assessmentCount: value.grades.length
+        letterGrade,
+        assessmentCount: value.grades.length,
+        dwiWulanInfo
       });
 
-      totalWeightedGrade += avgGrade * value.sks;
+      totalWeightedGradePoint += gradePoint * value.sks;
       totalSKSCount += value.sks;
     });
 
     setCourseGrades(processed);
     setTotalSKS(totalSKSCount);
-    setIPK(totalSKSCount > 0 ? Math.round((totalWeightedGrade / totalSKSCount) * 100) / 100 : 0);
+    setIPK(totalSKSCount > 0 ? Math.round((totalWeightedGradePoint / totalSKSCount) * 100) / 100 : 0);
   };
 
   if (loading) {
@@ -196,38 +243,49 @@ export default function ParentTranscriptPage() {
                 <table className="w-full">
                   <thead>
                     <tr className="border-b-2 border-gray-700">
-                      <th className="text-left py-4 px-4 text-gray-300 font-semibold">Kode</th>
+                      <th className="text-center py-4 px-4 text-gray-300 font-semibold w-12">No</th>
+                      <th className="text-left py-4 px-4 text-gray-300 font-semibold w-24">Kode</th>
                       <th className="text-left py-4 px-4 text-gray-300 font-semibold">Mata Kuliah</th>
-                      <th className="text-center py-4 px-4 text-gray-300 font-semibold">SKS</th>
-                      <th className="text-center py-4 px-4 text-gray-300 font-semibold">Nilai Rata-rata</th>
-                      <th className="text-center py-4 px-4 text-gray-300 font-semibold">Jumlah Asesmen</th>
+                      <th className="text-center py-4 px-4 text-gray-300 font-semibold w-32">Period</th>
+                      <th className="text-center py-4 px-4 text-gray-300 font-semibold w-16">SKS</th>
+                      <th className="text-center py-4 px-4 text-gray-300 font-semibold w-32">Nilai</th>
+                      <th className="text-center py-4 px-4 text-gray-300 font-semibold w-24">Grade</th>
                     </tr>
                   </thead>
                   <tbody>
                     {courseGrades.map((course, index) => (
                       <tr key={index} className="border-b border-gray-700 hover:bg-gray-750 transition-colors">
+                        <td className="py-4 px-4 text-center text-gray-400">{index + 1}</td>
                         <td className="py-4 px-4 text-gray-400 font-mono">{course.courseCode}</td>
                         <td className="py-4 px-4 text-white font-medium">{course.courseName}</td>
+                        <td className="py-4 px-4 text-center">
+                          <span className="text-sm text-gray-400 bg-gray-700 px-3 py-1 rounded-full">
+                            {course.dwiWulanInfo}
+                          </span>
+                        </td>
                         <td className="py-4 px-4 text-center text-gray-400">{course.sks}</td>
                         <td className="py-4 px-4 text-center">
                           <span className="inline-block px-4 py-2 bg-blue-600 text-white rounded-lg font-bold text-lg">
                             {course.averageGrade}
                           </span>
                         </td>
-                        <td className="py-4 px-4 text-center text-gray-400">{course.assessmentCount}</td>
+                        <td className="py-4 px-4 text-center">
+                          <span className={`inline-block px-4 py-2 ${getGradeColor(course.letterGrade)} text-white rounded-lg font-bold text-lg`}>
+                            {course.letterGrade}
+                          </span>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
                   <tfoot>
                     <tr className="border-t-2 border-gray-600 bg-gray-750">
-                      <td colSpan={2} className="py-4 px-4 text-right text-white font-bold">Total:</td>
+                      <td colSpan={4} className="py-4 px-4 text-right text-white font-bold">Total:</td>
                       <td className="py-4 px-4 text-center text-white font-bold">{totalSKS}</td>
-                      <td className="py-4 px-4 text-center">
+                      <td colSpan={2} className="py-4 px-4 text-center">
                         <span className="inline-block px-4 py-2 bg-purple-600 text-white rounded-lg font-bold text-lg">
                           IPK: {ipk.toFixed(2)}
                         </span>
                       </td>
-                      <td></td>
                     </tr>
                   </tfoot>
                 </table>

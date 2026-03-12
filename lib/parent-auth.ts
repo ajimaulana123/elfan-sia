@@ -45,10 +45,10 @@ export async function validateParentAccess(
     console.log('[validateParentAccess] Starting validation:', { nim, tokenLength: accessToken.length });
 
     // Find student by NIM
-    const siswa = await prisma.user.findFirst({
+    const siswa = await prisma.users.findFirst({
       where: {
         role: 'MAHASISWA',
-        profileMahasiswa: {
+        profile_mahasiswa: {
           nim: nim,
         },
       },
@@ -57,7 +57,7 @@ export async function validateParentAccess(
       },
     });
 
-    console.log('[validateParentAccess] Student found:', { found: !!siswa, siswaId: siswa?.id });
+    console.log('[validateParentAccess] Student found:', { found: !!siswa, siswa_id: siswa?.id });
 
     if (!siswa) {
       return {
@@ -67,20 +67,20 @@ export async function validateParentAccess(
     }
 
     // Find parent access with matching token and student ID
-    const parentAccess = await prisma.parentAccess.findFirst({
+    const parentAccess = await prisma.parent_access.findFirst({
       where: {
-        siswaId: siswa.id,
-        accessToken: accessToken,
-        isActive: true,
+        siswa_id: siswa.id,
+        access_token: accessToken,
+        is_active: true,
         OR: [
-          { expiresAt: null },
-          { expiresAt: { gt: new Date() } },
+          { expires_at: null },
+          { expires_at: { gt: new Date() } },
         ],
       },
       select: {
         id: true,
-        siswaId: true,
-        namaOrangTua: true,
+        siswa_id: true,
+        nama_orang_tua: true,
         hubungan: true,
       },
     });
@@ -98,14 +98,19 @@ export async function validateParentAccess(
     }
 
     // Update last access time
-    await prisma.parentAccess.update({
+    await prisma.parent_access.update({
       where: { id: parentAccess.id },
-      data: { lastAccessAt: new Date() },
+      data: { last_access_at: new Date() },
     });
 
     return {
       isValid: true,
-      parentAccess,
+      parentAccess: {
+        id: parentAccess.id,
+        siswaId: parentAccess.siswa_id,
+        namaOrangTua: parentAccess.nama_orang_tua,
+        hubungan: parentAccess.hubungan,
+      },
     };
   } catch (error) {
     console.error('[validateParentAccess] Error:', error);
@@ -130,12 +135,13 @@ export async function logParentAccess(
                      'unknown';
     const userAgent = headersList.get('user-agent') || 'unknown';
 
-    await prisma.parentAccessLog.create({
+    await prisma.parent_access_logs.create({
       data: {
-        parentAccessId,
+        id: crypto.randomUUID(),
+        parent_access_id: parentAccessId,
         action,
-        ipAddress,
-        userAgent,
+        ip_address: ipAddress,
+        user_agent: userAgent,
       },
     });
   } catch (error) {
@@ -147,34 +153,50 @@ export async function logParentAccess(
  * Get student data by parent access (secure)
  */
 export async function getStudentDataForParent(siswaId: string) {
-  return await prisma.user.findUnique({
-    where: {
-      id: siswaId,
-      role: 'MAHASISWA',
-    },
-    select: {
-      id: true,
-      email: true,
-      profileMahasiswa: {
-        select: {
-          nim: true,
-          namaLengkap: true,
-          telepon: true,
-          jenisKelamin: true,
-          tempatLahir: true,
-          tanggalLahir: true,
-          angkatan: true,
-          semester: true,
-          statusMahasiswa: true,
-          fotoProfil: true,
-          prodi: {
-            select: {
-              nama: true,
-              jenjang: true,
+  try {
+    console.log('[getStudentDataForParent] Fetching data for siswa_id:', siswaId);
+    
+    const studentData = await prisma.users.findUnique({
+      where: {
+        id: siswaId,
+        role: 'MAHASISWA',
+      },
+      select: {
+        id: true,
+        email: true,
+        profile_mahasiswa: {
+          select: {
+            nim: true,
+            namaLengkap: true,
+            telepon: true,
+            jenisKelamin: true,
+            tempatLahir: true,
+            tanggalLahir: true,
+            angkatanString: true,
+            semester: true,
+            statusMahasiswa: true,
+            fotoProfil: true,
+            alamat: true,
+            prodis: {
+              select: {
+                nama: true,
+                jenjang: true,
+              },
             },
           },
         },
       },
-    },
-  });
+    });
+
+    console.log('[getStudentDataForParent] Result:', { 
+      found: !!studentData,
+      hasProfile: !!studentData?.profile_mahasiswa,
+      nim: studentData?.profile_mahasiswa?.nim
+    });
+
+    return studentData;
+  } catch (error) {
+    console.error('[getStudentDataForParent] Error:', error);
+    throw error;
+  }
 }

@@ -9,7 +9,7 @@ import BulkNilaiInput from './BulkNilaiInput'
 
 type Nilai = {
   id: string
-  siswaId: string
+  siswa_id: string
   jenisAsesmen: 'FORMATIF' | 'KOMPETENSI' | 'PORTOFOLIO'
   nilai: number
   keterangan: string | null

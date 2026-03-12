@@ -35,7 +35,7 @@ export async function PUT(request: Request) {
     const { userId, email, password, role } = validatedData.data
 
     // Check if user exists
-    const existingUser = await prisma.user.findUnique({
+    const existingUser = await prisma.users.findUnique({
       where: { id: userId },
     })
 
@@ -48,7 +48,7 @@ export async function PUT(request: Request) {
 
     // Check if email is already taken by another user
     if (email && email !== existingUser.email) {
-      const emailTaken = await prisma.user.findUnique({
+      const emailTaken = await prisma.users.findUnique({
         where: { email },
       })
 
@@ -69,7 +69,7 @@ export async function PUT(request: Request) {
     }
 
     // Update user
-    await prisma.user.update({
+    await prisma.users.update({
       where: { id: userId },
       data: updateData,
     })

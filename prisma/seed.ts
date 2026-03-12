@@ -11,16 +11,16 @@ async function main() {
   await prisma.pengajaranMataKuliah.deleteMany({})
   console.log('  ✓ Cleared pengajaran_mata_kuliah')
   
-  await prisma.mataKuliah.deleteMany({})
+  await prisma.mata_kuliah.deleteMany({})
   console.log('  ✓ Cleared mata_kuliah')
   
-  await prisma.profileStaff.deleteMany({})
+  await prisma.profile_staff.deleteMany({})
   console.log('  ✓ Cleared profile_staff')
   
-  await prisma.profileMahasiswa.deleteMany({})
+  await prisma.profile_mahasiswa.deleteMany({})
   console.log('  ✓ Cleared profile_mahasiswa')
   
-  await prisma.user.deleteMany({})
+  await prisma.users.deleteMany({})
   console.log('  ✓ Cleared users')
 
   // Data Dosen/Guru (tanpa no 15, 16, 17)
@@ -126,12 +126,12 @@ async function main() {
   const dosenMap = new Map()
   
   for (const dosen of dosenData) {
-    const user = await prisma.user.create({
+    const user = await prisma.users.create({
       data: {
         email: dosen.email,
         password: hashedPassword,
         role: dosen.role as any,
-        profileStaff: {
+        profile_staff: {
           create: {
             namaLengkap: dosen.nama,
           },
@@ -147,7 +147,7 @@ async function main() {
   const mataKuliahMap = new Map()
   
   for (const mk of mataKuliahData) {
-    const mataKuliah = await prisma.mataKuliah.create({
+    const mataKuliah = await prisma.mata_kuliah.create({
       data: {
         code: mk.code,
         nama: mk.nama,
@@ -163,12 +163,12 @@ async function main() {
   console.log('\n👨‍🎓 Creating mahasiswa/siswa...')
   
   for (const mhs of mahasiswaData) {
-    await prisma.user.create({
+    await prisma.users.create({
       data: {
         email: mhs.email,
         password: hashedPassword,
         role: 'MAHASISWA',
-        profileMahasiswa: {
+        profile_mahasiswa: {
           create: {
             nim: mhs.nim,
             namaLengkap: mhs.nama,
@@ -206,13 +206,13 @@ async function main() {
     const guruId = dosenMap.get(data.dosenNo)
 
     if (mataKuliahId && guruId) {
-      const mataKuliah = await prisma.mataKuliah.findUnique({
+      const mataKuliah = await prisma.mata_kuliah.findUnique({
         where: { id: mataKuliahId },
       })
 
-      const dosen = await prisma.user.findUnique({
+      const dosen = await prisma.users.findUnique({
         where: { id: guruId },
-        include: { profileStaff: true },
+        include: { profile_staff: true },
       })
 
       await prisma.pengajaranMataKuliah.create({

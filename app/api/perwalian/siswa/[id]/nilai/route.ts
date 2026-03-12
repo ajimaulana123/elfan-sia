@@ -19,7 +19,7 @@ export async function GET(
     const { id: siswaId } = await params
 
     // Check if user is wali kelas and siswa is under their perwalian
-    const guru = await prisma.user.findUnique({
+    const guru = await prisma.users.findUnique({
       where: { id: session.userId },
     })
 
@@ -30,7 +30,7 @@ export async function GET(
       )
     }
 
-    const siswa = await prisma.user.findUnique({
+    const siswa = await prisma.users.findUnique({
       where: { id: siswaId },
     })
 

@@ -44,7 +44,7 @@ export async function PUT(request: Request) {
     const data = validatedData.data
 
     // Get user to determine role
-    const user = await prisma.user.findUnique({
+    const user = await prisma.users.findUnique({
       where: { id: session.userId },
       select: { role: true },
     })
@@ -73,17 +73,17 @@ export async function PUT(request: Request) {
     let profile
     if (user.role === 'MAHASISWA') {
       // Mahasiswa: no staff-specific fields
-      const existingProfile = await prisma.profileMahasiswa.findUnique({
+      const existingProfile = await prisma.profile_mahasiswa.findUnique({
         where: { userId: session.userId },
       })
 
       if (existingProfile) {
-        profile = await prisma.profileMahasiswa.update({
+        profile = await prisma.profile_mahasiswa.update({
           where: { userId: session.userId },
           data: updateData,
         })
       } else {
-        profile = await prisma.profileMahasiswa.create({
+        profile = await prisma.profile_mahasiswa.create({
           data: {
             userId: session.userId,
             ...updateData,
@@ -101,17 +101,17 @@ export async function PUT(request: Request) {
         if (data.statusKepegawaian !== undefined) updateData.statusKepegawaian = data.statusKepegawaian
       }
 
-      const existingProfile = await prisma.profileStaff.findUnique({
+      const existingProfile = await prisma.profile_staff.findUnique({
         where: { userId: session.userId },
       })
 
       if (existingProfile) {
-        profile = await prisma.profileStaff.update({
+        profile = await prisma.profile_staff.update({
           where: { userId: session.userId },
           data: updateData,
         })
       } else {
-        profile = await prisma.profileStaff.create({
+        profile = await prisma.profile_staff.create({
           data: {
             userId: session.userId,
             ...updateData,

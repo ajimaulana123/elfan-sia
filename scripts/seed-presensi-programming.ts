@@ -42,9 +42,9 @@ async function main() {
   console.log('🚀 Starting presensi seeding for Programming...')
 
   // 1. Find guru Muhammad Haqqi Alfath
-  const guru = await prisma.user.findFirst({
+  const guru = await prisma.users.findFirst({
     where: {
-      profileStaff: {
+      profile_staff: {
         namaLengkap: {
           contains: 'Muhammad Haqqi Alfath',
         },
@@ -58,7 +58,7 @@ async function main() {
   console.log('✅ Found guru:', guru.email)
 
   // 2. Find mata kuliah Programming
-  const mataKuliah = await prisma.mataKuliah.findFirst({
+  const mataKuliah = await prisma.mata_kuliah.findFirst({
     where: {
       nama: {
         contains: 'Programming',
@@ -97,9 +97,9 @@ async function main() {
   
   for (const siswaData of presensiData) {
     // Find siswa by NIM
-    const siswa = await prisma.user.findFirst({
+    const siswa = await prisma.users.findFirst({
       where: {
-        profileMahasiswa: {
+        profile_mahasiswa: {
           nim: siswaData.nim,
         },
       },
@@ -122,7 +122,7 @@ async function main() {
 
       await prisma.presensi.create({
         data: {
-          siswaId: siswa.id,
+          siswa_id: siswa.id,
           guruId: guru.id,
           mataKuliahId: mataKuliah.id,
           tanggal: new Date(tanggalPertemuan[i]),

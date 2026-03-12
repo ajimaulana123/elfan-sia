@@ -71,7 +71,7 @@ export default function TahunAjaranList({ refreshKey }: { refreshKey: number }) 
           semester: editData.semester,
           tanggalMulai: editData.tanggal_mulai,
           tanggalSelesai: editData.tanggal_selesai,
-          isActive: editData.is_active,
+          is_active: editData.is_active,
           keterangan: editData.keterangan,
         }),
       })

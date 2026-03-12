@@ -36,8 +36,8 @@ export async function POST(request: NextRequest) {
       success: true,
       data: {
         parentId: authResult.parentAccess!.id,
-        siswaId: authResult.parentAccess!.siswaId,
-        namaOrangTua: authResult.parentAccess!.namaOrangTua,
+        siswa_id: authResult.parentAccess!.siswaId,
+        nama_orang_tua: authResult.parentAccess!.namaOrangTua,
         hubungan: authResult.parentAccess!.hubungan,
       },
     });

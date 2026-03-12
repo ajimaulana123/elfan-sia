@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     }
 
     // Check if guru exists and is wali kelas
-    const guru = await prisma.user.findUnique({
+    const guru = await prisma.users.findUnique({
       where: { id: guruId },
     })
 
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     }
 
     // First, get current assignments for this guru
-    const currentAssignments = await prisma.user.findMany({
+    const currentAssignments = await prisma.users.findMany({
       where: {
         guruWaliId: guruId,
         role: 'MAHASISWA',
@@ -55,17 +55,17 @@ export async function POST(request: Request) {
 
     // Check if any siswa to add already has another guru wali
     if (siswaToAdd.length > 0) {
-      const siswaWithOtherWali = await prisma.user.findMany({
+      const siswaWithOtherWali = await prisma.users.findMany({
         where: {
           id: { in: siswaToAdd },
           guruWaliId: { not: null },
           role: 'MAHASISWA',
         },
         include: {
-          profileMahasiswa: true,
+          profile_mahasiswa: true,
           users: {
             include: {
-              profileStaff: true,
+              profile_staff: true,
             },
           },
         },
@@ -88,7 +88,7 @@ export async function POST(request: Request) {
 
     // Remove siswa that are no longer assigned
     if (siswaToRemove.length > 0) {
-      await prisma.user.updateMany({
+      await prisma.users.updateMany({
         where: {
           id: { in: siswaToRemove },
         },
@@ -100,7 +100,7 @@ export async function POST(request: Request) {
 
     // Add new siswa assignments
     if (siswaToAdd.length > 0) {
-      await prisma.user.updateMany({
+      await prisma.users.updateMany({
         where: {
           id: { in: siswaToAdd },
           role: 'MAHASISWA',

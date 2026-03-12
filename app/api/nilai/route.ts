@@ -42,7 +42,7 @@ export async function GET(request: Request) {
             id: true,
             email: true,
             role: true,
-            profileMahasiswa: {
+            profile_mahasiswa: {
               select: {
                 namaLengkap: true,
                 nim: true,
@@ -60,7 +60,7 @@ export async function GET(request: Request) {
         guru: {
           select: {
             id: true,
-            profileStaff: {
+            profile_staff: {
               select: {
                 namaLengkap: true,
               },

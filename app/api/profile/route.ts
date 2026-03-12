@@ -14,7 +14,7 @@ export async function GET() {
     }
 
     // Get user first to determine role
-    const user = await prisma.user.findUnique({
+    const user = await prisma.users.findUnique({
       where: { id: session.userId },
       select: { role: true, email: true },
     })
@@ -29,12 +29,12 @@ export async function GET() {
     // Get profile based on role
     let profile
     if (user.role === 'MAHASISWA') {
-      profile = await prisma.profileMahasiswa.findUnique({
+      profile = await prisma.profile_mahasiswa.findUnique({
         where: { userId: session.userId },
         include: { prodi: true },
       })
     } else {
-      profile = await prisma.profileStaff.findUnique({
+      profile = await prisma.profile_staff.findUnique({
         where: { userId: session.userId },
       })
     }

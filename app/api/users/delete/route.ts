@@ -39,7 +39,7 @@ export async function DELETE(request: Request) {
     }
 
     // Check if user exists
-    const existingUser = await prisma.user.findUnique({
+    const existingUser = await prisma.users.findUnique({
       where: { id: userId },
     })
 
@@ -51,7 +51,7 @@ export async function DELETE(request: Request) {
     }
 
     // Delete user
-    await prisma.user.delete({
+    await prisma.users.delete({
       where: { id: userId },
     })
 

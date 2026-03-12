@@ -35,7 +35,7 @@ export default function CreateNilaiForm({ onSuccess }: { onSuccess?: () => void 
 
     const formData = new FormData(e.currentTarget)
     const data = {
-      mahasiswaId: formData.get('mahasiswaId'),
+      mahasiswa_id: formData.get('mahasiswaId'),
       jenisAsesmen: formData.get('jenisAsesmen'),
       nilai: Number(formData.get('nilai')),
     }

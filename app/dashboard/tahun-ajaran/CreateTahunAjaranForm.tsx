@@ -21,7 +21,7 @@ export default function CreateTahunAjaranForm({ onSuccess }: { onSuccess?: () =>
       semester: formData.get('semester'),
       tanggalMulai: formData.get('tanggalMulai'),
       tanggalSelesai: formData.get('tanggalSelesai'),
-      isActive: formData.get('isActive') === 'true',
+      is_active: formData.get('isActive') === 'true',
       keterangan: formData.get('keterangan') || null,
     }
 
