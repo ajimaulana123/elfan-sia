@@ -73,7 +73,7 @@ export async function POST(request: Request) {
 
       if (siswaWithOtherWali.length > 0) {
         const siswaNames = siswaWithOtherWali.map(s => 
-          `${s.profileMahasiswa?.namaLengkap || s.email} (sudah punya wali: ${s.users?.profileStaff?.namaLengkap || 'Unknown'})`
+          `${s.profile_mahasiswa?.namaLengkap || s.email} (sudah punya wali: ${s.users?.profile_staff?.namaLengkap || 'Unknown'})`
         ).join(', ')
         
         return NextResponse.json(

@@ -51,10 +51,10 @@ export async function GET() {
       id: siswa.id,
       email: siswa.email,
       role: siswa.role,
-      nip: siswa.profileMahasiswa?.nim || '-',
-      namaLengkap: siswa.profileMahasiswa?.namaLengkap || '-',
+      nip: siswa.profile_mahasiswa?.nim || '-',
+      namaLengkap: siswa.profile_mahasiswa?.namaLengkap || '-',
       guruWaliId: siswa.guruWaliId,
-      guruWaliNama: siswa.users?.profileStaff?.namaLengkap || null,
+      guruWaliNama: siswa.users?.profile_staff?.namaLengkap || null,
     }))
 
     return NextResponse.json({

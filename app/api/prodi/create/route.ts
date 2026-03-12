@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { randomUUID } from 'crypto'
 import { verifySession } from '@/lib/session'
 import prisma from '@/lib/prisma'
 import { z } from 'zod'
@@ -52,10 +53,12 @@ export async function POST(request: Request) {
 
     const prodi = await prisma.prodis.create({
       data: {
+        id: randomUUID(),
         code: code || null,
         nama,
         jenjang,
         status,
+        updatedAt: new Date(),
       },
     })
 

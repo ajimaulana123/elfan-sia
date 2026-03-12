@@ -295,7 +295,7 @@ export default function ParentAttendancePage() {
                                     </span>
                                   </td>
                                   <td className="py-3 px-4 text-gray-300">
-                                    {record.guru?.profileStaff?.namaLengkap || '-'}
+                                    {record.guru?.profile_staff?.namaLengkap || '-'}
                                   </td>
                                   <td className="py-3 px-4 text-gray-400">{record.keterangan || '-'}</td>
                                 </tr>

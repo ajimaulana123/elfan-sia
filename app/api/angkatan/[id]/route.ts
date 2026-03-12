@@ -5,8 +5,9 @@ import prisma from '@/lib/prisma';
 // GET - Get single angkatan
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   try {
     const session = await verifySession();
     if (!session || (session.role !== 'ADMIN' && session.role !== 'KARYAWAN')) {
@@ -14,7 +15,7 @@ export async function GET(
     }
 
     const angkatan = await prisma.angkatan.findFirst({
-      where: { id: params.id, deletedAt: null },
+      where: { id, deletedAt: null },
       include: {
         semester_angkatan: {
           include: {
@@ -50,8 +51,9 @@ export async function GET(
 // PUT - Update angkatan
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   try {
     const session = await verifySession();
     if (!session || session.role !== 'ADMIN') {
@@ -62,7 +64,7 @@ export async function PUT(
     const { nama, tanggalMulai, tanggalSelesai, status, keterangan } = body;
 
     const angkatan = await prisma.angkatan.update({
-      where: { id: params.id },
+      where: { id },
       data: {
         nama,
         tanggalMulai: tanggalMulai ? new Date(tanggalMulai) : undefined,
@@ -83,8 +85,9 @@ export async function PUT(
 // DELETE - Soft delete angkatan
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   try {
     const session = await verifySession();
     if (!session || session.role !== 'ADMIN') {
@@ -92,7 +95,7 @@ export async function DELETE(
     }
 
     const angkatan = await prisma.angkatan.update({
-      where: { id: params.id },
+      where: { id },
       data: {
         deletedAt: new Date(),
         updatedAt: new Date(),

@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
 import { verifySession } from '@/lib/session';
-
-const prisma = new PrismaClient();
+import prisma from '@/lib/prisma';
 
 export async function PUT(request: NextRequest) {
   try {
@@ -24,7 +22,7 @@ export async function PUT(request: NextRequest) {
     }
 
     // Verify ownership
-    const existing = await prisma.deskripsiCapaian.findUnique({
+    const existing = await prisma.deskripsi_capaian.findUnique({
       where: { id },
     });
 
@@ -36,24 +34,25 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    const updated = await prisma.deskripsiCapaian.update({
+    const updated = await prisma.deskripsi_capaian.update({
       where: { id },
       data: { 
         deskripsi,
         catatan: catatan || null,
+        updatedAt: new Date(),
       },
       include: {
-        siswa: {
+        users_deskripsi_capaian_siswaIdTousers: {
           include: {
             profile_mahasiswa: true,
           },
         },
-        guru: {
+        users_deskripsi_capaian_guruIdTousers: {
           include: {
             profile_staff: true,
           },
         },
-        mataKuliah: true,
+        mata_kuliah: true,
       },
     });
 

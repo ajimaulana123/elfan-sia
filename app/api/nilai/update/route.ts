@@ -63,17 +63,18 @@ export async function PUT(request: Request) {
     if (jenisAsesmen) updateData.jenisAsesmen = jenisAsesmen
     if (nilai !== undefined) updateData.nilai = parseFloat(nilai.toString())
     if (keterangan !== undefined) updateData.keterangan = keterangan || null
+    updateData.updatedAt = new Date()
 
     const updatedNilai = await prisma.nilai.update({
       where: { id },
       data: updateData,
       include: {
-        siswa: {
+        users_nilai_siswaIdTousers: {
           include: {
             profile_mahasiswa: true,
           },
         },
-        mataKuliah: true,
+        mata_kuliah: true,
       },
     })
 

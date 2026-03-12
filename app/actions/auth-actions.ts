@@ -2,6 +2,7 @@
 
 import { z } from 'zod'
 import { hash, compare } from 'bcryptjs'
+import { randomUUID } from 'crypto'
 import { createSession, deleteSession } from '@/lib/session'
 import prisma from '@/lib/prisma'
 import { generateNIM } from '@/lib/nim-generator'
@@ -124,9 +125,11 @@ export async function registerAction(prevState: any, formData: FormData) {
 
     const newUser = await prisma.users.create({
       data: {
+        id: randomUUID(),
         email,
         password: passwordHash,
         role: role || 'MAHASISWA',
+        updatedAt: new Date(),
       },
     })
 
@@ -136,9 +139,11 @@ export async function registerAction(prevState: any, formData: FormData) {
       const nim = await generateNIM('15') // Default angkatan 15
       await prisma.profile_mahasiswa.create({
         data: {
+          id: randomUUID(),
           userId: newUser.id,
           nim,
           angkatanString: '15',
+          updatedAt: new Date(),
         },
       })
     } else {
@@ -146,8 +151,10 @@ export async function registerAction(prevState: any, formData: FormData) {
       const nip = await generateNIP()
       await prisma.profile_staff.create({
         data: {
+          id: randomUUID(),
           userId: newUser.id,
           nip,
+          updatedAt: new Date(),
         },
       })
     }

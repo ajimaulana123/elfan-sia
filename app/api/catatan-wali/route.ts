@@ -24,7 +24,7 @@ export async function GET() {
         },
         select: {
           id: true,
-          siswa_id: true,
+          siswaId: true,
           guruWaliId: true,
           kategori: true,
           judul: true,
@@ -72,7 +72,7 @@ export async function GET() {
           },
           select: {
             id: true,
-            siswa_id: true,
+            siswaId: true,
             guruWaliId: true,
             kategori: true,
             judul: true,
@@ -114,7 +114,7 @@ export async function GET() {
           },
           select: {
             id: true,
-            siswa_id: true,
+            siswaId: true,
             guruWaliId: true,
             kategori: true,
             judul: true,
@@ -158,9 +158,9 @@ export async function GET() {
     const formattedData = catatan.map(c => ({
       id: c.id,
       siswa_id: c.siswaId,
-      siswaName: c.users_catatan_wali_kelas_siswaIdTousers.profileMahasiswa?.namaLengkap || '-',
+      siswaName: c.users_catatan_wali_kelas_siswaIdTousers.profile_mahasiswa?.namaLengkap || '-',
       guruWaliId: c.guruWaliId,
-      guruWaliName: c.users_catatan_wali_kelas_guruWaliIdTousers?.profileStaff?.namaLengkap || '-',
+      guruWaliName: c.users_catatan_wali_kelas_guruWaliIdTousers?.profile_staff?.namaLengkap || '-',
       kategori: c.kategori,
       judul: c.judul,
       isi: c.isi,

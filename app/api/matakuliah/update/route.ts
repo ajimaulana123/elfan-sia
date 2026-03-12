@@ -5,10 +5,8 @@ import { z } from 'zod'
 
 const UpdateMataKuliahSchema = z.object({
   id: z.string().uuid(),
-  code: z.string().optional().nullable(),
   nama: z.string().min(1, 'Nama mata kuliah wajib diisi'),
   sks: z.number().int().positive().optional().nullable(),
-  blokKe: z.string().optional().nullable(),
   status: z.boolean(),
 })
 
@@ -36,7 +34,7 @@ export async function PUT(request: Request) {
       )
     }
 
-    const { id, code, nama, sks, blokKe, status } = validatedData.data
+    const { id, nama, sks, status } = validatedData.data
 
     // Check if mata kuliah exists
     const existingMataKuliah = await prisma.mata_kuliah.findUnique({
@@ -50,27 +48,11 @@ export async function PUT(request: Request) {
       )
     }
 
-    // Check if code already exists (if provided and different from current)
-    if (code && code !== existingMataKuliah.code) {
-      const codeExists = await prisma.mata_kuliah.findUnique({
-        where: { code },
-      })
-
-      if (codeExists) {
-        return NextResponse.json(
-          { success: false, message: 'Kode mata kuliah sudah digunakan' },
-          { status: 400 }
-        )
-      }
-    }
-
     const mataKuliah = await prisma.mata_kuliah.update({
       where: { id },
       data: {
-        code: code || null,
         nama,
         sks: sks || null,
-        blokKe: blokKe || null,
         status,
       },
     })

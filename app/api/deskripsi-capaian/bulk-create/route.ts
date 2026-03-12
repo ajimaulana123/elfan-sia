@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { randomUUID } from 'crypto';
 import { verifySession } from '@/lib/session';
-
-const prisma = new PrismaClient();
+import prisma from '@/lib/prisma';
 
 export async function POST(request: NextRequest) {
   try {
@@ -40,10 +39,10 @@ export async function POST(request: NextRequest) {
     for (const item of deskripsiList) {
       try {
         // Check if exists
-        const existing = await prisma.deskripsiCapaian.findUnique({
+        const existing = await prisma.deskripsi_capaian.findUnique({
           where: {
             siswaId_mataKuliahId_guruId: {
-              siswa_id: item.siswaId,
+              siswaId: item.siswaId,
               mataKuliahId,
               guruId: session.userId,
             },
@@ -52,23 +51,26 @@ export async function POST(request: NextRequest) {
 
         if (existing) {
           // Update existing
-          await prisma.deskripsiCapaian.update({
+          await prisma.deskripsi_capaian.update({
             where: { id: existing.id },
             data: { 
               deskripsi: item.deskripsi,
               catatan: item.catatan || null,
+              updatedAt: new Date(),
             },
           });
           results.updated++;
         } else {
           // Create new
-          await prisma.deskripsiCapaian.create({
+          await prisma.deskripsi_capaian.create({
             data: {
-              siswa_id: item.siswaId,
+              id: randomUUID(),
+              siswaId: item.siswaId,
               mataKuliahId,
               guruId: session.userId,
               deskripsi: item.deskripsi,
               catatan: item.catatan || null,
+              updatedAt: new Date(),
             },
           });
           results.created++;

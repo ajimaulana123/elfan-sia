@@ -16,11 +16,11 @@ export async function GET(
     }
 
     const { id } = await params
-    const pengajaran = await prisma.pengajaranMataKuliah.findUnique({
+    const pengajaran = await prisma.pengajaran_mata_kuliah.findUnique({
       where: { id },
       include: {
-        mataKuliah: true,
-        guru: {
+        mata_kuliah: true,
+        users: {
           include: {
             profile_staff: true,
           },
@@ -44,7 +44,7 @@ export async function GET(
     }
 
     // Hitung jumlah pertemuan berdasarkan data presensi
-    const pertemuanData = await prisma.presensi.findMany({
+    const pertemuanData = pengajaran.mataKuliahId ? await prisma.presensi.findMany({
       where: {
         mataKuliahId: pengajaran.mataKuliahId,
         deletedAt: null,
@@ -52,18 +52,18 @@ export async function GET(
       distinct: ['tanggal'],
       select: { tanggal: true },
       orderBy: { tanggal: 'asc' },
-    })
+    }) : []
 
     const jumlahPertemuan = pertemuanData.length
 
     // Hitung nilai rata-rata berdasarkan data nilai
-    const nilaiData = await prisma.nilai.findMany({
+    const nilaiData = pengajaran.mataKuliahId ? await prisma.nilai.findMany({
       where: {
         mataKuliahId: pengajaran.mataKuliahId,
         deletedAt: null,
       },
       select: { nilai: true },
-    })
+    }) : []
 
     const rataRataNilai = nilaiData.length > 0
       ? nilaiData.reduce((sum, n) => sum + n.nilai, 0) / nilaiData.length

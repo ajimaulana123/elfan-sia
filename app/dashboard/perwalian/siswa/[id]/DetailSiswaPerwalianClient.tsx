@@ -51,7 +51,7 @@ type Catatan = {
   createdAt: string
 }
 
-export default function DetailSiswaPerwalianClient({ siswaId }: { siswa_id: string }) {
+export default function DetailSiswaPerwalianClient({ siswa_id }: { siswa_id: string }) {
   const router = useRouter()
   const [activeTab, setActiveTab] = useState<'overview' | 'nilai' | 'presensi' | 'catatan'>('overview')
   const [siswa, setSiswa] = useState<SiswaDetail | null>(null)
@@ -64,14 +64,14 @@ export default function DetailSiswaPerwalianClient({ siswaId }: { siswa_id: stri
 
   useEffect(() => {
     fetchData()
-  }, [siswaId])
+  }, [siswa_id])
 
   const fetchData = async () => {
     try {
       setLoading(true)
       
       // Fetch siswa detail & overview
-      const overviewRes = await fetch(`/api/perwalian/siswa/${siswaId}/overview`)
+      const overviewRes = await fetch(`/api/perwalian/siswa/${siswa_id}/overview`)
       const overviewData = await overviewRes.json()
       
       if (overviewData.success) {
@@ -89,7 +89,7 @@ export default function DetailSiswaPerwalianClient({ siswaId }: { siswa_id: stri
 
   const fetchNilai = async () => {
     try {
-      const res = await fetch(`/api/perwalian/siswa/${siswaId}/nilai`)
+      const res = await fetch(`/api/perwalian/siswa/${siswa_id}/nilai`)
       const data = await res.json()
       if (data.success) {
         setNilaiList(data.data)
@@ -101,7 +101,7 @@ export default function DetailSiswaPerwalianClient({ siswaId }: { siswa_id: stri
 
   const fetchPresensi = async () => {
     try {
-      const res = await fetch(`/api/perwalian/siswa/${siswaId}/presensi`)
+      const res = await fetch(`/api/perwalian/siswa/${siswa_id}/presensi`)
       const data = await res.json()
       if (data.success) {
         setPresensiList(data.data)
@@ -113,7 +113,7 @@ export default function DetailSiswaPerwalianClient({ siswaId }: { siswa_id: stri
 
   const fetchCatatan = async () => {
     try {
-      const res = await fetch(`/api/perwalian/siswa/${siswaId}/catatan`)
+      const res = await fetch(`/api/perwalian/siswa/${siswa_id}/catatan`)
       const data = await res.json()
       if (data.success) {
         setCatatanList(data.data)
@@ -453,7 +453,7 @@ export default function DetailSiswaPerwalianClient({ siswaId }: { siswa_id: stri
             <div className="flex justify-between items-center">
               <CardTitle>Catatan Wali Kelas</CardTitle>
               <Button
-                onClick={() => router.push(`/dashboard/perwalian/catatan?siswaId=${siswaId}`)}
+                onClick={() => router.push(`/dashboard/perwalian/catatan?siswaId=${siswa_id}`)}
                 className="bg-blue-600 hover:bg-blue-700"
               >
                 Tambah Catatan

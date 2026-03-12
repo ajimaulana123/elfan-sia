@@ -37,7 +37,7 @@ export default function BulkPresensiInput({ mataKuliahId, siswaList, onSuccess, 
   const handleStatusChange = (siswa_id: string, status: 'HADIR' | 'SAKIT' | 'IZIN' | 'ALFA' | '') => {
     setPresensiInputs(prev =>
       prev.map(item =>
-        item.siswaId === siswaId ? { ...item, status } : item
+        item.siswa_id === siswa_id ? { ...item, status } : item
       )
     )
   }
@@ -68,7 +68,7 @@ export default function BulkPresensiInput({ mataKuliahId, siswaList, onSuccess, 
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            siswa_id: input.siswaId,
+            siswa_id: input.siswa_id,
             mataKuliahId,
             tanggal,
             status: input.status,
@@ -237,7 +237,7 @@ export default function BulkPresensiInput({ mataKuliahId, siswaList, onSuccess, 
               </thead>
               <tbody>
                 {siswaList.map((siswa, index) => {
-                  const presensiInput = presensiInputs.find(p => p.siswaId === siswa.id)
+                  const presensiInput = presensiInputs.find(p => p.siswa_id === siswa.id)
                   return (
                     <tr key={siswa.id} className="border-t hover:bg-gray-50">
                       <td className="py-3 px-4">{index + 1}</td>

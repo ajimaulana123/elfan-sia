@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
     if (mataKuliahId) where.mataKuliahId = mataKuliahId;
     if (siswaId) where.siswaId = siswaId;
 
-    const deskripsiList = await prisma.deskripsiCapaian.findMany({
+    const deskripsiList = await prisma.deskripsi_capaian.findMany({
       where,
       select: {
         id: true,
@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
         catatan: true,
         createdAt: true,
         updatedAt: true,
-        siswa: {
+        users_deskripsi_capaian_siswaIdTousers: {
           select: {
             id: true,
             email: true,
@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
             },
           },
         },
-        guru: {
+        users_deskripsi_capaian_guruIdTousers: {
           select: {
             id: true,
             profile_staff: {
@@ -56,11 +56,10 @@ export async function GET(request: NextRequest) {
             },
           },
         },
-        mataKuliah: {
+        mata_kuliah: {
           select: {
             id: true,
             nama: true,
-            code: true,
           },
         },
       },
@@ -73,17 +72,17 @@ export async function GET(request: NextRequest) {
     const deskripsiWithProfile = deskripsiList.map(d => ({
       ...d,
       siswa: {
-        ...d.siswa,
-        profile: d.siswa.profileMahasiswa ? {
-          namaLengkap: d.siswa.profileMahasiswa.namaLengkap,
-          nim: d.siswa.profileMahasiswa.nim,
+        ...d.users_deskripsi_capaian_siswaIdTousers,
+        profile: d.users_deskripsi_capaian_siswaIdTousers.profile_mahasiswa ? {
+          namaLengkap: d.users_deskripsi_capaian_siswaIdTousers.profile_mahasiswa.namaLengkap,
+          nim: d.users_deskripsi_capaian_siswaIdTousers.profile_mahasiswa.nim,
           nip: null,
         } : null,
       },
       guru: {
-        ...d.guru,
-        profile: d.guru.profileStaff ? {
-          namaLengkap: d.guru.profileStaff.namaLengkap,
+        ...d.users_deskripsi_capaian_guruIdTousers,
+        profile: d.users_deskripsi_capaian_guruIdTousers.profile_staff ? {
+          namaLengkap: d.users_deskripsi_capaian_guruIdTousers.profile_staff.namaLengkap,
         } : null,
       },
     }))

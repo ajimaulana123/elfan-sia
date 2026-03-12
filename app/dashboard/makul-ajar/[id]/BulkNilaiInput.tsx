@@ -38,7 +38,7 @@ export default function BulkNilaiInput({ mataKuliahId, siswaList, onSuccess, onC
   const handleNilaiChange = (siswa_id: string, nilai: string) => {
     setNilaiInputs(prev =>
       prev.map(item =>
-        item.siswaId === siswaId ? { ...item, nilai } : item
+        item.siswa_id === siswa_id ? { ...item, nilai } : item
       )
     )
   }
@@ -73,7 +73,7 @@ export default function BulkNilaiInput({ mataKuliahId, siswaList, onSuccess, onC
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            siswa_id: input.siswaId,
+            siswa_id: input.siswa_id,
             mataKuliahId,
             jenisAsesmen,
             nilai: parseFloat(input.nilai),
@@ -169,7 +169,7 @@ export default function BulkNilaiInput({ mataKuliahId, siswaList, onSuccess, onC
               </thead>
               <tbody>
                 {siswaList.map((siswa, index) => {
-                  const nilaiInput = nilaiInputs.find(n => n.siswaId === siswa.id)
+                  const nilaiInput = nilaiInputs.find(n => n.siswa_id === siswa.id)
                   return (
                     <tr key={siswa.id} className="border-t hover:bg-gray-50">
                       <td className="py-3 px-4">{index + 1}</td>

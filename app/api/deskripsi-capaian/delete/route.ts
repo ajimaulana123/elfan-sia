@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
 import { verifySession } from '@/lib/session';
-
-const prisma = new PrismaClient();
+import prisma from '@/lib/prisma';
 
 export async function DELETE(request: NextRequest) {
   try {
@@ -24,7 +22,7 @@ export async function DELETE(request: NextRequest) {
     }
 
     // Verify ownership
-    const existing = await prisma.deskripsiCapaian.findUnique({
+    const existing = await prisma.deskripsi_capaian.findUnique({
       where: { id },
     });
 
@@ -36,7 +34,7 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    await prisma.deskripsiCapaian.delete({
+    await prisma.deskripsi_capaian.delete({
       where: { id },
     });
 

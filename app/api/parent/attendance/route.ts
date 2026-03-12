@@ -77,7 +77,7 @@ export async function GET(request: NextRequest) {
       where: whereClause,
       select: {
         id: true, tanggal: true, status: true, keterangan: true,
-        mata_kuliah: { select: { id: true, nama: true, code: true } },
+        mata_kuliah: { select: { id: true, nama: true } },
         users_presensi_guruIdTousers: { select: { profile_staff: { select: { namaLengkap: true } } } },
       },
       orderBy: { tanggal: 'desc' },

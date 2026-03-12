@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { randomUUID } from 'crypto'
 import { verifySession } from '@/lib/session'
 import prisma from '@/lib/prisma'
 
@@ -63,20 +64,22 @@ export async function POST(request: Request) {
 
     const nilaiData = await prisma.nilai.create({
       data: {
+        id: randomUUID(),
         siswaId,
         guruId: session.userId,
         mataKuliahId,
         jenisAsesmen,
         nilai: parseFloat(nilai.toString()),
         keterangan: keterangan || null,
+        updatedAt: new Date(),
       },
       include: {
-        siswa: {
+        users_nilai_siswaIdTousers: {
           include: {
             profile_mahasiswa: true,
           },
         },
-        mataKuliah: true,
+        mata_kuliah: true,
       },
     })
 

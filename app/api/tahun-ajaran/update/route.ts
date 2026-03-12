@@ -37,7 +37,7 @@ export async function PUT(request: Request) {
       )
     }
 
-    const { id, tahun, semester, tanggalMulai, tanggalSelesai, isActive, keterangan } = validatedData.data
+    const { id, tahun, semester, tanggalMulai, tanggalSelesai, is_active, keterangan } = validatedData.data
 
     // Validate dates
     const startDate = new Date(tanggalMulai)
@@ -85,7 +85,7 @@ export async function PUT(request: Request) {
     }
 
     // If setting as active, deactivate others
-    if (isActive) {
+    if (is_active) {
       await pool.query('UPDATE tahun_ajaran SET is_active = false WHERE id != $1', [id])
     }
 
@@ -95,7 +95,7 @@ export async function PUT(request: Request) {
            is_active = $5, keterangan = $6, updated_at = CURRENT_TIMESTAMP
        WHERE id = $7
        RETURNING *`,
-      [tahun, semester, tanggalMulai, tanggalSelesai, isActive, keterangan, id]
+      [tahun, semester, tanggalMulai, tanggalSelesai, is_active, keterangan, id]
     )
 
     if (result.rows.length === 0) {

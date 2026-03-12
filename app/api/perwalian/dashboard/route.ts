@@ -62,7 +62,7 @@ export async function GET() {
       prisma.nilai.groupBy({
         by: ['siswaId'],
         where: {
-          siswa_id: { in: siswaIds },
+          siswaId: { in: siswaIds },
           deletedAt: null,
         },
         _avg: { nilai: true },
@@ -71,7 +71,7 @@ export async function GET() {
       prisma.presensi.groupBy({
         by: ['siswaId', 'status'],
         where: {
-          siswa_id: { in: siswaIds },
+          siswaId: { in: siswaIds },
           deletedAt: null,
         },
         _count: true,
@@ -122,9 +122,9 @@ export async function GET() {
         id: siswa.id,
         email: siswa.email,
         role: siswa.role,
-        nip: siswa.profileMahasiswa?.nim || '-',
-        namaLengkap: siswa.profileMahasiswa?.namaLengkap || '-',
-        jenisKelamin: siswa.profileMahasiswa?.jenisKelamin || null,
+        nip: siswa.profile_mahasiswa?.nim || '-',
+        namaLengkap: siswa.profile_mahasiswa?.namaLengkap || '-',
+        jenisKelamin: siswa.profile_mahasiswa?.jenisKelamin || null,
         summary: {
           avgNilai,
           persenKehadiran,

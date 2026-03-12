@@ -47,7 +47,7 @@ export async function GET() {
     const presensiAggregates = await prisma.presensi.groupBy({
       by: ['siswaId', 'status'],
       where: {
-        siswa_id: { in: siswaIds.map(s => s.id) },
+        siswaId: { in: siswaIds.map(s => s.id) },
         deletedAt: null,
       },
       _count: true,

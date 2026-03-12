@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { randomUUID } from 'crypto';
 import { verifySession } from '@/lib/session';
-
-const prisma = new PrismaClient();
+import prisma from '@/lib/prisma';
 
 export async function POST(request: NextRequest) {
   try {
@@ -24,7 +23,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Check if deskripsi already exists
-    const existing = await prisma.deskripsiCapaian.findUnique({
+    const existing = await prisma.deskripsi_capaian.findUnique({
       where: {
         siswaId_mataKuliahId_guruId: {
           siswaId,
@@ -38,25 +37,27 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Deskripsi capaian sudah ada untuk siswa dan mata kuliah ini' }, { status: 400 });
     }
 
-    const deskripsiCapaian = await prisma.deskripsiCapaian.create({
+    const deskripsiCapaian = await prisma.deskripsi_capaian.create({
       data: {
+        id: randomUUID(),
         siswaId,
         mataKuliahId,
         guruId: session.userId,
         deskripsi,
+        updatedAt: new Date(),
       },
       include: {
-        siswa: {
+        users_deskripsi_capaian_siswaIdTousers: {
           include: {
             profile_mahasiswa: true,
           },
         },
-        guru: {
+        users_deskripsi_capaian_guruIdTousers: {
           include: {
             profile_staff: true,
           },
         },
-        mataKuliah: true,
+        mata_kuliah: true,
       },
     });
 

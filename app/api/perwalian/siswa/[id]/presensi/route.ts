@@ -48,7 +48,7 @@ export async function GET(
         deletedAt: null,
       },
       include: {
-        mataKuliah: true,
+        mata_kuliah: true,
       },
       orderBy: {
         tanggal: 'desc',
@@ -57,7 +57,7 @@ export async function GET(
 
     const formattedData = presensiData.map(p => ({
       id: p.id,
-      mataKuliahNama: p.mataKuliah.nama,
+      mataKuliahNama: p.mata_kuliah.nama,
       tanggal: p.tanggal,
       status: p.status,
       keterangan: p.keterangan,
