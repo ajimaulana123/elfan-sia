@@ -3,19 +3,6 @@
 import { useState } from 'react';
 import { Pencil, Trash2, Users, Calendar } from 'lucide-react';
 
-interface DwiWulan {
-  id: string;
-  dwiWulanKe: number;
-  nama: string;
-  status: string;
-}
-
-interface SemesterAngkatan {
-  id: string;
-  nama: string;
-  dwi_wulan: DwiWulan[];
-}
-
 interface Angkatan {
   id: string;
   tahun: number;
@@ -26,10 +13,10 @@ interface Angkatan {
   tanggalSelesai: string | null;
   status: string;
   keterangan: string | null;
-  semester_angkatan: SemesterAngkatan[];
   _count: {
     profile_mahasiswa: number;
   };
+  _dwiWulanCount?: number;
 }
 
 interface AngkatanListProps {
@@ -49,14 +36,6 @@ export default function AngkatanList({ angkatanList, onEdit, onDelete, onRefresh
     return styles[status as keyof typeof styles] || 'bg-gray-100 text-gray-700';
   };
 
-  const getDwiWulanStatus = (dwiWulanList: DwiWulan[]) => {
-    const aktif = dwiWulanList.filter(dw => dw.status === 'AKTIF').length;
-    const selesai = dwiWulanList.filter(dw => dw.status === 'SELESAI').length;
-    const belum = dwiWulanList.filter(dw => dw.status === 'BELUM_MULAI').length;
-    
-    return { aktif, selesai, belum, total: dwiWulanList.length };
-  };
-
   const formatDate = (dateString: string | null) => {
     if (!dateString) return '-';
     return new Date(dateString).toLocaleDateString('id-ID', {
@@ -69,87 +48,81 @@ export default function AngkatanList({ angkatanList, onEdit, onDelete, onRefresh
   return (
     <div className="space-y-4">
       {angkatanList.length === 0 ? (
-        <div className="text-center py-12 bg-gray-50 rounded-lg">
-          <p className="text-gray-500">No angkatan data available</p>
+        <div className="backdrop-blur-sm bg-white/90 rounded-2xl border-2 border-dashed border-gray-300 p-12 text-center">
+          <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+          </svg>
+          <p className="text-gray-500 text-lg">No angkatan data available</p>
+          <p className="text-gray-400 text-sm mt-1">Create your first angkatan to get started</p>
         </div>
       ) : (
         angkatanList.map((angkatan) => {
-          const allDwiWulan = angkatan.semester_angkatan.flatMap(s => s.dwi_wulan);
-          const dwiWulanStatus = getDwiWulanStatus(allDwiWulan);
+          const dwiWulanCount = angkatan._dwiWulanCount || 0;
 
           return (
             <div
               key={angkatan.id}
-              className="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow"
+              className="backdrop-blur-sm bg-white/90 border-2 border-gray-200 rounded-2xl p-6 hover:border-blue-300 hover:shadow-xl transition-all transform hover:-translate-y-1"
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-lg font-semibold text-gray-900">
-                      {angkatan.nama || `Angkatan ${angkatan.tahun} Batch ${angkatan.angkatanKe}`}
-                    </h3>
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusBadge(angkatan.status)}`}>
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold shadow-md">
+                      {angkatan.tahun.toString().slice(-2)}
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-gray-900">
+                        {angkatan.nama || `Angkatan ${angkatan.tahun} Batch ${angkatan.angkatanKe}`}
+                      </h3>
+                      <p className="text-sm text-gray-600">Code: {angkatan.kode}</p>
+                    </div>
+                    <span className={`ml-auto px-4 py-1.5 rounded-full text-sm font-semibold ${getStatusBadge(angkatan.status)}`}>
                       {angkatan.status}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-4 text-sm text-gray-600 mb-3">
-                    <div className="flex items-center gap-1">
-                      <Calendar className="w-4 h-4" />
-                      <span>
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
+                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200">
+                      <p className="text-xs text-blue-600 font-semibold mb-1">Period</p>
+                      <p className="text-sm font-bold text-blue-900">
                         {formatDate(angkatan.tanggalMulai)} - {formatDate(angkatan.tanggalSelesai)}
-                      </span>
+                      </p>
                     </div>
-                    <div className="flex items-center gap-1">
-                      <Users className="w-4 h-4" />
-                      <span>{angkatan._count.profile_mahasiswa} students</span>
+                    <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 border border-green-200">
+                      <p className="text-xs text-green-600 font-semibold mb-1">Students</p>
+                      <p className="text-sm font-bold text-green-900">{angkatan._count.profile_mahasiswa}</p>
+                    </div>
+                    <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-3 border border-orange-200">
+                      <p className="text-xs text-orange-600 font-semibold mb-1">Dwi Wulan</p>
+                      <p className="text-sm font-bold text-orange-900">{dwiWulanCount}</p>
                     </div>
                   </div>
 
-                  <div className="text-sm text-gray-600">
-                    <p className="mb-1">
-                      <span className="font-medium">Code:</span> {angkatan.kode}
-                    </p>
-                    <p className="mb-2">
-                      <span className="font-medium">Semester:</span> {angkatan.semester_angkatan.length}
-                    </p>
-                    
-                    {allDwiWulan.length > 0 && (
-                      <div className="flex items-center gap-2 mt-2">
-                        <span className="font-medium">Dwi Wulan:</span>
-                        <div className="flex gap-2">
-                          {dwiWulanStatus.selesai > 0 && (
-                            <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded">
-                              {dwiWulanStatus.selesai} Completed
-                            </span>
-                          )}
-                          {dwiWulanStatus.aktif > 0 && (
-                            <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">
-                              {dwiWulanStatus.aktif} Active
-                            </span>
-                          )}
-                          {dwiWulanStatus.belum > 0 && (
-                            <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-1 rounded">
-                              {dwiWulanStatus.belum} Upcoming
-                            </span>
-                          )}
-                        </div>
+                  {dwiWulanCount > 0 && (
+                    <div className="flex items-center gap-2 mb-3">
+                      <span className="text-sm font-semibold text-gray-700">Dwi Wulan Status:</span>
+                      <div className="flex gap-2 flex-wrap">
+                        <span className="text-xs bg-gray-200 text-gray-800 px-3 py-1 rounded-full font-medium">
+                          Total: {dwiWulanCount}
+                        </span>
                       </div>
-                    )}
-                  </div>
+                    </div>
+                  )}
 
                   {angkatan.keterangan && (
-                    <p className="text-sm text-gray-500 mt-2 italic">{angkatan.keterangan}</p>
+                    <p className="text-sm text-gray-600 italic bg-gray-50 px-3 py-2 rounded-lg border border-gray-200">
+                      📝 {angkatan.keterangan}
+                    </p>
                   )}
                 </div>
 
                 <div className="flex gap-2 ml-4">
                   <button
                     onClick={() => onEdit(angkatan)}
-                    className="p-2 text-yellow-600 hover:text-yellow-700 hover:bg-yellow-50 rounded transition-colors"
+                    className="p-2.5 text-yellow-600 hover:text-yellow-700 hover:bg-yellow-50 rounded-lg transition-all border border-yellow-200 hover:border-yellow-300 shadow-sm hover:shadow-md"
                     title="Edit"
                   >
-                    <Pencil className="w-4 h-4" />
+                    <Pencil className="w-5 h-5" />
                   </button>
                   <button
                     onClick={() => {
@@ -157,10 +130,10 @@ export default function AngkatanList({ angkatanList, onEdit, onDelete, onRefresh
                         onDelete(angkatan.id);
                       }
                     }}
-                    className="p-2 text-red-600 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
+                    className="p-2.5 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-all border border-red-200 hover:border-red-300 shadow-sm hover:shadow-md"
                     title="Delete"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-5 h-5" />
                   </button>
                 </div>
               </div>

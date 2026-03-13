@@ -14,13 +14,6 @@ export async function GET(request: NextRequest) {
     const angkatanList = await prisma.angkatan.findMany({
       where: { deletedAt: null },
       include: {
-        semester_angkatan: {
-          include: {
-            dwi_wulan: {
-              orderBy: { dwiWulanKe: 'asc' },
-            },
-          },
-        },
         _count: {
           select: {
             profile_mahasiswa: true,
@@ -33,7 +26,25 @@ export async function GET(request: NextRequest) {
       ],
     });
 
-    return NextResponse.json({ success: true, data: angkatanList });
+    // Get dwi_wulan count for each angkatan
+    const angkatanWithDwiWulan = await Promise.all(
+      angkatanList.map(async (angkatan) => {
+        const dwiWulanCount = await prisma.dwi_wulan.count({
+          where: {
+            semester_angkatan: {
+              angkatanId: angkatan.id,
+            },
+            deletedAt: null,
+          },
+        });
+        return {
+          ...angkatan,
+          _dwiWulanCount: dwiWulanCount,
+        };
+      })
+    );
+
+    return NextResponse.json({ success: true, data: angkatanWithDwiWulan });
   } catch (error) {
     console.error('Get angkatan error:', error);
     return NextResponse.json({ error: 'Failed to fetch angkatan' }, { status: 500 });

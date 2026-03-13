@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json()
-    const { email, password, role } = body
+    const { email, password, role, namaLengkap } = body
 
     if (!email || !password || !role) {
       return NextResponse.json(
@@ -66,6 +66,7 @@ export async function POST(request: Request) {
         data: {
           id: randomUUID(),
           userId: user.id,
+          namaLengkap: namaLengkap || null,
           updatedAt: new Date(),
         },
       })
@@ -75,6 +76,7 @@ export async function POST(request: Request) {
         data: {
           id: randomUUID(),
           userId: user.id,
+          namaLengkap: namaLengkap || null,
           updatedAt: new Date(),
         },
       })

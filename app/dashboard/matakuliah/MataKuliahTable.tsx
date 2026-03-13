@@ -240,36 +240,64 @@ export default function MataKuliahTable({ refreshTrigger }: { refreshTrigger?: n
   }
 
   return (
-    <Card className="border border-gray-200 bg-white shadow-sm">
-      <CardHeader className="border-b border-gray-200 bg-gray-50 py-4">
-        <CardTitle className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-          <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-          </svg>
-          Daftar Mata Kuliah
+    <Card className="border-0 bg-gradient-to-br from-white via-blue-50/30 to-purple-50/30 shadow-xl rounded-2xl overflow-hidden">
+      <CardHeader className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 py-6 px-8">
+        <CardTitle className="text-xl font-bold text-white flex items-center gap-3">
+          <div className="bg-white/20 backdrop-blur-sm p-2.5 rounded-xl">
+            <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold">Daftar Mata Kuliah</h1>
+            <p className="text-blue-100 text-sm font-normal mt-1">Kelola semua mata kuliah yang tersedia di sistem</p>
+          </div>
         </CardTitle>
       </CardHeader>
-      <CardContent className="p-6">
+      <CardContent className="p-8">
         {error && (
-          <div className="bg-red-50 text-red-600 text-sm p-4 rounded-lg flex items-start gap-3 mb-4">
-            <svg className="w-5 h-5 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-            </svg>
-            <span>{error}</span>
+          <div className="bg-gradient-to-r from-red-50 to-red-100 text-red-700 text-sm p-4 rounded-xl flex items-start gap-3 mb-6 border border-red-200 shadow-sm animate-fadeIn">
+            <div className="bg-red-500 text-white p-1.5 rounded-lg">
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+              </svg>
+            </div>
+            <div className="flex-1">
+              <span className="font-semibold">Error</span>
+              <p className="mt-0.5">{error}</p>
+            </div>
           </div>
         )}
         {success && (
-          <div className="bg-green-50 text-green-700 text-sm p-4 rounded-lg flex items-start gap-3 mb-4">
-            <svg className="w-5 h-5 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-            </svg>
-            <span>{success}</span>
+          <div className="bg-gradient-to-r from-green-50 to-emerald-50 text-green-800 text-sm p-4 rounded-xl flex items-start gap-3 mb-6 border border-green-200 shadow-sm animate-fadeIn">
+            <div className="bg-green-500 text-white p-1.5 rounded-lg">
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              </svg>
+            </div>
+            <div className="flex-1">
+              <span className="font-semibold">Success</span>
+              <p className="mt-0.5">{success}</p>
+            </div>
           </div>
         )}
 
         {/* Table Controls */}
         {!loading && mataKuliah.length > 0 && (
-          <div className="mb-4">
+          <div className="mb-6 bg-white/80 backdrop-blur-sm rounded-xl p-4 border border-gray-200/50 shadow-sm">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <div className="bg-gradient-to-r from-blue-500 to-indigo-500 text-white p-2 rounded-lg">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </div>
+                <h3 className="font-semibold text-gray-800">Filter & Pencarian</h3>
+              </div>
+              <div className="text-sm text-gray-600 bg-gray-100 px-3 py-1.5 rounded-lg">
+                <span className="font-semibold text-blue-600">{filteredMataKuliah.length}</span> dari {mataKuliah.length} mata kuliah
+              </div>
+            </div>
             <TableControls
               searchValue={searchQuery}
               onSearchChange={setSearchQuery}
@@ -339,55 +367,65 @@ export default function MataKuliahTable({ refreshTrigger }: { refreshTrigger?: n
             </Button>
           </div>
         ) : (
-          <div className="overflow-x-auto border border-gray-200 rounded-lg">
+          <div className="overflow-x-auto rounded-xl border border-gray-200/50 shadow-sm">
             <table className="w-full">
-              <thead className="bg-gray-50">
-                <tr className="border-b border-gray-200">
-                  <th className="text-left py-3 px-4 font-semibold text-gray-700 text-xs uppercase tracking-wider">Mata Kuliah</th>
-                  <th className="text-center py-3 px-4 font-semibold text-gray-700 text-xs uppercase tracking-wider w-20">SKS</th>
-                  <th className="text-left py-3 px-4 font-semibold text-gray-700 text-xs uppercase tracking-wider">Program Studi</th>
-                  <th className="text-center py-3 px-4 font-semibold text-gray-700 text-xs uppercase tracking-wider w-24">Status</th>
-                  <th className="text-center py-3 px-4 font-semibold text-gray-700 text-xs uppercase tracking-wider w-32">Actions</th>
+              <thead>
+                <tr className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 border-b border-gray-200">
+                  <th className="text-left py-4 px-6 font-bold text-gray-800 text-sm">
+                    <div className="flex items-center gap-2">
+                      <div className="w-1 h-5 bg-gradient-to-b from-blue-500 to-indigo-500 rounded-full"></div>
+                      Mata Kuliah
+                    </div>
+                  </th>
+                  <th className="text-center py-4 px-6 font-bold text-gray-800 text-sm">SKS</th>
+                  <th className="text-left py-4 px-6 font-bold text-gray-800 text-sm">Program Studi</th>
+                  <th className="text-center py-4 px-6 font-bold text-gray-800 text-sm">Status</th>
+                  <th className="text-center py-4 px-6 font-bold text-gray-800 text-sm">Aksi</th>
                 </tr>
               </thead>
               <tbody className="bg-white">
                 {paginatedMataKuliah.map((mk, index) => (
                   <tr 
                     key={mk.id} 
-                    className={`border-b border-gray-100 hover:bg-gray-50 transition-colors ${
-                      index % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'
-                    }`}
+                    className="border-b border-gray-100 hover:bg-gradient-to-r hover:from-blue-50/50 hover:via-indigo-50/50 hover:to-purple-50/50 transition-all duration-200 group"
                   >
-                    <td className="py-3 px-4">
-                      <div>
-                        <h3 className="font-medium text-gray-900 text-sm">{mk.nama}</h3>
-                        {mk.deskripsi && (
-                          <p className="text-xs text-gray-500 line-clamp-1 mt-0.5">{mk.deskripsi}</p>
-                        )}
+                    <td className="py-4 px-6">
+                      <div className="flex items-start gap-3">
+                        <div className="bg-gradient-to-br from-blue-100 to-indigo-100 p-2.5 rounded-lg group-hover:shadow-md transition-shadow">
+                          <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C6.5 6.253 2 10.998 2 17s4.5 10.747 10 10.747c5.5 0 10-4.998 10-10.747S17.5 6.253 12 6.253z" />
+                          </svg>
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-gray-900 text-sm group-hover:text-blue-600 transition-colors">{mk.nama}</h3>
+                          {mk.deskripsi && (
+                            <p className="text-xs text-gray-500 line-clamp-1 mt-1">{mk.deskripsi}</p>
+                          )}
+                        </div>
                       </div>
                     </td>
 
-                    <td className="py-3 px-4 text-center">
+                    <td className="py-4 px-6 text-center">
                       {mk.sks ? (
-                        <span className="inline-flex items-center justify-center bg-blue-50 text-blue-700 font-semibold text-xs px-2 py-1 rounded">
-                          {mk.sks}
-                        </span>
+                        <div className="inline-flex items-center justify-center bg-gradient-to-r from-blue-100 to-indigo-100 text-blue-700 font-bold text-sm px-3 py-1.5 rounded-lg">
+                          {mk.sks} SKS
+                        </div>
                       ) : (
-                        <span className="text-gray-400 text-xs">-</span>
+                        <span className="text-gray-400 text-sm">-</span>
                       )}
                     </td>
 
-                    <td className="py-3 px-4">
+                    <td className="py-4 px-6">
                       {mk.mata_kuliah_prodi && mk.mata_kuliah_prodi.length > 0 ? (
-                        <div className="space-y-1">
+                        <div className="space-y-2">
                           {mk.mata_kuliah_prodi.map((mkp) => (
-                            <div key={mkp.id} className="flex items-center gap-2 text-xs">
-                              <span className="font-mono font-semibold text-white bg-blue-600 px-2 py-0.5 rounded text-xs">
+                            <div key={mkp.id} className="flex items-center gap-2 flex-wrap">
+                              <span className="font-mono font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-600 px-2.5 py-1 rounded-lg text-xs shadow-sm">
                                 {mkp.code}
                               </span>
-                              <span className="font-medium text-gray-700">{mkp.prodis.nama}</span>
+                              <span className="font-medium text-gray-700 text-sm">{mkp.prodis.nama}</span>
                               {mkp.blokKe && (
-                                <span className="text-gray-500">• Blok {mkp.blokKe}</span>
+                                <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded">Blok {mkp.blokKe}</span>
                               )}
                             </div>
                           ))}
@@ -395,36 +433,43 @@ export default function MataKuliahTable({ refreshTrigger }: { refreshTrigger?: n
                       ) : (
                         <Button
                           size="sm"
-                          className="bg-yellow-500 hover:bg-yellow-600 text-white text-xs font-medium px-2 py-1 h-auto"
+                          className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs font-semibold px-3 py-1.5 h-auto shadow-md hover:shadow-lg transition-all"
                           onClick={() => setAssigningMataKuliah(mk)}
                         >
+                          <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                          </svg>
                           Assign Prodi
                         </Button>
                       )}
                     </td>
 
-                    <td className="py-3 px-4 text-center">
-                      <Badge 
-                        className={`${
-                          mk.status 
-                            ? 'bg-green-100 text-green-700' 
-                            : 'bg-gray-100 text-gray-600'
-                        } px-2 py-1 font-medium text-xs border-0`}
-                      >
-                        {mk.status ? 'Active' : 'Inactive'}
-                      </Badge>
+                    <td className="py-4 px-6 text-center">
+                      <div className="inline-flex items-center">
+                        {mk.status ? (
+                          <div className="flex items-center gap-2 bg-gradient-to-r from-green-100 to-emerald-100 text-green-700 px-3 py-1.5 rounded-lg">
+                            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                            <span className="font-semibold text-sm">Aktif</span>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-2 bg-gray-100 text-gray-600 px-3 py-1.5 rounded-lg">
+                            <div className="w-2 h-2 bg-gray-400 rounded-full"></div>
+                            <span className="font-semibold text-sm">Nonaktif</span>
+                          </div>
+                        )}
+                      </div>
                     </td>
 
-                    <td className="py-3 px-4">
-                      <div className="flex justify-center gap-1">
+                    <td className="py-4 px-6">
+                      <div className="flex justify-center gap-2">
                         <Button
                           size="sm"
                           variant="ghost"
                           onClick={() => setDetailMataKuliah(mk)}
-                          className="h-8 w-8 p-0 hover:bg-gray-100"
-                          title="View Details"
+                          className="h-9 w-9 p-0 hover:bg-blue-100 hover:text-blue-600 rounded-lg transition-all"
+                          title="Lihat Detail"
                         >
-                          <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                           </svg>
@@ -433,10 +478,10 @@ export default function MataKuliahTable({ refreshTrigger }: { refreshTrigger?: n
                           size="sm"
                           variant="ghost"
                           onClick={() => setEditingMataKuliah(mk)}
-                          className="h-8 w-8 p-0 hover:bg-yellow-50 text-yellow-600"
+                          className="h-9 w-9 p-0 hover:bg-amber-100 hover:text-amber-600 rounded-lg transition-all"
                           title="Edit"
                         >
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                           </svg>
                         </Button>
@@ -445,10 +490,10 @@ export default function MataKuliahTable({ refreshTrigger }: { refreshTrigger?: n
                           variant="ghost"
                           onClick={() => handleDelete(mk.id, mk.nama)}
                           disabled={actionLoading}
-                          className="h-8 w-8 p-0 hover:bg-red-50 text-red-600"
-                          title="Delete"
+                          className="h-9 w-9 p-0 hover:bg-red-100 hover:text-red-600 rounded-lg transition-all disabled:opacity-50"
+                          title="Hapus"
                         >
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                           </svg>
                         </Button>

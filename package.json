@@ -26,7 +26,9 @@
     "test:unit:coverage": "jest --coverage",
     "test:unit:verbose": "jest --verbose",
     "import:nilai": "tsx scripts/import-nilai-desain-kreatif-ai.ts",
-    "preinstall": "node preinstall.js"
+    "seed:nilai:dwi-wulan-1": "tsx scripts/seed-nilai-dwi-wulan-1.ts",
+    "input:nilai": "tsx scripts/input-nilai-otomatis.ts",
+    "input:nilai:js": "node scripts/input-nilai-otomatis.js"
   },
   "dependencies": {
     "@base-ui/react": "^1.2.0",
