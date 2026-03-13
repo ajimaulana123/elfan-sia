@@ -18,14 +18,22 @@ export default async function UsersPage() {
       email: true,
       role: true,
       createdAt: true,
+      profile_mahasiswa: {
+        select: {
+          namaLengkap: true,
+        },
+      },
+      profile_staff: {
+        select: {
+          namaLengkap: true,
+        },
+      },
     },
   })
 
   return (
-    <div className="p-8">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 p-8">
       <div className="max-w-7xl mx-auto">
-        <h1 className="text-3xl font-bold mb-6">User Management</h1>
-        
         <UserList users={users} />
       </div>
     </div>

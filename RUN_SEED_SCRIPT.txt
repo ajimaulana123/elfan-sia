@@ -1,0 +1,114 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                                                                            ║
+║              SEED SCRIPT UNTUK INPUT DATA NILAI DWI WULAN 1               ║
+║                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+📌 PERINTAH UNTUK MENJALANKAN SCRIPT:
+
+   npm run seed:nilai:dwi-wulan-1
+
+   atau jika menggunakan bun:
+
+   bun run seed:nilai:dwi-wulan-1
+
+
+📊 DATA YANG AKAN DIINPUTKAN:
+
+   ✅ 16 mahasiswa
+   ✅ 3 mata kuliah (Desain Kreatif Digital, UI/UX Design 1, Desain Kreatif AI)
+   ✅ 144 nilai (Formatif, Kompetensi, Portofolio)
+   ✅ 48 deskripsi capaian
+   ✅ 48 catatan guru
+   ✅ Total: 192 record
+
+
+⚠️  PRASYARAT SEBELUM MENJALANKAN:
+
+   [ ] Database terhubung dengan benar
+   [ ] Ketiga mata kuliah sudah ada di database
+   [ ] Guru pengampu sudah terdaftar untuk ketiga mata kuliah
+   [ ] Semua 16 mahasiswa sudah terdaftar dengan NIM yang sesuai
+   [ ] Dwi Wulan 1 sudah dibuat di database
+
+
+🚀 LANGKAH-LANGKAH:
+
+   1. Buka terminal/command prompt
+   2. Navigasi ke folder project
+   3. Jalankan perintah: npm run seed:nilai:dwi-wulan-1
+   4. Tunggu sampai selesai (biasanya 10-30 detik)
+   5. Lihat output untuk verifikasi
+
+
+📋 EXPECTED OUTPUT:
+
+   🚀 Memulai input data nilai Dwi Wulan 1...
+
+   ============================================================
+   📚 Memproses: Desain Kreatif Digital
+   ============================================================
+   ✅ Mata kuliah ditemukan: Desain Kreatif Digital (ID: xxx)
+   ✅ Guru ditemukan: Nama Guru
+   ✅ Dwi Wulan ditemukan: Dwi Wulan 1
+
+   ✅ 25.15.00214 - Abdullah Revo Al-Haris
+   ✅ 25.15.00215 - Andi Indra Praseyta
+   ... (14 siswa lainnya)
+
+   📊 Desain Kreatif Digital:
+      ✅ Berhasil: 16
+      ❌ Gagal: 0
+
+   [Proses UI/UX Design 1 dan Desain Kreatif AI...]
+
+   ============================================================
+   📊 RINGKASAN TOTAL:
+   ✅ Total Berhasil: 48
+   ❌ Total Gagal: 0
+   ============================================================
+
+
+❌ JIKA ADA ERROR:
+
+   "Mata kuliah tidak ditemukan"
+   → Cek nama mata kuliah di database
+
+   "Guru pengampu tidak ditemukan"
+   → Pastikan guru sudah di-assign ke mata kuliah
+
+   "Dwi Wulan 1 tidak ditemukan"
+   → Buat Dwi Wulan 1 di database terlebih dahulu
+
+   "Siswa tidak ditemukan"
+   → Script akan skip siswa yang tidak ada
+
+
+📚 DOKUMENTASI:
+
+   - QUICK_START_SEED.md        → Panduan cepat
+   - SEED_SCRIPT_GUIDE.md       → Dokumentasi lengkap
+   - SEED_SCRIPT_SUMMARY.md     → Ringkasan detail
+   - IMPLEMENTATION_COMPLETE.md → Informasi lengkap
+
+
+✅ VERIFIKASI DATA SETELAH SELESAI:
+
+   Cek di database atau dashboard bahwa data sudah tersimpan.
+
+   Query untuk cek jumlah nilai:
+   SELECT COUNT(*) FROM nilai 
+   WHERE mataKuliahId IN (
+     SELECT id FROM mata_kuliah 
+     WHERE nama IN ('Desain Kreatif Digital', 'UI/UX Design 1', 'Desain Kreatif AI')
+   );
+   Hasil yang diharapkan: 144
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+SIAP? JALANKAN SEKARANG:
+
+   npm run seed:nilai:dwi-wulan-1
+
+═══════════════════════════════════════════════════════════════════════════════

@@ -1,0 +1,228 @@
+��� STRUKTUR FILE - SCRIPT INPUT NILAI OTOMATIS
+═══════════════════════════════════════════════════════════════════════════
+
+project-root/
+│
+├── ��� ENTRY POINTS
+│   ├── SCRIPT-USAGE-GUIDE.md              ← Mulai dari sini!
+│   ├── FINAL-SUMMARY.md                   ← Ringkasan lengkap
+│   ├── SCRIPT-INPUT-NILAI-SUMMARY.md      ← Ringkasan detail
+│   ├── SCRIPT-FILES-CREATED.md            ← Daftar file
+│   └── FILE-STRUCTURE.txt                 ← File ini
+│
+└── scripts/
+    │
+    ├── ��� DOKUMENTASI
+    │   ├── INDEX.md                       ← Navigasi lengkap
+    │   ├── QUICK-REFERENCE.md             ← Quick reference
+    │   ├── SETUP-GUIDE.md                 ← Setup detail
+    │   ├── README-INPUT-NILAI.md          ← Dokumentasi lengkap
+    │   └── CHECKLIST.md                   ← Pre-execution checklist
+    │
+    ├── ��� SCRIPT UTAMA
+    │   ├── input-nilai-otomatis.js        ← JavaScript version
+    │   ├── input-nilai-otomatis.ts        ← TypeScript version
+    │   └── input-nilai-advanced.ts        ← Advanced version ⭐
+    │
+    ├── ���️ HELPER & UTILITIES
+    │   ├── input-nilai-helper.ts          ← Helper functions
+    │   └── test-api-manual.sh             ← Testing script
+    │
+    └── ⚙️ KONFIGURASI
+        └── .env.example                   ← Template env vars
+
+═══════════════════════════════════════════════════════════════════════════
+
+��� STATISTIK
+═══════════════════════════════════════════════════════════════════════════
+
+Total Files:        11
+├── Dokumentasi:    5 files (~30 KB)
+├── Script:         3 files (~30 KB)
+├── Helper:         2 files (~7 KB)
+├── Konfigurasi:    1 file  (0.5 KB)
+└── Root:           4 files (~10 KB)
+
+Total Size:         ~67.5 KB
+
+═══════════════════════════════════════════════════════════════════════════
+
+��� REKOMENDASI URUTAN BACA
+═══════════════════════════════════════════════════════════════════════════
+
+Untuk Pemula:
+  1. SCRIPT-USAGE-GUIDE.md
+  2. scripts/QUICK-REFERENCE.md
+  3. scripts/SETUP-GUIDE.md
+  4. scripts/CHECKLIST.md
+  5. Jalankan script
+
+Untuk Advanced User:
+  1. scripts/QUICK-REFERENCE.md
+  2. scripts/input-nilai-advanced.ts (review code)
+  3. scripts/input-nilai-helper.ts (review code)
+  4. Jalankan script
+
+Untuk Troubleshooting:
+  1. scripts/SETUP-GUIDE.md (Troubleshooting section)
+  2. bash scripts/test-api-manual.sh
+  3. scripts/CHECKLIST.md
+  4. Hubungi tim development
+
+═══════════════════════════════════════════════════════════════════════════
+
+��� QUICK START
+═══════════════════════════════════════════════════════════════════════════
+
+1. Setup Environment:
+   cp scripts/.env.example scripts/.env.local
+   # Edit dengan BASE_URL, GURU_ID, MATA_KULIAH_ID, AUTH_TOKEN
+
+2. Jalankan Script:
+   npm run input:nilai
+
+3. Verifikasi:
+   - Cek console output
+   - Verifikasi di database
+   - Verifikasi di UI
+
+═══════════════════════════════════════════════════════════════════════════
+
+��� FILE DESCRIPTIONS
+═══════════════════════════════════════════════════════════════════════════
+
+ROOT FILES:
+  SCRIPT-USAGE-GUIDE.md
+    - Usage guide singkat
+    - Quick start 3 langkah
+    - Link ke dokumentasi
+
+  FINAL-SUMMARY.md
+    - Ringkasan lengkap
+    - File-file yang dibuat
+    - Next steps
+
+  SCRIPT-INPUT-NILAI-SUMMARY.md
+    - Ringkasan detail
+    - Fitur unggulan
+    - Workflow
+
+  SCRIPT-FILES-CREATED.md
+    - Daftar file yang dibuat
+    - Detail setiap file
+    - Statistik
+
+DOKUMENTASI:
+  scripts/INDEX.md
+    - Navigasi lengkap
+    - Panduan berdasarkan kebutuhan
+    - Daftar file lengkap
+
+  scripts/QUICK-REFERENCE.md
+    - Quick reference guide
+    - Cara cepat 3 langkah
+    - Daftar mahasiswa
+    - Error handling
+
+  scripts/SETUP-GUIDE.md
+    - Panduan setup detail
+    - Cara mendapatkan ID
+    - Troubleshooting lengkap
+    - Modifikasi script
+
+  scripts/README-INPUT-NILAI.md
+    - Dokumentasi lengkap
+    - Data yang diinput
+    - Cara penggunaan
+    - Troubleshooting
+
+  scripts/CHECKLIST.md
+    - Pre-execution checklist
+    - Testing checklist
+    - Execution checklist
+    - Verification checklist
+
+SCRIPT:
+  scripts/input-nilai-otomatis.js
+    - Script JavaScript dasar
+    - Tidak memerlukan TypeScript
+    - Cocok untuk quick setup
+
+  scripts/input-nilai-otomatis.ts
+    - Script TypeScript dasar
+    - Type-safe
+    - Cocok untuk development
+
+  scripts/input-nilai-advanced.ts ⭐
+    - Script TypeScript advanced
+    - Retry logic
+    - Error handling
+    - Progress tracking
+    - CSV export
+    - RECOMMENDED untuk production
+
+HELPER:
+  scripts/input-nilai-helper.ts
+    - Helper functions
+    - Validasi nilai
+    - Hitung grade
+    - Format logging
+    - Retry logic
+    - CSV export
+
+  scripts/test-api-manual.sh
+    - Script bash untuk testing API
+    - Test 5 endpoint
+    - Menggunakan curl
+    - Verifikasi sebelum eksekusi
+
+KONFIGURASI:
+  scripts/.env.example
+    - Template environment variables
+    - BASE_URL
+    - GURU_ID
+    - MATA_KULIAH_ID
+    - AUTH_TOKEN
+
+═══════════════════════════════════════════════════════════════════════════
+
+✨ FITUR UNGGULAN
+═══════════════════════════════════════════════════════════════════════════
+
+✓ Input otomatis untuk 16 mahasiswa
+✓ Retry logic dengan exponential backoff
+✓ Detailed error handling
+✓ Progress tracking real-time
+✓ CSV export hasil
+✓ Type-safe (TypeScript)
+✓ Environment variables untuk security
+✓ Comprehensive documentation
+✓ Testing tools (curl script)
+✓ Pre-execution checklist
+
+═══════════════════════════════════════════════════════════════════════════
+
+��� SECURITY
+═══════════════════════════════════════════════════════════════════════════
+
+✓ Environment variables untuk credentials
+✓ Jangan commit .env.local
+✓ Token autentikasi
+✓ HTTPS untuk production
+
+═══════════════════════════════════════════════════════════════════════════
+
+✅ STATUS: READY TO USE
+═══════════════════════════════════════════════════════════════════════════
+
+Version: 1.0.0
+Updated: March 2026
+Total Files: 11
+Total Size: ~67.5 KB
+
+��� Mulai dari: SCRIPT-USAGE-GUIDE.md
+
+═══════════════════════════════════════════════════════════════════════════
+
+Semoga sukses! ���
+
