@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import EditUserProfileModal from './EditUserProfileModal'
 import CreateUserModal from './CreateUserModal'
 import { getRoleLabel, getRoleBadgeColor } from '@/lib/role-utils'
+import { useToast } from '@/components/ui/toast'
 
 type User = {
   id: string
@@ -19,12 +20,12 @@ type User = {
 
 export default function UserList({ users }: { users: User[] }) {
   const router = useRouter()
+  const { showToast } = useToast()
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editEmail, setEditEmail] = useState('')
   const [editRole, setEditRole] = useState('')
   const [editPassword, setEditPassword] = useState('')
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
   const [editProfileUserId, setEditProfileUserId] = useState<string | null>(null)
   const [editProfileUserEmail, setEditProfileUserEmail] = useState('')
   const [showCreateModal, setShowCreateModal] = useState(false)
@@ -65,7 +66,6 @@ export default function UserList({ users }: { users: User[] }) {
     setEditEmail(user.email)
     setEditRole(user.role)
     setEditPassword('')
-    setError('')
   }
 
   const handleCancelEdit = () => {
@@ -73,12 +73,10 @@ export default function UserList({ users }: { users: User[] }) {
     setEditEmail('')
     setEditRole('')
     setEditPassword('')
-    setError('')
   }
 
   const handleSaveEdit = async (userId: string) => {
     setLoading(true)
-    setError('')
 
     try {
       const response = await fetch('/api/users/update', {
@@ -95,13 +93,14 @@ export default function UserList({ users }: { users: User[] }) {
       const result = await response.json()
 
       if (result.success) {
+        showToast('success', 'User berhasil diperbarui!')
         setEditingId(null)
         router.refresh()
       } else {
-        setError(result.message)
+        showToast('error', result.message || 'Gagal memperbarui user')
       }
     } catch (error) {
-      setError('Terjadi kesalahan saat update user.')
+      showToast('error', 'Terjadi kesalahan saat memperbarui user')
     }
 
     setLoading(false)
@@ -124,12 +123,13 @@ export default function UserList({ users }: { users: User[] }) {
       const result = await response.json()
 
       if (result.success) {
+        showToast('success', `User ${email} berhasil dihapus!`)
         router.refresh()
       } else {
-        alert(result.message)
+        showToast('error', result.message || 'Gagal menghapus user')
       }
     } catch (error) {
-      alert('Terjadi kesalahan saat menghapus user.')
+      showToast('error', 'Terjadi kesalahan saat menghapus user')
     }
 
     setLoading(false)
@@ -146,10 +146,12 @@ export default function UserList({ users }: { users: User[] }) {
   }
 
   const handleProfileUpdateSuccess = () => {
+    showToast('success', 'Profile user berhasil diperbarui!')
     router.refresh()
   }
 
   const handleCreateSuccess = () => {
+    showToast('success', 'User baru berhasil ditambahkan!')
     setShowCreateModal(false)
     router.refresh()
   }
@@ -225,12 +227,6 @@ export default function UserList({ users }: { users: User[] }) {
                       <tr key={user.id} className="border-b bg-gray-50">
                         <td colSpan={4} className="py-4 px-4">
                           <div className="space-y-3">
-                            {error && (
-                              <div className="bg-red-50 text-red-600 text-xs p-2 rounded">
-                                {error}
-                              </div>
-                            )}
-                            
                             <div className="grid grid-cols-3 gap-3">
                               <div>
                                 <label className="text-xs font-medium">Email</label>

@@ -163,50 +163,70 @@ export default function CreateMataKuliahForm({ onSuccess, onCancel }: { onSucces
   }
 
   return (
-    <Card className="border border-gray-200 bg-white shadow-sm">
-      <CardHeader className="border-b border-gray-200 bg-gray-50 py-4">
+    <Card className="border-0 bg-gradient-to-br from-white via-blue-50/30 to-purple-50/30 shadow-xl rounded-2xl overflow-hidden">
+      <CardHeader className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 py-6 px-8">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-            <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-            </svg>
-            Tambah Mata Kuliah Baru
+          <CardTitle className="text-xl font-bold text-white flex items-center gap-3">
+            <div className="bg-white/20 backdrop-blur-sm p-2.5 rounded-xl">
+              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+              </svg>
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold">Tambah Mata Kuliah Baru</h1>
+              <p className="text-blue-100 text-sm font-normal mt-1">Buat mata kuliah dan atur program studi</p>
+            </div>
           </CardTitle>
           {onCancel && (
             <button
               onClick={onCancel}
-              className="text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg p-2 transition-colors"
+              className="text-white/70 hover:text-white hover:bg-white/20 rounded-lg p-2 transition-all backdrop-blur-sm"
               type="button"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           )}
         </div>
       </CardHeader>
-      <CardContent className="pt-6">
+      <CardContent className="p-8">
         <form onSubmit={handleSubmit} className="space-y-6">
           {error && (
-            <div className="bg-red-50 text-red-600 text-sm p-4 rounded-lg flex items-start gap-3 animate-in slide-in-from-top">
-              <svg className="w-5 h-5 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-              </svg>
-              <span>{error}</span>
+            <div className="bg-gradient-to-r from-red-50 to-red-100 text-red-700 text-sm p-4 rounded-xl flex items-start gap-3 border border-red-200 shadow-sm animate-fadeIn">
+              <div className="bg-red-500 text-white p-1.5 rounded-lg flex-shrink-0">
+                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <div className="flex-1">
+                <span className="font-semibold">Error</span>
+                <p className="mt-0.5">{error}</p>
+              </div>
             </div>
           )}
           {success && (
-            <div className="bg-green-50 text-green-700 text-sm p-4 rounded-lg flex items-start gap-3 animate-in slide-in-from-top">
-              <svg className="w-5 h-5 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              <span>{success}</span>
+            <div className="bg-gradient-to-r from-green-50 to-emerald-50 text-green-800 text-sm p-4 rounded-xl flex items-start gap-3 border border-green-200 shadow-sm animate-fadeIn">
+              <div className="bg-green-500 text-white p-1.5 rounded-lg flex-shrink-0">
+                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <div className="flex-1">
+                <span className="font-semibold">Berhasil</span>
+                <p className="mt-0.5">{success}</p>
+              </div>
             </div>
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <label htmlFor="nama" className="text-sm font-semibold text-gray-700 flex items-center gap-1">
+              <label htmlFor="nama" className="text-sm font-bold text-gray-800 flex items-center gap-2">
+                <div className="bg-gradient-to-br from-blue-100 to-indigo-100 p-1.5 rounded-lg">
+                  <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C6.5 6.253 2 10.998 2 17s4.5 10.747 10 10.747c5.5 0 10-4.998 10-10.747S17.5 6.253 12 6.253z" />
+                  </svg>
+                </div>
                 Nama Mata Kuliah
                 <span className="text-red-500">*</span>
               </label>
@@ -214,13 +234,18 @@ export default function CreateMataKuliahForm({ onSuccess, onCancel }: { onSucces
                 id="nama"
                 name="nama"
                 required
-                placeholder="e.g., Matematika Dasar"
-                className="border-gray-300 focus:border-blue-500 focus:ring-blue-500 transition-colors"
+                placeholder="Contoh: Matematika Dasar"
+                className="border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all rounded-lg"
               />
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="sks" className="text-sm font-semibold text-gray-700">
+              <label htmlFor="sks" className="text-sm font-bold text-gray-800 flex items-center gap-2">
+                <div className="bg-gradient-to-br from-indigo-100 to-purple-100 p-1.5 rounded-lg">
+                  <svg className="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
                 SKS
               </label>
               <Input
@@ -228,27 +253,37 @@ export default function CreateMataKuliahForm({ onSuccess, onCancel }: { onSucces
                 name="sks"
                 type="number"
                 min="1"
-                placeholder="e.g., 3"
-                className="border-gray-300 focus:border-blue-500 focus:ring-blue-500 transition-colors"
+                placeholder="Contoh: 3"
+                className="border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all rounded-lg"
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="deskripsi" className="text-sm font-semibold text-gray-700">
+            <label htmlFor="deskripsi" className="text-sm font-bold text-gray-800 flex items-center gap-2">
+              <div className="bg-gradient-to-br from-purple-100 to-pink-100 p-1.5 rounded-lg">
+                <svg className="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
               Deskripsi
             </label>
             <textarea
               id="deskripsi"
               name="deskripsi"
               rows={3}
-              placeholder="Deskripsi mata kuliah..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:ring-opacity-20 transition-all"
+              placeholder="Jelaskan tujuan dan konten mata kuliah..."
+              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all resize-none"
             />
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="status" className="text-sm font-semibold text-gray-700 flex items-center gap-1">
+            <label htmlFor="status" className="text-sm font-bold text-gray-800 flex items-center gap-2">
+              <div className="bg-gradient-to-br from-green-100 to-emerald-100 p-1.5 rounded-lg">
+                <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m7 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
               Status
               <span className="text-red-500">*</span>
             </label>
@@ -257,29 +292,33 @@ export default function CreateMataKuliahForm({ onSuccess, onCancel }: { onSucces
               name="status"
               required
               defaultValue="true"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:ring-opacity-20 transition-all"
+              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all font-medium"
             >
-              <option value="true">Active</option>
-              <option value="false">Inactive</option>
+              <option value="true">✓ Aktif</option>
+              <option value="false">✗ Nonaktif</option>
             </select>
           </div>
 
-          <div className="space-y-4 bg-gray-50 rounded-lg p-6 border border-gray-200">
-            <div className="flex items-center gap-2">
-              <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-              </svg>
-              <label className="text-sm font-semibold text-gray-800">
-                Program Studi
-                <span className="text-red-500 ml-1">*</span>
-              </label>
+          <div className="space-y-4 bg-gradient-to-br from-blue-50/50 via-indigo-50/50 to-purple-50/50 rounded-xl p-6 border border-blue-200/50 shadow-sm">
+            <div className="flex items-center gap-3">
+              <div className="bg-gradient-to-br from-blue-500 to-indigo-500 text-white p-2.5 rounded-lg">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+              </div>
+              <div>
+                <label className="text-sm font-bold text-gray-800">
+                  Program Studi
+                  <span className="text-red-500 ml-1">*</span>
+                </label>
+                <p className="text-xs text-gray-600 mt-0.5">Pilih prodi dan atur detail untuk setiap program studi</p>
+              </div>
             </div>
-            <p className="text-xs text-gray-600">
-              Pilih prodi dan atur detail untuk setiap prodi. Kode mata kuliah akan dibuat otomatis.
-            </p>
             
             {prodiList.length === 0 ? (
-              <p className="text-sm text-gray-500 text-center py-4">Tidak ada prodi tersedia</p>
+              <div className="text-center py-6 bg-white/50 rounded-lg">
+                <p className="text-sm text-gray-500 font-medium">Tidak ada prodi tersedia</p>
+              </div>
             ) : (
               <div className="space-y-3">
                 {prodiList.map((prodi) => {
@@ -289,10 +328,10 @@ export default function CreateMataKuliahForm({ onSuccess, onCancel }: { onSucces
                   return (
                     <div 
                       key={prodi.id} 
-                      className={`rounded-lg p-4 transition-all border ${
+                      className={`rounded-xl p-4 transition-all border-2 ${
                         isSelected 
-                          ? 'bg-white border-blue-500 shadow-sm' 
-                          : 'bg-white border-gray-200 hover:border-gray-300'
+                          ? 'bg-white border-blue-500 shadow-md' 
+                          : 'bg-white border-gray-200 hover:border-blue-300'
                       }`}
                     >
                       <label className="flex items-center space-x-3 cursor-pointer">
@@ -300,64 +339,78 @@ export default function CreateMataKuliahForm({ onSuccess, onCancel }: { onSucces
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => handleProdiToggle(prodi.id)}
-                          className="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                          className="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-2 focus:ring-blue-500"
                         />
                         <div className="flex-1">
-                          <span className="text-sm font-semibold text-gray-900">
-                            {prodi.nama}
-                          </span>
-                          <span className="text-xs text-gray-500 ml-2">
-                            ({prodi.jenjang})
-                          </span>
-                          {prodi.code && (
-                            <span className="text-xs text-blue-600 ml-2 font-mono">
-                              {prodi.code}
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-sm font-bold text-gray-900">
+                              {prodi.nama}
                             </span>
-                          )}
+                            <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-lg">
+                              {prodi.jenjang}
+                            </span>
+                            {prodi.code && (
+                              <span className="text-xs text-blue-600 font-mono font-bold bg-blue-50 px-2 py-0.5 rounded-lg">
+                                {prodi.code}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </label>
 
                       {isSelected && prodiData && (
-                        <div className="mt-4 ml-8 space-y-4 pl-4 border-l-2 border-gray-300">
-                          <div className="text-xs bg-blue-50 text-blue-700 p-3 rounded border border-blue-200 font-medium">
-                            📝 Kode akan dibuat otomatis: {prodi.code || prodi.nama.substring(0, 2).toUpperCase()}-XXX
+                        <div className="mt-4 ml-8 space-y-4 pl-4 border-l-2 border-blue-300">
+                          <div className="text-xs bg-blue-100 text-blue-800 p-3 rounded-lg border border-blue-200 font-medium flex items-start gap-2">
+                            <svg className="w-4 h-4 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                              <path fillRule="evenodd" d="M18 5v8a2 2 0 01-2 2h-5l-5 4v-4H4a2 2 0 01-2-2V5a2 2 0 012-2h12a2 2 0 012 2z" clipRule="evenodd" />
+                            </svg>
+                            <span>Kode akan dibuat otomatis: <strong>{prodi.code || prodi.nama.substring(0, 2).toUpperCase()}-XXX</strong></span>
                           </div>
 
                           <div>
-                            <label className="text-xs font-semibold text-gray-700 block mb-1">
+                            <label className="text-xs font-bold text-gray-800 mb-2 flex items-center gap-1">
+                              <svg className="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                              </svg>
                               Blok Dwi Wulan
                             </label>
                             <Input
                               value={prodiData.blokKe}
                               onChange={(e) => handleProdiDataChange(prodi.id, 'blokKe', e.target.value)}
-                              placeholder="e.g., 1"
-                              className="text-sm border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                              placeholder="Contoh: 1"
+                              className="text-sm border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-lg"
                             />
                           </div>
 
                           <div>
-                            <label className="text-xs font-semibold text-gray-700 block mb-2">
+                            <label className="text-xs font-bold text-gray-800 mb-2 flex items-center gap-1">
+                              <svg className="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-2a6 6 0 0112 0v2zm0 0h6v-2a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                              </svg>
                               Guru Pengajar
                             </label>
-                            <div className="max-h-32 overflow-y-auto bg-white rounded border border-gray-200 p-3 space-y-2">
+                            <div className="max-h-40 overflow-y-auto bg-white rounded-lg border border-gray-200 p-3 space-y-2">
                               {guruList.map((guru) => (
                                 <label
                                   key={guru.id}
-                                  className="flex items-center space-x-2 cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors"
+                                  className="flex items-center space-x-2 cursor-pointer hover:bg-blue-50 p-2 rounded transition-colors"
                                 >
                                   <input
                                     type="checkbox"
                                     checked={prodiData.guruIds.includes(guru.id)}
                                     onChange={() => handleGuruToggleForProdi(prodi.id, guru.id)}
-                                    className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                    className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-2 focus:ring-blue-500"
                                   />
-                                  <span className="text-xs text-gray-700">{guru.namaLengkap}</span>
+                                  <span className="text-xs text-gray-700 font-medium">{guru.namaLengkap}</span>
                                 </label>
                               ))}
                             </div>
                             {prodiData.guruIds.length > 0 && (
-                              <p className="text-xs text-green-600 font-medium mt-2">
-                                ✓ {prodiData.guruIds.length} guru dipilih
+                              <p className="text-xs text-green-600 font-bold mt-2 flex items-center gap-1">
+                                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                </svg>
+                                {prodiData.guruIds.length} guru dipilih
                               </p>
                             )}
                           </div>
@@ -370,21 +423,23 @@ export default function CreateMataKuliahForm({ onSuccess, onCancel }: { onSucces
             )}
             
             {selectedProdis.size > 0 && (
-              <div className="bg-green-50 text-green-700 p-3 rounded border border-green-200 flex items-center gap-2">
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                </svg>
-                <span className="text-sm font-semibold">
-                  {selectedProdis.size} prodi dipilih
+              <div className="bg-gradient-to-r from-green-100 to-emerald-100 text-green-800 p-4 rounded-lg border border-green-300 flex items-center gap-3 font-semibold">
+                <div className="bg-green-500 text-white p-1.5 rounded-lg">
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <span className="text-sm">
+                  {selectedProdis.size} program studi dipilih
                 </span>
               </div>
             )}
           </div>
 
-          <div className="flex gap-3">
+          <div className="flex gap-3 pt-4">
             <Button 
               type="submit" 
-              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5" 
+              className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-3 rounded-lg shadow-lg hover:shadow-xl transition-all" 
               disabled={loading}
             >
               {loading ? (
@@ -393,14 +448,14 @@ export default function CreateMataKuliahForm({ onSuccess, onCancel }: { onSucces
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
-                  Adding...
+                  Menambahkan...
                 </span>
               ) : (
                 <span className="flex items-center justify-center gap-2">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                   </svg>
-                  Add Course
+                  Tambah Mata Kuliah
                 </span>
               )}
             </Button>
@@ -410,9 +465,9 @@ export default function CreateMataKuliahForm({ onSuccess, onCancel }: { onSucces
                 variant="outline"
                 onClick={onCancel}
                 disabled={loading}
-                className="px-6"
+                className="px-6 border-2 border-gray-300 hover:border-gray-400 font-semibold rounded-lg transition-all"
               >
-                Cancel
+                Batal
               </Button>
             )}
           </div>

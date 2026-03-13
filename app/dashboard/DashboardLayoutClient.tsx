@@ -13,6 +13,7 @@ interface DashboardLayoutClientProps {
     role: string
     name?: string
     isWaliKelas?: boolean
+    fotoProfil?: string | null
   }
 }
 
@@ -44,11 +45,11 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
   }
 
   const getLinkClass = (path: string) => {
-    const baseClass = "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 relative group"
+    const baseClass = "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 relative group text-sm font-medium"
     if (isActive(path)) {
-      return `${baseClass} bg-blue-600 text-white font-medium shadow-lg`
+      return `${baseClass} bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/30`
     }
-    return `${baseClass} text-gray-200 hover:bg-white hover:bg-opacity-10 hover:text-white`
+    return `${baseClass} text-slate-300 hover:bg-slate-700/50 hover:text-white`
   }
 
   const getLinkStyle = (path: string) => {
@@ -63,12 +64,17 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
       onClick={() => setSidebarOpen(false)}
     >
       {isActive(href) && (
-        <div className="absolute left-0 top-0 bottom-0 w-1 bg-yellow-400 rounded-r"></div>
+        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-yellow-400 rounded-r-full shadow-lg"></div>
       )}
-      <div className={`${isActive(href) ? 'text-white' : 'text-blue-300 group-hover:text-white'}`}>
+      <div className={`${isActive(href) ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'} transition-colors`}>
         {icon}
       </div>
-      <span className="text-sm">{children}</span>
+      <span>{children}</span>
+      {isActive(href) && (
+        <div className="ml-auto">
+          <div className="w-2 h-2 bg-yellow-300 rounded-full animate-pulse"></div>
+        </div>
+      )}
     </a>
   )
 
@@ -77,7 +83,7 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
       {/* Overlay for mobile */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-20 lg:hidden"
+          className="fixed inset-0 bg-black/50 z-20 lg:hidden backdrop-blur-sm"
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -86,24 +92,26 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
         {/* Sidebar */}
         <aside
           className={`
-            fixed lg:static top-0 bottom-0 left-0 z-30 w-64 shadow-xl
+            fixed lg:static top-0 bottom-0 left-0 z-30 w-64 shadow-2xl
             transform transition-transform duration-300 ease-in-out
+            bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900
             ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
           `}
-          style={{ background: 'linear-gradient(180deg, #1e3a5f 0%, #152d47 100%)' }}
         >
           {/* Sidebar Header */}
-          <div className="h-16 px-4 flex items-center border-b" style={{ borderColor: 'rgba(255, 255, 255, 0.1)' }}>
-            <div className="flex items-center gap-3">
-              <img src="/logo.png" alt="Elfan AI Academy" className="w-10 h-10 bg-white rounded-lg p-1" />
-              <div>
-                <h1 className="text-base font-bold text-white">Elfan AI Academy</h1>
-                <p className="text-xs text-blue-200">Sistem Informasi</p>
+          <div className="h-20 px-4 flex items-center border-b border-slate-700/50 bg-gradient-to-r from-blue-600/10 to-indigo-600/10 backdrop-blur-sm">
+            <div className="flex items-center gap-3 w-full">
+              <div className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl p-2 shadow-lg">
+                <img src="/logo.png" alt="Elfan AI Academy" className="w-8 h-8" />
+              </div>
+              <div className="flex-1">
+                <h1 className="text-sm font-bold text-white leading-tight">Elfan AI Academy</h1>
+                <p className="text-xs text-blue-300 font-medium">Sistem Informasi</p>
               </div>
             </div>
           </div>
           
-          <nav className="p-4 space-y-1 h-full overflow-y-auto pb-20" style={{ height: 'calc(100vh - 4rem)' }}>
+          <nav className="p-3 space-y-1 h-full overflow-y-auto pb-20" style={{ height: 'calc(100vh - 5rem)' }}>
             <NavLink 
               href="/dashboard"
               icon={
@@ -144,12 +152,10 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
                 {session.isWaliKelas && (
                   <>
                     {/* Divider */}
-                    <div className="px-2 py-3">
-                      <div className="border-t" style={{ borderColor: 'rgba(255, 255, 255, 0.1)' }}></div>
-                      <p className="text-xs font-bold text-blue-300 mt-3 mb-1 uppercase tracking-wider flex items-center gap-2">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                        </svg>
+                    <div className="px-3 py-4 mt-2">
+                      <div className="border-t border-slate-700/50"></div>
+                      <p className="text-xs font-bold text-blue-400 mt-4 mb-2 uppercase tracking-widest flex items-center gap-2">
+                        <div className="w-1 h-1 bg-blue-400 rounded-full"></div>
                         Menu Perwalian
                       </p>
                     </div>
@@ -206,12 +212,10 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
                 </NavLink>
                 
                 {/* Divider - Perwalian Section */}
-                <div className="px-2 py-3">
-                  <div className="border-t" style={{ borderColor: 'rgba(255, 255, 255, 0.1)' }}></div>
-                  <p className="text-xs font-bold text-blue-300 mt-3 mb-1 uppercase tracking-wider flex items-center gap-2">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                    </svg>
+                <div className="px-3 py-4 mt-2">
+                  <div className="border-t border-slate-700/50"></div>
+                  <p className="text-xs font-bold text-blue-400 mt-4 mb-2 uppercase tracking-widest flex items-center gap-2">
+                    <div className="w-1 h-1 bg-blue-400 rounded-full"></div>
                     Perwalian
                   </p>
                 </div>
@@ -228,12 +232,10 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
                 </NavLink>
                 
                 {/* Divider - Akademik Section */}
-                <div className="px-2 py-3">
-                  <div className="border-t" style={{ borderColor: 'rgba(255, 255, 255, 0.1)' }}></div>
-                  <p className="text-xs font-bold text-blue-300 mt-3 mb-1 uppercase tracking-wider flex items-center gap-2">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                    </svg>
+                <div className="px-3 py-4 mt-2">
+                  <div className="border-t border-slate-700/50"></div>
+                  <p className="text-xs font-bold text-blue-400 mt-4 mb-2 uppercase tracking-widest flex items-center gap-2">
+                    <div className="w-1 h-1 bg-blue-400 rounded-full"></div>
                     Akademik
                   </p>
                 </div>
@@ -289,12 +291,12 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
         {/* Main Content */}
         <main className="flex-1 overflow-auto w-full lg:w-auto flex flex-col">
           {/* Top Bar - Only in main content area */}
-          <div className="bg-white border-b shadow-sm h-16 flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-10">
+          <div className="bg-gradient-to-r from-white via-blue-50/50 to-indigo-50/50 border-b border-slate-200/50 shadow-sm h-16 flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-10 backdrop-blur-sm">
             <div className="flex items-center gap-3">
               {/* Mobile menu button */}
               <button
                 onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="lg:hidden p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+                className="lg:hidden p-2.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all"
               >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
@@ -302,26 +304,34 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
               </button>
             </div>
             
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4">
               {/* Profile Dropdown */}
               <div className="relative">
                 <button
                   onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                  className="flex items-center gap-3 hover:bg-gray-50 rounded-lg p-2 transition-colors"
+                  className="flex items-center gap-3 hover:bg-slate-100 rounded-xl p-2 transition-all duration-200 group"
                 >
                   <div className="hidden md:flex flex-col items-end">
-                    <span className="text-sm font-medium text-gray-700">
+                    <span className="text-sm font-semibold text-slate-900">
                       {session.name || session.email.split('@')[0]}
                     </span>
-                    <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${getRoleBadgeColor(session.role)}`}>
+                    <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${getRoleBadgeColor(session.role)}`}>
                       {getRoleLabel(session.role)}
                     </span>
                   </div>
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white font-semibold shadow-md">
-                    {(session.name || session.email).charAt(0).toUpperCase()}
-                  </div>
+                  {session.fotoProfil ? (
+                    <img 
+                      src={session.fotoProfil} 
+                      alt="Profile" 
+                      className="w-10 h-10 rounded-full object-cover shadow-md border-2 border-blue-300 group-hover:border-blue-500 transition-all"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold shadow-md group-hover:shadow-lg transition-all">
+                      {(session.name || session.email).charAt(0).toUpperCase()}
+                    </div>
+                  )}
                   <svg 
-                    className={`w-4 h-4 text-gray-600 transition-transform ${profileDropdownOpen ? 'rotate-180' : ''}`} 
+                    className={`w-4 h-4 text-slate-600 transition-transform duration-200 ${profileDropdownOpen ? 'rotate-180' : ''}`} 
                     fill="none" 
                     stroke="currentColor" 
                     viewBox="0 0 24 24"
@@ -337,34 +347,42 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
                       className="fixed inset-0 z-10" 
                       onClick={() => setProfileDropdownOpen(false)}
                     />
-                    <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden z-20">
+                    <div className="absolute right-0 mt-3 w-80 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-20 animate-in fade-in slide-in-from-top-2">
                       {/* Header with email */}
-                      <div className="px-4 py-3 bg-gray-50 border-b border-gray-200">
-                        <p className="text-sm text-gray-600 text-center truncate">
+                      <div className="px-6 py-4 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-slate-200">
+                        <p className="text-sm text-slate-600 text-center truncate font-medium">
                           {session.email}
                         </p>
                       </div>
 
                       {/* User Info Section */}
-                      <div className="px-6 py-6 text-center">
+                      <div className="px-6 py-8 text-center">
                         <div className="flex justify-center mb-4">
-                          <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white font-bold text-3xl shadow-lg">
-                            {(session.name || session.email).charAt(0).toUpperCase()}
-                          </div>
+                          {session.fotoProfil ? (
+                            <img 
+                              src={session.fotoProfil} 
+                              alt="Profile" 
+                              className="w-20 h-20 rounded-full object-cover shadow-lg border-4 border-blue-100"
+                            />
+                          ) : (
+                            <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-3xl shadow-lg">
+                              {(session.name || session.email).charAt(0).toUpperCase()}
+                            </div>
+                          )}
                         </div>
-                        <h3 className="text-xl font-semibold text-gray-900 mb-1">
+                        <h3 className="text-lg font-bold text-slate-900 mb-2">
                           Hi, {session.name || session.email.split('@')[0]}!
                         </h3>
-                        <p className={`text-xs px-3 py-1 rounded-full font-semibold inline-block ${getRoleBadgeColor(session.role)}`}>
+                        <p className={`text-xs px-3 py-1.5 rounded-full font-bold inline-block ${getRoleBadgeColor(session.role)}`}>
                           {getRoleLabel(session.role)}
                         </p>
                       </div>
 
                       {/* Action Buttons */}
-                      <div className="px-4 pb-4 space-y-2">
+                      <div className="px-6 pb-6 space-y-3">
                         <a
                           href="/dashboard/profile"
-                          className="flex items-center justify-center gap-2 w-full px-4 py-3 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-full transition-colors"
+                          className="flex items-center justify-center gap-2 w-full px-4 py-3 text-sm font-semibold text-blue-600 bg-gradient-to-r from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 rounded-xl transition-all duration-200 border border-blue-200 hover:border-blue-300"
                           onClick={() => setProfileDropdownOpen(false)}
                         >
                           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -376,7 +394,7 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
                         <form action={logoutAction} className="w-full">
                           <button
                             type="submit"
-                            className="flex items-center justify-center gap-2 w-full px-4 py-3 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors"
+                            className="flex items-center justify-center gap-2 w-full px-4 py-3 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all duration-200"
                           >
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
