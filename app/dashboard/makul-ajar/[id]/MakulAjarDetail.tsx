@@ -29,14 +29,16 @@ type Profile = {
 
 type Guru = {
   email: string
-  profile: Profile | null
+  profileStaff?: Profile | null
+  profile?: Profile | null
 }
 
 type Siswa = {
   id: string
   role: 'ADMIN' | 'KARYAWAN' | 'MAHASISWA' | 'GURU'
   email: string
-  profile: Profile | null
+  profileMahasiswa?: Profile | null
+  profile?: Profile | null
 }
 
 type Pengajaran = {
@@ -46,8 +48,8 @@ type Pengajaran = {
   jumlahSiswa: number
   keterangan: string | null
   status: boolean
-  createdAt: Date
-  updatedAt: Date
+  createdAt: string
+  updatedAt: string
   mataKuliah: MataKuliah
   guru: Guru
 }
@@ -96,7 +98,9 @@ export default function MakulAjarDetail({ id }: { id: string }) {
       const result = await response.json()
 
       if (response.ok && result.success) {
-        setSiswaList(result.users)
+        setSiswaList(result.users || [])
+      } else {
+        console.error('Error fetching siswa:', result.message)
       }
     } catch (error) {
       console.error('Error fetching siswa:', error)
@@ -104,14 +108,12 @@ export default function MakulAjarDetail({ id }: { id: string }) {
   }
 
   const getGuruName = () => {
-    if (!pengajaran?.guru.profile) return pengajaran?.guru.email
-
-    const { gelarDepan, namaLengkap, gelarBelakang } = pengajaran.guru.profile
-    let name = ''
-    if (gelarDepan) name += gelarDepan + ' '
-    name += namaLengkap || pengajaran.guru.email
-    if (gelarBelakang) name += ', ' + gelarBelakang
-    return name
+    if (!pengajaran?.guru) return 'Guru'
+    
+    const profile = pengajaran.guru.profileStaff || pengajaran.guru.profile
+    if (!profile?.namaLengkap) return pengajaran.guru.email || 'Guru'
+    
+    return profile.namaLengkap
   }
 
   const handleInputNilai = (siswaId?: string) => {

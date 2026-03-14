@@ -20,7 +20,12 @@ type Presensi = {
   siswa: {
     role: 'ADMIN' | 'KARYAWAN' | 'MAHASISWA' | 'GURU'
     email: string
-    profile: {
+    profileMahasiswa?: {
+      namaLengkap: string | null
+      nip: string | null
+      nim: string | null
+    } | null
+    profile?: {
       namaLengkap: string | null
       nip: string | null
       nim: string | null
@@ -32,7 +37,12 @@ type Siswa = {
   id: string
   role: 'ADMIN' | 'KARYAWAN' | 'MAHASISWA' | 'GURU'
   email: string
-  profile: {
+  profileMahasiswa?: {
+    namaLengkap: string | null
+    nip: string | null
+    nim: string | null
+  } | null
+  profile?: {
     namaLengkap: string | null
     nip: string | null
     nim: string | null
@@ -104,7 +114,7 @@ export default function PresensiManagement({ mataKuliahId, siswaList, onPresensi
   }
 
   const getSiswaName = (siswa: Presensi['siswa']) => {
-    return siswa.profile?.namaLengkap || siswa.email
+    return siswa.profileMahasiswa?.namaLengkap || siswa.profile?.namaLengkap || siswa.email
   }
 
   const getStatusBadge = (status: string) => {
@@ -279,7 +289,7 @@ export default function PresensiManagement({ mataKuliahId, siswaList, onPresensi
           mataKuliahId={mataKuliahId}
           siswaList={siswaList.map(s => ({
             id: s.id,
-            namaLengkap: s.profile?.namaLengkap || s.email,
+            namaLengkap: s.profileMahasiswa?.namaLengkap || s.profile?.namaLengkap || s.email,
             nip: getIdNumber(s)
           }))}
           onSuccess={() => {

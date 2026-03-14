@@ -6,7 +6,11 @@ import { Button } from '@/components/ui/button'
 type Siswa = {
   id: string
   email: string
-  profile: {
+  profileMahasiswa?: {
+    namaLengkap: string | null
+    nip: string | null
+  } | null
+  profile?: {
     namaLengkap: string | null
     nip: string | null
   } | null

@@ -41,6 +41,7 @@ interface CourseGrade {
 
 export default function ParentTranscriptPage() {
   const router = useRouter();
+  const [isHydrated, setIsHydrated] = useState(false);
   const [grades, setGrades] = useState<GradeData[]>([]);
   const [courseGrades, setCourseGrades] = useState<CourseGrade[]>([]);
   const [loading, setLoading] = useState(true);
@@ -48,6 +49,12 @@ export default function ParentTranscriptPage() {
   const [ipk, setIPK] = useState(0);
 
   useEffect(() => {
+    setIsHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isHydrated) return;
+
     const nim = sessionStorage.getItem('parent_nim');
     const token = sessionStorage.getItem('parent_token');
 
@@ -57,7 +64,7 @@ export default function ParentTranscriptPage() {
     }
 
     fetchGrades(nim, token);
-  }, [router]);
+  }, [isHydrated, router]);
 
   const fetchGrades = async (nim: string, token: string) => {
     try {

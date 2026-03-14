@@ -83,7 +83,29 @@ export async function POST(request: Request) {
       },
     })
 
-    return NextResponse.json(nilaiData, { status: 201 })
+    // Map to expected structure
+    const response = {
+      id: nilaiData.id,
+      jenisAsesmen: nilaiData.jenisAsesmen,
+      nilai: nilaiData.nilai,
+      keterangan: nilaiData.keterangan,
+      createdAt: nilaiData.createdAt,
+      updatedAt: nilaiData.updatedAt,
+      siswa: {
+        id: nilaiData.users_nilai_siswaIdTousers.id,
+        email: nilaiData.users_nilai_siswaIdTousers.email,
+        role: nilaiData.users_nilai_siswaIdTousers.role,
+        profileMahasiswa: nilaiData.users_nilai_siswaIdTousers.profile_mahasiswa,
+        profile: nilaiData.users_nilai_siswaIdTousers.profile_mahasiswa ? {
+          namaLengkap: nilaiData.users_nilai_siswaIdTousers.profile_mahasiswa.namaLengkap,
+          nim: nilaiData.users_nilai_siswaIdTousers.profile_mahasiswa.nim,
+          nip: null,
+        } : null,
+      },
+      mataKuliah: nilaiData.mata_kuliah,
+    }
+
+    return NextResponse.json(response, { status: 201 })
   } catch (error) {
     console.error('Error creating nilai:', error)
     return NextResponse.json(

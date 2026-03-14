@@ -227,8 +227,12 @@ export default function CatatanPerwalianClient() {
     setError('')
     
     try {
-      // Fetch all data in one request
-      const response = await fetch(`/api/perwalian/siswa/${siswa.id}/complete`)
+      // Fetch all data in one request with tahun ajaran and semester filters
+      const queryParams = new URLSearchParams()
+      if (selectedTahunAjaran) queryParams.append('tahunAjaran', selectedTahunAjaran)
+      if (selectedSemester) queryParams.append('semester', selectedSemester)
+      
+      const response = await fetch(`/api/perwalian/siswa/${siswa.id}/complete?${queryParams.toString()}`)
       const result = await response.json()
       
       if (!result.success) {

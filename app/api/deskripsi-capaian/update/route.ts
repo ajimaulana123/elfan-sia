@@ -56,7 +56,35 @@ export async function PUT(request: NextRequest) {
       },
     });
 
-    return NextResponse.json(updated);
+    // Map to expected structure
+    const response = {
+      id: updated.id,
+      deskripsi: updated.deskripsi,
+      catatan: updated.catatan,
+      createdAt: updated.createdAt,
+      updatedAt: updated.updatedAt,
+      siswa: {
+        id: updated.users_deskripsi_capaian_siswaIdTousers.id,
+        email: updated.users_deskripsi_capaian_siswaIdTousers.email,
+        role: updated.users_deskripsi_capaian_siswaIdTousers.role,
+        profileMahasiswa: updated.users_deskripsi_capaian_siswaIdTousers.profile_mahasiswa,
+        profile: updated.users_deskripsi_capaian_siswaIdTousers.profile_mahasiswa ? {
+          namaLengkap: updated.users_deskripsi_capaian_siswaIdTousers.profile_mahasiswa.namaLengkap,
+          nim: updated.users_deskripsi_capaian_siswaIdTousers.profile_mahasiswa.nim,
+          nip: null,
+        } : null,
+      },
+      guru: {
+        id: updated.users_deskripsi_capaian_guruIdTousers.id,
+        profileStaff: updated.users_deskripsi_capaian_guruIdTousers.profile_staff,
+        profile: updated.users_deskripsi_capaian_guruIdTousers.profile_staff ? {
+          namaLengkap: updated.users_deskripsi_capaian_guruIdTousers.profile_staff.namaLengkap,
+        } : null,
+      },
+      mataKuliah: updated.mata_kuliah,
+    };
+
+    return NextResponse.json(response);
   } catch (error) {
     console.error('Error updating deskripsi capaian:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

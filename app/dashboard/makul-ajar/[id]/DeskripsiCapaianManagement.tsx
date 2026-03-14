@@ -16,7 +16,8 @@ type Siswa = {
   id: string
   role: 'ADMIN' | 'KARYAWAN' | 'MAHASISWA' | 'GURU'
   email: string
-  profile: Profile | null
+  profileMahasiswa?: Profile | null
+  profile?: Profile | null
 }
 
 type DeskripsiCapaian = {
@@ -31,7 +32,8 @@ type DeskripsiCapaian = {
   siswa: {
     role: 'ADMIN' | 'KARYAWAN' | 'MAHASISWA' | 'GURU'
     email: string
-    profile: Profile | null
+    profileMahasiswa?: Profile | null
+    profile?: Profile | null
   }
 }
 
@@ -140,8 +142,8 @@ export default function DeskripsiCapaianManagement({ mataKuliahId, siswaList }: 
     setEditingId(null)
   }
 
-  const getSiswaName = (siswa: { email: string; profile: Profile | null }) => {
-    return siswa.profile?.namaLengkap || siswa.email
+  const getSiswaName = (siswa: { email: string; profileMahasiswa?: Profile | null; profile?: Profile | null }) => {
+    return siswa.profileMahasiswa?.namaLengkap || siswa.profile?.namaLengkap || siswa.email
   }
 
   const handleBulkSuccess = () => {
@@ -202,7 +204,7 @@ export default function DeskripsiCapaianManagement({ mataKuliahId, siswaList }: 
                 </label>
                 <input
                   type="text"
-                  value={siswaList.find(s => s.id === selectedSiswa)?.profile?.namaLengkap || ''}
+                  value={siswaList.find(s => s.id === selectedSiswa)?.profileMahasiswa?.namaLengkap || siswaList.find(s => s.id === selectedSiswa)?.profile?.namaLengkap || ''}
                   disabled
                   className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-gray-600 text-sm"
                 />

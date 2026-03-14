@@ -77,19 +77,28 @@ export async function GET(request: Request) {
       ],
     })
 
-    // Map profileMahasiswa to profile for backward compatibility
+    // Map to expected structure with both profileMahasiswa and profile for backward compatibility
     const presensiWithProfile = presensi.map(p => ({
-      ...p,
+      id: p.id,
+      tanggal: p.tanggal,
+      status: p.status,
+      keterangan: p.keterangan,
+      createdAt: p.createdAt,
       siswa: {
-        ...p.users_presensi_siswaIdTousers,
+        id: p.users_presensi_siswaIdTousers.id,
+        email: p.users_presensi_siswaIdTousers.email,
+        role: p.users_presensi_siswaIdTousers.role,
+        profileMahasiswa: p.users_presensi_siswaIdTousers.profile_mahasiswa,
         profile: p.users_presensi_siswaIdTousers.profile_mahasiswa ? {
           namaLengkap: p.users_presensi_siswaIdTousers.profile_mahasiswa.namaLengkap,
           nim: p.users_presensi_siswaIdTousers.profile_mahasiswa.nim,
           nip: null,
         } : null,
       },
+      mataKuliah: p.mata_kuliah,
       guru: {
-        ...p.users_presensi_guruIdTousers,
+        id: p.users_presensi_guruIdTousers.id,
+        profileStaff: p.users_presensi_guruIdTousers.profile_staff,
         profile: p.users_presensi_guruIdTousers.profile_staff ? {
           namaLengkap: p.users_presensi_guruIdTousers.profile_staff.namaLengkap,
         } : null,

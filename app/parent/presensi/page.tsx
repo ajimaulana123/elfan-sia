@@ -50,6 +50,7 @@ interface DwiWulan {
 
 export default function ParentAttendancePage() {
   const router = useRouter();
+  const [isHydrated, setIsHydrated] = useState(false);
   const [attendance, setAttendance] = useState<AttendanceData[]>([]);
   const [attendanceByMataKuliah, setAttendanceByMataKuliah] = useState<MataKuliahAttendance[]>([]);
   const [stats, setStats] = useState<AttendanceStats>({ total: 0, hadir: 0, sakit: 0, izin: 0, alfa: 0 });
@@ -59,6 +60,12 @@ export default function ParentAttendancePage() {
   const [expandedMataKuliah, setExpandedMataKuliah] = useState<string | null>(null);
 
   useEffect(() => {
+    setIsHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isHydrated) return;
+
     const nim = sessionStorage.getItem('parent_nim');
     const token = sessionStorage.getItem('parent_token');
 
@@ -68,7 +75,7 @@ export default function ParentAttendancePage() {
     }
 
     fetchAttendance(nim, token);
-  }, [router]);
+  }, [isHydrated, router]);
 
   const fetchAttendance = async (nim: string, token: string, dwiWulanId?: string) => {
     try {

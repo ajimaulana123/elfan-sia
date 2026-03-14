@@ -15,7 +15,8 @@ type Siswa = {
   id: string
   role: 'ADMIN' | 'KARYAWAN' | 'MAHASISWA' | 'GURU'
   email: string
-  profile: Profile | null
+  profileMahasiswa?: Profile | null
+  profile?: Profile | null
 }
 
 type DeskripsiInput = {
@@ -45,7 +46,7 @@ export default function BulkDeskripsiInput({ mataKuliahId, siswaList, onSuccess,
   const [templateCatatan, setTemplateCatatan] = useState('')
 
   const getSiswaName = (siswa: Siswa) => {
-    return siswa.profile?.namaLengkap || siswa.email
+    return siswa.profileMahasiswa?.namaLengkap || siswa.profile?.namaLengkap || siswa.email
   }
 
   const handleDeskripsiChange = (siswa_id: string, value: string) => {

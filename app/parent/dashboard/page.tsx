@@ -56,10 +56,17 @@ interface AttendanceStats {
 
 export default function ParentDashboard() {
   const router = useRouter();
+  const [isHydrated, setIsHydrated] = useState(false);
   const [student, setStudent] = useState<StudentData | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setIsHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isHydrated) return;
+
     const nim = sessionStorage.getItem('parent_nim');
     const token = sessionStorage.getItem('parent_token');
 
@@ -69,7 +76,7 @@ export default function ParentDashboard() {
     }
 
     fetchData(nim, token);
-  }, [router]);
+  }, [isHydrated, router]);
 
   const fetchData = async (nim: string, token: string) => {
     try {

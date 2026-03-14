@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { verifySession } from '@/lib/session'
-import CatatanPerwalianClient from './CatatanPerwalianClient'
+import CatatanPerwalianRefactored from './CatatanPerwalianRefactored'
 
 export default async function CatatanPerwalianPage() {
   const session = await verifySession()
@@ -20,7 +20,7 @@ export default async function CatatanPerwalianPage() {
         <p className="text-gray-600">Kelola catatan untuk mahasiswa perwalian</p>
       </div>
       
-      <CatatanPerwalianClient />
+      <CatatanPerwalianRefactored />
     </div>
   )
 }

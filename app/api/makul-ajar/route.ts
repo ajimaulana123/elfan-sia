@@ -22,7 +22,9 @@ export async function GET() {
       include: {
         mata_kuliah: true,
         users: {
-          include: {
+          select: {
+            id: true,
+            email: true,
             profile_staff: true,
           },
         },
@@ -63,12 +65,26 @@ export async function GET() {
     
     const nilaiMap = new Map(nilaiAverages.map(n => [n.mataKuliahId, n._avg.nilai]))
 
-    // Combine data
-    const pengajaranWithPertemuan = pengajaran.map(p => ({
-      ...p,
-      jumlahPertemuan: p.mataKuliahId ? (pertemuanMap.get(p.mataKuliahId) || 0) : 0,
-      rataRataNilai: p.mataKuliahId ? (nilaiMap.get(p.mataKuliahId) || null) : null,
-    }))
+    // Combine data with guru info
+    const pengajaranWithPertemuan = pengajaran.map(p => {
+      const { users, mata_kuliah, ...rest } = p
+      return {
+        ...rest,
+        createdAt: p.createdAt.toISOString(),
+        updatedAt: p.updatedAt.toISOString(),
+        mataKuliah: mata_kuliah,
+        guru: users ? {
+          id: users.id,
+          email: users.email,
+          profileStaff: users.profile_staff,
+          profile: users.profile_staff ? {
+            namaLengkap: users.profile_staff.namaLengkap,
+          } : null,
+        } : null,
+        jumlahPertemuan: p.mataKuliahId ? (pertemuanMap.get(p.mataKuliahId) || 0) : 0,
+        rataRataNilai: p.mataKuliahId ? (nilaiMap.get(p.mataKuliahId) || null) : null,
+      }
+    })
 
     return NextResponse.json({
       success: true,

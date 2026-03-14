@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server'
 import { verifySession } from '@/lib/session'
-import pool from '@/lib/db'
+import prisma from '@/lib/prisma'
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
     const session = await verifySession()
+    
     if (!session) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
@@ -12,14 +13,25 @@ export async function GET(request: Request) {
       )
     }
 
-    const result = await pool.query(
-      `SELECT * FROM tahun_ajaran 
-       ORDER BY tahun DESC, semester ASC`
-    )
+    // Get all tahun ajaran with their semesters
+    const tahunAjaranList = await prisma.tahun_ajaran.findMany({
+      select: {
+        id: true,
+        tahun: true,
+        semester: true,
+        tanggal_mulai: true,
+        tanggal_selesai: true,
+        is_active: true,
+      },
+      orderBy: [
+        { tahun: 'desc' },
+        { semester: 'asc' },
+      ],
+    })
 
     return NextResponse.json({
       success: true,
-      tahunAjaran: result.rows,
+      tahunAjaran: tahunAjaranList,
     })
   } catch (error) {
     console.error('Get tahun ajaran error:', error)

@@ -72,19 +72,29 @@ export async function GET(request: Request) {
       },
     })
 
-    // Map profileMahasiswa to profile for backward compatibility
+    // Map to expected structure with both profileMahasiswa and profile for backward compatibility
     const nilaiWithProfile = nilai.map(n => ({
-      ...n,
+      id: n.id,
+      jenisAsesmen: n.jenisAsesmen,
+      nilai: n.nilai,
+      keterangan: n.keterangan,
+      createdAt: n.createdAt,
+      updatedAt: n.updatedAt,
       siswa: {
-        ...n.users_nilai_siswaIdTousers,
+        id: n.users_nilai_siswaIdTousers.id,
+        email: n.users_nilai_siswaIdTousers.email,
+        role: n.users_nilai_siswaIdTousers.role,
+        profileMahasiswa: n.users_nilai_siswaIdTousers.profile_mahasiswa,
         profile: n.users_nilai_siswaIdTousers.profile_mahasiswa ? {
           namaLengkap: n.users_nilai_siswaIdTousers.profile_mahasiswa.namaLengkap,
           nim: n.users_nilai_siswaIdTousers.profile_mahasiswa.nim,
           nip: null,
         } : null,
       },
+      mataKuliah: n.mata_kuliah,
       guru: {
-        ...n.users_nilai_guruIdTousers,
+        id: n.users_nilai_guruIdTousers.id,
+        profileStaff: n.users_nilai_guruIdTousers.profile_staff,
         profile: n.users_nilai_guruIdTousers.profile_staff ? {
           namaLengkap: n.users_nilai_guruIdTousers.profile_staff.namaLengkap,
         } : null,

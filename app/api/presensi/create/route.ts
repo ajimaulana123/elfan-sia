@@ -101,7 +101,29 @@ export async function POST(request: Request) {
       },
     })
 
-    return NextResponse.json(presensiData, { status: 201 })
+    // Map to expected structure
+    const response = {
+      id: presensiData.id,
+      tanggal: presensiData.tanggal,
+      status: presensiData.status,
+      keterangan: presensiData.keterangan,
+      createdAt: presensiData.createdAt,
+      updatedAt: presensiData.updatedAt,
+      siswa: {
+        id: presensiData.users_presensi_siswaIdTousers.id,
+        email: presensiData.users_presensi_siswaIdTousers.email,
+        role: presensiData.users_presensi_siswaIdTousers.role,
+        profileMahasiswa: presensiData.users_presensi_siswaIdTousers.profile_mahasiswa,
+        profile: presensiData.users_presensi_siswaIdTousers.profile_mahasiswa ? {
+          namaLengkap: presensiData.users_presensi_siswaIdTousers.profile_mahasiswa.namaLengkap,
+          nim: presensiData.users_presensi_siswaIdTousers.profile_mahasiswa.nim,
+          nip: null,
+        } : null,
+      },
+      mataKuliah: presensiData.mata_kuliah,
+    }
+
+    return NextResponse.json(response, { status: 201 })
   } catch (error) {
     console.error('Error creating presensi:', error)
     return NextResponse.json(

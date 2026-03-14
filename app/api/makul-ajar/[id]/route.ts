@@ -21,7 +21,9 @@ export async function GET(
       include: {
         mata_kuliah: true,
         users: {
-          include: {
+          select: {
+            id: true,
+            email: true,
             profile_staff: true,
           },
         },
@@ -71,7 +73,23 @@ export async function GET(
 
     return NextResponse.json({
       success: true,
-      pengajaran,
+      pengajaran: (() => {
+        const { users, mata_kuliah, ...rest } = pengajaran
+        return {
+          ...rest,
+          createdAt: pengajaran.createdAt.toISOString(),
+          updatedAt: pengajaran.updatedAt.toISOString(),
+          mataKuliah: mata_kuliah,
+          guru: users ? {
+            id: users.id,
+            email: users.email,
+            profileStaff: users.profile_staff,
+            profile: users.profile_staff ? {
+              namaLengkap: users.profile_staff.namaLengkap,
+            } : null,
+          } : null,
+        }
+      })(),
       jumlahPertemuan,
       rataRataNilai,
     })

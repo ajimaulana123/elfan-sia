@@ -9,7 +9,12 @@ type Siswa = {
   id: string
   role: 'ADMIN' | 'KARYAWAN' | 'MAHASISWA' | 'GURU'
   email: string
-  profile: {
+  profileMahasiswa?: {
+    namaLengkap: string | null
+    nip: string | null
+    nim: string | null
+  } | null
+  profile?: {
     namaLengkap: string | null
     nip: string | null
     nim: string | null
@@ -101,7 +106,7 @@ export default function BulkNilaiInput({ mataKuliahId, siswaList, onSuccess, onC
   }
 
   const getSiswaName = (siswa: Siswa) => {
-    return siswa.profile?.namaLengkap || siswa.email
+    return siswa.profileMahasiswa?.namaLengkap || siswa.profile?.namaLengkap || siswa.email
   }
 
   const fillAllWithValue = () => {

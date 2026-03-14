@@ -65,7 +65,29 @@ export async function PUT(request: Request) {
       },
     })
 
-    return NextResponse.json(updatedPresensi)
+    // Map to expected structure
+    const response = {
+      id: updatedPresensi.id,
+      tanggal: updatedPresensi.tanggal,
+      status: updatedPresensi.status,
+      keterangan: updatedPresensi.keterangan,
+      createdAt: updatedPresensi.createdAt,
+      updatedAt: updatedPresensi.updatedAt,
+      siswa: {
+        id: updatedPresensi.users_presensi_siswaIdTousers.id,
+        email: updatedPresensi.users_presensi_siswaIdTousers.email,
+        role: updatedPresensi.users_presensi_siswaIdTousers.role,
+        profileMahasiswa: updatedPresensi.users_presensi_siswaIdTousers.profile_mahasiswa,
+        profile: updatedPresensi.users_presensi_siswaIdTousers.profile_mahasiswa ? {
+          namaLengkap: updatedPresensi.users_presensi_siswaIdTousers.profile_mahasiswa.namaLengkap,
+          nim: updatedPresensi.users_presensi_siswaIdTousers.profile_mahasiswa.nim,
+          nip: null,
+        } : null,
+      },
+      mataKuliah: updatedPresensi.mata_kuliah,
+    }
+
+    return NextResponse.json(response)
   } catch (error) {
     console.error('Error updating presensi:', error)
     return NextResponse.json(

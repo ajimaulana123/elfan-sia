@@ -17,6 +17,11 @@ export async function GET(
     }
 
     const { id: siswaId } = await params
+    
+    // Get query parameters for filtering
+    const { searchParams } = new URL(request.url)
+    const tahunAjaran = searchParams.get('tahunAjaran')
+    const semester = searchParams.get('semester')
 
     // Check if user is wali kelas
     const guru = await prisma.users.findUnique({
@@ -54,6 +59,44 @@ export async function GET(
       )
     }
 
+    // Build filter for presensi based on tahun ajaran and semester
+    let presensiFilter: any = {
+      siswaId,
+      deletedAt: null,
+    }
+
+    if (tahunAjaran && semester) {
+      // Find dwi_wulan that matches tahun ajaran and semester
+      const dwiWulanList = await prisma.dwi_wulan.findMany({
+        where: {
+          semester_angkatan: {
+            angkatan: {
+              tahun: parseInt(tahunAjaran),
+            },
+            nama: {
+              contains: semester,
+            },
+          },
+        },
+        select: {
+          id: true,
+          tanggalMulai: true,
+          tanggalSelesai: true,
+        },
+      })
+
+      if (dwiWulanList.length > 0) {
+        // Filter presensi by date range of all matching dwi_wulan
+        const minDate = new Date(Math.min(...dwiWulanList.map(dw => new Date(dw.tanggalMulai).getTime())))
+        const maxDate = new Date(Math.max(...dwiWulanList.map(dw => new Date(dw.tanggalSelesai).getTime())))
+        
+        presensiFilter.tanggal = {
+          gte: minDate,
+          lte: maxDate,
+        }
+      }
+    }
+
     // Fetch all data in parallel
     const [nilaiData, presensiData, deskripsiData] = await Promise.all([
       // Get nilai with mata kuliah
@@ -74,10 +117,7 @@ export async function GET(
       
       // Get presensi with mata kuliah
       prisma.presensi.findMany({
-        where: {
-          siswaId,
-          deletedAt: null,
-        },
+        where: presensiFilter,
         include: {
           mata_kuliah: {
             select: { nama: true }

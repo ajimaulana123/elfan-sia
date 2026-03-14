@@ -18,7 +18,12 @@ type Nilai = {
   siswa: {
     role: 'ADMIN' | 'KARYAWAN' | 'MAHASISWA' | 'GURU'
     email: string
-    profile: {
+    profileMahasiswa?: {
+      namaLengkap: string | null
+      nip: string | null
+      nim: string | null
+    } | null
+    profile?: {
       namaLengkap: string | null
       nip: string | null
       nim: string | null
@@ -34,7 +39,12 @@ type Siswa = {
   id: string
   role: 'ADMIN' | 'KARYAWAN' | 'MAHASISWA' | 'GURU'
   email: string
-  profile: {
+  profileMahasiswa?: {
+    namaLengkap: string | null
+    nip: string | null
+    nim: string | null
+  } | null
+  profile?: {
     namaLengkap: string | null
     nip: string | null
     nim: string | null
@@ -105,7 +115,7 @@ export default function NilaiManagement({ mataKuliahId, siswaList, preSelectedSi
   }
 
   const getSiswaName = (siswa: Nilai['siswa']) => {
-    return siswa.profile?.namaLengkap || siswa.email
+    return siswa.profileMahasiswa?.namaLengkap || siswa.profile?.namaLengkap || siswa.email
   }
 
   const getJenisAsesmenLabel = (jenis: string) => {

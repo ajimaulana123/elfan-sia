@@ -68,19 +68,28 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    // Map profileMahasiswa to profile for backward compatibility
+    // Map to expected structure with both profileMahasiswa and profile for backward compatibility
     const deskripsiWithProfile = deskripsiList.map(d => ({
-      ...d,
+      id: d.id,
+      deskripsi: d.deskripsi,
+      catatan: d.catatan,
+      createdAt: d.createdAt,
+      updatedAt: d.updatedAt,
       siswa: {
-        ...d.users_deskripsi_capaian_siswaIdTousers,
+        id: d.users_deskripsi_capaian_siswaIdTousers.id,
+        email: d.users_deskripsi_capaian_siswaIdTousers.email,
+        role: d.users_deskripsi_capaian_siswaIdTousers.role,
+        profileMahasiswa: d.users_deskripsi_capaian_siswaIdTousers.profile_mahasiswa,
         profile: d.users_deskripsi_capaian_siswaIdTousers.profile_mahasiswa ? {
           namaLengkap: d.users_deskripsi_capaian_siswaIdTousers.profile_mahasiswa.namaLengkap,
           nim: d.users_deskripsi_capaian_siswaIdTousers.profile_mahasiswa.nim,
           nip: null,
         } : null,
       },
+      mataKuliah: d.mata_kuliah,
       guru: {
-        ...d.users_deskripsi_capaian_guruIdTousers,
+        id: d.users_deskripsi_capaian_guruIdTousers.id,
+        profileStaff: d.users_deskripsi_capaian_guruIdTousers.profile_staff,
         profile: d.users_deskripsi_capaian_guruIdTousers.profile_staff ? {
           namaLengkap: d.users_deskripsi_capaian_guruIdTousers.profile_staff.namaLengkap,
         } : null,

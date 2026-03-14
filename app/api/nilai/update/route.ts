@@ -78,7 +78,29 @@ export async function PUT(request: Request) {
       },
     })
 
-    return NextResponse.json(updatedNilai)
+    // Map to expected structure
+    const response = {
+      id: updatedNilai.id,
+      jenisAsesmen: updatedNilai.jenisAsesmen,
+      nilai: updatedNilai.nilai,
+      keterangan: updatedNilai.keterangan,
+      createdAt: updatedNilai.createdAt,
+      updatedAt: updatedNilai.updatedAt,
+      siswa: {
+        id: updatedNilai.users_nilai_siswaIdTousers.id,
+        email: updatedNilai.users_nilai_siswaIdTousers.email,
+        role: updatedNilai.users_nilai_siswaIdTousers.role,
+        profileMahasiswa: updatedNilai.users_nilai_siswaIdTousers.profile_mahasiswa,
+        profile: updatedNilai.users_nilai_siswaIdTousers.profile_mahasiswa ? {
+          namaLengkap: updatedNilai.users_nilai_siswaIdTousers.profile_mahasiswa.namaLengkap,
+          nim: updatedNilai.users_nilai_siswaIdTousers.profile_mahasiswa.nim,
+          nip: null,
+        } : null,
+      },
+      mataKuliah: updatedNilai.mata_kuliah,
+    }
+
+    return NextResponse.json(response)
   } catch (error) {
     console.error('Error updating nilai:', error)
     return NextResponse.json(
