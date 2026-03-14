@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ParentHeader from '../components/ParentHeader';
+import DwiWulanPDFExport from './DwiWulanPDFExport';
 
 interface GradeData {
   id: string;
@@ -46,7 +47,12 @@ export default function ParentGradesPage() {
   const [courseGrades, setCourseGrades] = useState<CourseGrade[]>([]);
   const [dwiWulanList, setDwiWulanList] = useState<DwiWulan[]>([]);
   const [selectedDwiWulanId, setSelectedDwiWulanId] = useState<string>('');
+  const [selectedDwiWulanName, setSelectedDwiWulanName] = useState<string>('');
+  const [selectedDwiWulanKe, setSelectedDwiWulanKe] = useState<number>(0);
   const [loading, setLoading] = useState(true);
+  const [studentName, setStudentName] = useState('');
+  const [studentNIM, setStudentNIM] = useState('');
+  const [studentTTL, setStudentTTL] = useState('');
 
   useEffect(() => {
     const nim = sessionStorage.getItem('parent_nim');
@@ -57,8 +63,38 @@ export default function ParentGradesPage() {
       return;
     }
 
+    setStudentNIM(nim);
+    fetchStudentData(nim, token);
     fetchGrades(nim, token);
   }, [router]);
+
+  const fetchStudentData = async (nim: string, token: string) => {
+    try {
+      const res = await fetch(`/api/parent/student?nim=${nim}&token=${token}`);
+      if (res.ok) {
+        const response = await res.json();
+        const student = response.data;
+        
+        if (student?.profile_mahasiswa) {
+          setStudentName(student.profile_mahasiswa.namaLengkap || '');
+          
+          // Construct TTL (Tempat Tanggal Lahir)
+          const tempatLahir = student.profile_mahasiswa.tempatLahir || '';
+          const tanggalLahir = student.profile_mahasiswa.tanggalLahir 
+            ? new Date(student.profile_mahasiswa.tanggalLahir).toLocaleDateString('id-ID')
+            : '';
+          
+          const ttl = tempatLahir && tanggalLahir 
+            ? `${tempatLahir}, ${tanggalLahir}`
+            : '';
+          
+          setStudentTTL(ttl);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to fetch student data:', error);
+    }
+  };
 
   const fetchGrades = async (nim: string, token: string, dwiWulanId?: string) => {
     try {
@@ -84,6 +120,13 @@ export default function ParentGradesPage() {
     const nim = sessionStorage.getItem('parent_nim');
     const token = sessionStorage.getItem('parent_token');
     const newDwiWulanId = e.target.value;
+    
+    // Find selected dwi wulan details
+    const selected = dwiWulanList.find(dw => dw.id === newDwiWulanId);
+    if (selected) {
+      setSelectedDwiWulanName(selected.nama);
+      setSelectedDwiWulanKe(selected.dwiWulanKe);
+    }
     
     setSelectedDwiWulanId(newDwiWulanId);
     setLoading(true);
@@ -186,12 +229,25 @@ export default function ParentGradesPage() {
 
         <div className="backdrop-blur-sm bg-white/90 rounded-xl shadow-2xl overflow-hidden border border-white/20">
           <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 py-8 px-8">
-            <h2 className="text-3xl font-bold text-center text-white flex items-center justify-center gap-3">
-              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              Student Grades
-            </h2>
+            <div className="flex items-center justify-between">
+              <h2 className="text-3xl font-bold text-white flex items-center gap-3">
+                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                Student Grades
+              </h2>
+              {selectedDwiWulanId && (
+                <DwiWulanPDFExport 
+                  studentName={studentName || 'Siswa'} 
+                  studentNIM={studentNIM}
+                  studentTTL={studentTTL}
+                  selectedDwiWulanId={selectedDwiWulanId}
+                  selectedDwiWulanName={selectedDwiWulanName}
+                  selectedDwiWulanKe={selectedDwiWulanKe}
+                  courseGrades={courseGrades}
+                />
+              )}
+            </div>
           </div>
 
           <div className="p-8">
