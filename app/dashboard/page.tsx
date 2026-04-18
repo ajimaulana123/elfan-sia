@@ -1,8 +1,30 @@
 import { verifySession } from '@/lib/session'
+import { redirect } from 'next/navigation'
+import AdminDashboard from '@/components/dashboard/AdminDashboard'
+import GuruDashboard from '@/components/dashboard/GuruDashboard'
+import MahasiswaDashboard from '@/components/dashboard/MahasiswaDashboard'
 
 export default async function DashboardPage() {
   const session = await verifySession()
 
+  if (!session) {
+    redirect('/login')
+  }
+
+  // Render different dashboard based on role
+  if (session.role === 'ADMIN') {
+    return <AdminDashboard session={session} />
+  }
+
+  if (session.role === 'GURU') {
+    return <GuruDashboard session={session} />
+  }
+
+  if (session.role === 'MAHASISWA') {
+    return <MahasiswaDashboard session={session} />
+  }
+
+  // Fallback for unknown roles
   return (
     <div className="p-8">
       <div className="max-w-4xl mx-auto">
@@ -20,15 +42,6 @@ export default async function DashboardPage() {
               <span className="font-medium">User ID:</span> {session?.userId}
             </p>
           </div>
-        </div>
-        
-        <div className="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-6">
-          <h3 className="text-lg font-semibold text-blue-900 mb-2">
-            🎉 Template Ready!
-          </h3>
-          <p className="text-blue-800">
-            Your authentication system is working. Start building your features here.
-          </p>
         </div>
       </div>
     </div>

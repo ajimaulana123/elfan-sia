@@ -154,10 +154,10 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
                     {/* Divider */}
                     <div className="px-3 py-4 mt-2">
                       <div className="border-t border-slate-700/50"></div>
-                      <p className="text-xs font-bold text-blue-400 mt-4 mb-2 uppercase tracking-widest flex items-center gap-2">
+                      <div className="text-xs font-bold text-blue-400 mt-4 mb-2 uppercase tracking-widest flex items-center gap-2">
                         <div className="w-1 h-1 bg-blue-400 rounded-full"></div>
                         Menu Perwalian
-                      </p>
+                      </div>
                     </div>
                     
                     <NavLink 
@@ -214,10 +214,10 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
                 {/* Divider - Perwalian Section */}
                 <div className="px-3 py-4 mt-2">
                   <div className="border-t border-slate-700/50"></div>
-                  <p className="text-xs font-bold text-blue-400 mt-4 mb-2 uppercase tracking-widest flex items-center gap-2">
+                  <div className="text-xs font-bold text-blue-400 mt-4 mb-2 uppercase tracking-widest flex items-center gap-2">
                     <div className="w-1 h-1 bg-blue-400 rounded-full"></div>
                     Perwalian
-                  </p>
+                  </div>
                 </div>
                 
                 <NavLink 
@@ -234,10 +234,10 @@ export default function DashboardLayoutClient({ children, session }: DashboardLa
                 {/* Divider - Akademik Section */}
                 <div className="px-3 py-4 mt-2">
                   <div className="border-t border-slate-700/50"></div>
-                  <p className="text-xs font-bold text-blue-400 mt-4 mb-2 uppercase tracking-widest flex items-center gap-2">
+                  <div className="text-xs font-bold text-blue-400 mt-4 mb-2 uppercase tracking-widest flex items-center gap-2">
                     <div className="w-1 h-1 bg-blue-400 rounded-full"></div>
                     Akademik
-                  </p>
+                  </div>
                 </div>
                 
                 <NavLink 

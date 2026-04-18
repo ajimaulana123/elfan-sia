@@ -13,9 +13,5 @@ export default async function RuangKelasPage() {
     redirect('/dashboard')
   }
 
-  return (
-    <div className="p-8">
-      <RuangKelasManagement />
-    </div>
-  )
+  return <RuangKelasManagement />
 }
